@@ -1,0 +1,53 @@
+package com.pizzati.clientes.services.impl;
+
+import com.pizzati.clientes.entity.Company;
+import com.pizzati.clientes.entity.Usuario;
+import com.pizzati.clientes.entity.dao.CompanyResponse;
+import com.pizzati.clientes.repository.CompanyRepository;
+import com.pizzati.clientes.repository.UsuarioRepository;
+import com.pizzati.clientes.services.UsuarioService;
+import com.pizzati.clientes.utilities.Validacion;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+@Service
+public class UsuarioServiceImpl implements UsuarioService, Validacion {
+    private final UsuarioRepository usuarioRepository;
+    private final CompanyRepository companyRepository;
+
+    public UsuarioServiceImpl(UsuarioRepository usuarioRepository, CompanyRepository companyRepositorio, CompanyRepository companyRepository) {
+        this.usuarioRepository = usuarioRepository;
+
+        this.companyRepository = companyRepository;
+    }
+
+    @Override
+    public List<Usuario> getUsuarios() {
+        return usuarioRepository.findAll();
+    }
+
+
+    @Override
+    public List<CompanyResponse> getCompanies() {
+        List<Company> all = companyRepository.findAllByOrderByCompany();
+        List<CompanyResponse> collect = all.stream().map(company -> CompanyResponse.of(company.getId_company(), company.getCompany())).toList();
+        return collect;
+    }
+
+
+
+    @Override
+    public int validacion_usuario(String usuario, String password) {
+        password=hashPassword(password);
+        return usuarioRepository.comprobacion(usuario,password);
+    }
+
+    @Override
+    public int getIdUser(String user) {
+        Usuario usuario = usuarioRepository.findByUser(user);
+        return usuario.getCodUser();
+    }
+
+
+}

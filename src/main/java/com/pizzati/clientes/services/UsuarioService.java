@@ -1,0 +1,16 @@
+package com.pizzati.clientes.services;
+
+import com.pizzati.clientes.entity.Usuario;
+import com.pizzati.clientes.entity.dao.CompanyResponse;
+
+import java.util.List;
+
+public interface UsuarioService {
+    List<Usuario> getUsuarios();
+
+    List<CompanyResponse> getCompanies();
+
+    int validacion_usuario(String usuario, String password);
+
+    int getIdUser(String user);
+}
