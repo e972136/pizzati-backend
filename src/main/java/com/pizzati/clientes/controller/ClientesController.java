@@ -82,6 +82,4 @@ public class ClientesController {
     public List<ClientesResponse> listaclientes(@RequestParam("cia") int cia){
         return clientesservice.findAllByCia(cia);
     }
-
-
 }
