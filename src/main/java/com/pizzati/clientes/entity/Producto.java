@@ -1,0 +1,73 @@
+package com.pizzati.clientes.entity;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+@Entity
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class Producto {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    int idproducto;
+
+    String codigo;
+    String descripcion;
+    int cia;
+    int unidad;
+    int existencia;
+    int reserva;
+    int inventariominimo;
+    BigDecimal preciocompra;
+
+
+    int idproveedor;
+
+    BigDecimal factor;
+    BigDecimal arancel;
+    BigDecimal preciocompradolares;
+    BigDecimal utilidad1;
+    BigDecimal precio1;
+    BigDecimal utilidad2;
+    BigDecimal precio2;
+    BigDecimal utilidad3;
+    BigDecimal precio3;
+    BigDecimal utilidad4;
+    BigDecimal precio4;
+    BigDecimal utilidad5;
+    BigDecimal precio5;
+    String costoenletras;
+
+    @ManyToOne
+    @JoinColumn(name="marca", nullable=false)
+    @JsonProperty("marca")
+    Marca marca;
+
+    @ManyToOne
+    @JoinColumn(name="idcategoria")
+    Categoria categoria;
+
+    @ManyToOne
+    @JoinColumn(name = "idsubcategoria")
+    Subcategoria subcategoria;
+
+    String observacion;
+    Date fechacreacion;
+    Date ultimamodificacion;
+    Date ultimacompra;
+    int	idusuarioingresa;
+    BigDecimal descuento;
+
+    @Column(name = "ubicación")
+    int ubicacion;
+
+    int estado;
+
+}
