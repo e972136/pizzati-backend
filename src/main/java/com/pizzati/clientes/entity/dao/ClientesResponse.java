@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Data
 @Builder
 @AllArgsConstructor(staticName = "of")
@@ -18,9 +20,9 @@ public class ClientesResponse {
     String numerotelefono;
     int gira;
     String extra;
-    double limite;
+    BigDecimal limite;
     int diaslimite;
     int cia;
     int usuarioingreso;
-    double saldo;
+    BigDecimal saldo;
 }

@@ -1,11 +1,14 @@
 package com.pizzati.clientes.entity;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
 
 @Entity
 @Table(name="clientes")
@@ -28,9 +31,22 @@ public class Clientes {
     String numerotelefono;
     int gira;
     String extra;
-    double limite;
+    BigDecimal limite;
     int diaslimite;
     int cia;
     int usuarioingreso;
-    double saldo;
+    BigDecimal saldo;
+
+    String propietario;
+    String encargado;
+    String observacion;
+
+    @JsonFormat(pattern="yyyy-MM-dd")
+    Date fechacreacion;
+
+    @JsonFormat(pattern="yyyy-MM-dd")
+    Date fechaultimacompra;
+
+    String descuento;
+    int estado;
 }
