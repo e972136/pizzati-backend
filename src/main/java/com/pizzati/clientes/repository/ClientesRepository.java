@@ -12,7 +12,6 @@ public interface ClientesRepository extends JpaRepository<Clientes, Long> {
 
     //Page<Clientes> findAllByCia(int cia, Pageable page);
 
-    List<Clientes> findAllByCia(int cia);
-
+    List<Clientes> findAllByCiaOrderByNombre(int cia);
 
 }

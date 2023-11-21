@@ -27,7 +27,7 @@ public class ClientesServiceImpl implements ClientesService {
 
     @Override
     public List<ClientesResponse> findAllByCia(int cia) {
-        List<Clientes> abc = clientesRepository.findAllByCia(cia);
+        List<Clientes> abc = clientesRepository.findAllByCiaOrderByNombre(cia);
         List<ClientesResponse> cr=abc.stream().map(x->ClientesResponse.of(x.getId(),x.getNombre(),x.getRtn(),x.getIdentidad(),x.getDireccion(),x.getDepartamento(),x.getCiudad(),x.getNumerotelefono(),x.getGira(),x.getExtra(),x.getLimite(),x.getDiaslimite(),x.getCia(),x.getUsuarioingreso(),x.getSaldo())).toList();
         return cr;
     }
