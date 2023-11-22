@@ -1,0 +1,33 @@
+package com.pizzati.clientes.services.impl;
+
+import com.pizzati.clientes.entity.Factura;
+import com.pizzati.clientes.repository.FacturaRepository;
+import com.pizzati.clientes.services.FacturaService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class FacturaServiceImpl implements FacturaService {
+
+    private final FacturaRepository facturaRepository;
+
+    public FacturaServiceImpl(FacturaRepository facturaRepository) {
+        this.facturaRepository = facturaRepository;
+    }
+
+    @Override
+    public List<Factura> findAll(int cia) {
+        return facturaRepository.findAllByCia(cia);
+    }
+
+    @Override
+    public Factura findById(int facturaId, int cia) {
+        return facturaRepository.findByIdAndCia(facturaId,cia).get();
+    }
+
+    @Override
+    public Factura findBynumerofactura(String numeroFactura, int cia) {
+        return null;
+    }
+}

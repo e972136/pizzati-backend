@@ -1,0 +1,69 @@
+package com.pizzati.clientes.services.impl;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pizzati.clientes.entity.Categoria;
+import com.pizzati.clientes.entity.Marca;
+import com.pizzati.clientes.entity.Producto;
+import com.pizzati.clientes.entity.Subcategoria;
+import com.pizzati.clientes.entity.dao.ProductoResponse;
+import com.pizzati.clientes.repository.ProductoRepository;
+import com.pizzati.clientes.services.ProductoService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class ProductoServiceImpl implements ProductoService {
+
+    ObjectMapper objectMapper = new ObjectMapper();
+
+    private final ProductoRepository productoRepository;
+
+
+    public ProductoServiceImpl(ProductoRepository productoRepository) {
+        this.productoRepository = productoRepository;
+    }
+
+    @Override
+    public ProductoResponse findById(int id) {
+        Producto productoBD = productoRepository.findById(id).orElse(null);
+        if(productoBD==null){
+            return null;
+        }
+        System.err.println(productoBD);
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,false);
+        ProductoResponse productoResponse = null;
+        try {
+            productoResponse = objectMapper.readValue(objectMapper.writeValueAsString(productoBD), ProductoResponse.class);
+
+            Marca idMarca = productoBD.getMarca();
+            productoResponse.setNombreMarca(idMarca.getNombreMarca());
+
+            Categoria categoria = productoBD.getCategoria();
+            productoResponse.setNombreCategoria(categoria.getNombreCategoria());
+
+            Subcategoria subcategoria = productoBD.getSubcategoria();
+            productoResponse.setNombreSubcategoria(subcategoria.getNombreSubCategoria());
+
+        } catch (JsonProcessingException e) {
+            System.out.println("fallo cambio");
+            System.err.println(e.getMessage());
+        }
+        return productoResponse;
+    }
+
+    @Override
+    public List<Producto> productosByCia(int cia) {
+        List<Producto> productos = productoRepository.findAllByCia(cia).subList(0, 2);
+        return productos;
+    }
+
+    @Override
+    public Producto update(int id, Producto producto) {
+        Producto productoBD = productoRepository.findById(id).orElse(null);
+
+        return productoBD;
+    }
+}
