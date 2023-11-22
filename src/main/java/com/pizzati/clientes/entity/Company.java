@@ -15,7 +15,7 @@ public class Company {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="id_company")
-    int id_company;
+    int id;
     String company;
     byte[] img;
 

@@ -7,7 +7,6 @@ import com.pizzati.clientes.repository.CompanyRepository;
 import com.pizzati.clientes.repository.UsuarioRepository;
 import com.pizzati.clientes.services.UsuarioService;
 import com.pizzati.clientes.utilities.Validacion;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -30,8 +29,8 @@ public class UsuarioServiceImpl implements UsuarioService, Validacion {
 
     @Override
     public List<CompanyResponse> getCompanies() {
-        List<Company> all = companyRepository.findAllByOrderByCompany();
-        List<CompanyResponse> collect = all.stream().map(company -> CompanyResponse.of(company.getId_company(), company.getCompany())).toList();
+        List<Company> all = companyRepository.findAllByOrderById();
+        List<CompanyResponse> collect = all.stream().map(company -> CompanyResponse.of(company.getId(), company.getCompany())).toList();
         return collect;
     }
 
