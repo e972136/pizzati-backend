@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
@@ -60,9 +61,16 @@ public class Producto {
     Subcategoria subcategoria;
 
     String observacion;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     Date fechacreacion;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     Date ultimamodificacion;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
     Date ultimacompra;
+
     int	idusuarioingresa;
     BigDecimal descuento;
 

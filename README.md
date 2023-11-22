@@ -1,0 +1,8 @@
+* [Consultas JPA QUERY](https://www.baeldung.com/spring-data-jpa-query)
+* [materia referencia ](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html)
+* [Formato Fecha](https://www.baeldung.com/spring-boot-formatting-json-dates)
+
+## Videos Referencia
+* [Luigi Code / spring boot](https://www.youtube.com/playlist?list=PL4bT56Uw3S4yTSw5Cg1-mhgoS85fVeFkT)
+* [Luigi Code / android](https://www.youtube.com/playlist?list=PL4bT56Uw3S4zTO4Kls4m0wH2eNUQBXDfw)
+* [object mapper](https://www.youtube.com/watch?v=jXQ4JJDLDQA)
