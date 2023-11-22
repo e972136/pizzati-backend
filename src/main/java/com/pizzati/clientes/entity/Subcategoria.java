@@ -4,9 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
+import javax.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
@@ -15,7 +13,9 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 public class Subcategoria {
     @Id
-    int codsubcategoria;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+            @Column(name = "codsubcategoria")
+    int id;
 
     @Column(name = "idcategoria")
     int idCategoria;

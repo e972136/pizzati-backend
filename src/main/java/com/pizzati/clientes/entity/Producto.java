@@ -16,7 +16,8 @@ import java.util.Date;
 public class Producto {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int idproducto;
+    @Column(name = "idproducto")
+    int id;
 
     String codigo;
     String descripcion;

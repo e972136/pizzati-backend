@@ -15,7 +15,8 @@ public class Marca {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int idmarca;
+    @Column(name = "idmarca")
+    int id;
 
     @Column(name = "marca")
     String nombreMarca;

@@ -14,7 +14,8 @@ import java.math.BigDecimal;
 public class Categoria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int codcategoria;
+    @Column(name = "codcategoria")
+    int id;
 
     @Column(name = "categoria")
     String nombreCategoria;
