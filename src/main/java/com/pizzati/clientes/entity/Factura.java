@@ -19,9 +19,10 @@ public class Factura {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idfactura")
-    int id;
+    Long id;
 
-    String numerofactura;
+    @Column(name = "numerofactura")
+    String numeroFactura;
 
     int tipo;
     int cia;

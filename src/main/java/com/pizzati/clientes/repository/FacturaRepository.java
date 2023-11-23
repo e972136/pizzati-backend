@@ -11,5 +11,6 @@ public interface FacturaRepository extends JpaRepository<Factura,Integer> {
 
     Optional<Factura> findByIdAndCia(int facturaId, int cia);
 
-//    Factura findByidfacturaAndCia(int facturaId, int cia);
+
+    Optional<Factura> findByNumeroFacturaAndCia(String numerofactura, int cia);
 }
