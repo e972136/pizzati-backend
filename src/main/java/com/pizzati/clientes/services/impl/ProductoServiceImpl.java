@@ -8,7 +8,9 @@ import com.pizzati.clientes.entity.Marca;
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.Subcategoria;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
+import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.ProductoRepository;
+import com.pizzati.clientes.repository.VistaProductosDisponiblesRepository;
 import com.pizzati.clientes.services.ProductoService;
 import org.springframework.stereotype.Service;
 
@@ -20,10 +22,12 @@ public class ProductoServiceImpl implements ProductoService {
     ObjectMapper objectMapper = new ObjectMapper();
 
     private final ProductoRepository productoRepository;
+    private final VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository;
 
 
-    public ProductoServiceImpl(ProductoRepository productoRepository) {
+    public ProductoServiceImpl(ProductoRepository productoRepository, VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository) {
         this.productoRepository = productoRepository;
+        this.vistaProductosDisponiblesRepository = vistaProductosDisponiblesRepository;
     }
 
     @Override
@@ -65,5 +69,10 @@ public class ProductoServiceImpl implements ProductoService {
         Producto productoBD = productoRepository.findById(id).orElse(null);
 
         return productoBD;
+    }
+
+    @Override
+    public List<VistaProductosDisponibles> findAllByCia(int cia) {
+        return vistaProductosDisponiblesRepository.findAllByCia(cia);
     }
 }
