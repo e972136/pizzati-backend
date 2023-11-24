@@ -52,7 +52,7 @@ public class Kardex {
     int idUsuario ;
 
     @Column(name = "estado ")
-    String estado;
+    int estado;
 
 
 }
