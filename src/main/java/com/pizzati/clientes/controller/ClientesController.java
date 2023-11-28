@@ -3,6 +3,7 @@ package com.pizzati.clientes.controller;
 import com.pizzati.clientes.entity.CatalogoClientes;
 import com.pizzati.clientes.entity.dao.ClientesRequest;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
+import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.repository.CatalogoClientesRepository;
 import com.pizzati.clientes.services.ClientesService;
 import org.springframework.data.domain.Page;
@@ -81,5 +82,12 @@ public class ClientesController {
     @GetMapping(value = "/clientes/listaclientes",produces = "application/json")
     public List<ClientesResponse> listaclientes(@RequestParam("cia") int cia){
         return clientesservice.findAllByCia(cia);
+    }
+
+    @GetMapping(value = "/clientes/clientes_saldo", produces = "application/json")
+    public List<VistaClientesSaldo> clientesSaldo(
+            @RequestParam("cia") int cia
+    ){
+        return clientesservice.findAllByCiaOrderByNombre(cia);
     }
 }

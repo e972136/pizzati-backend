@@ -1,25 +1,24 @@
 package com.pizzati.clientes.services.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pizzati.clientes.entity.Clientes;
-import com.pizzati.clientes.entity.dao.ClientesRequest;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
+import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.repository.ClientesRepository;
+import com.pizzati.clientes.repository.VistaClientesSaldoRepository;
 import com.pizzati.clientes.services.ClientesService;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 @Service
 public class ClientesServiceImpl implements ClientesService {
     private final ClientesRepository clientesRepository;
+    private final VistaClientesSaldoRepository vistaClientesSaldoRepository;
 
-    public ClientesServiceImpl(ClientesRepository clientesRepository, ObjectMapper objectMapper) {
+    public ClientesServiceImpl(ClientesRepository clientesRepository, VistaClientesSaldoRepository vistaClientesSaldoRepository, ObjectMapper objectMapper) {
         this.clientesRepository = clientesRepository;
+        this.vistaClientesSaldoRepository = vistaClientesSaldoRepository;
         this.objectMapper = objectMapper;
     }
 
@@ -33,6 +32,11 @@ public class ClientesServiceImpl implements ClientesService {
                 .filter(c-> !c.getNombre().isEmpty())
                 .map(ClientesResponse::fromEntity)
                 .toList();
+    }
+
+    @Override
+    public List<VistaClientesSaldo> findAllByCiaOrderByNombre(int cia) {
+        return vistaClientesSaldoRepository.findAllByCiaOrderByNombre(cia);
     }
 
 
