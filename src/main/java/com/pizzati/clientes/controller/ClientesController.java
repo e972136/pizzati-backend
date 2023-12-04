@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 public class ClientesController {
@@ -77,7 +78,11 @@ public class ClientesController {
 //        return "redirect:/clientes/"+cliente.getCia();
 //    }
 
+    @GetMapping(value = "/clientes/bcliente",produces = "application/json")
+    public Optional<ClientesResponse> buscarcliente(@RequestParam("id") Long id){
 
+        return clientesservice.findById(id);
+    }
 
     @GetMapping(value = "/clientes/listaclientes",produces = "application/json")
     public List<ClientesResponse> listaclientes(@RequestParam("cia") int cia){

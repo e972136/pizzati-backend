@@ -36,7 +36,6 @@ public class Clientes {
     int cia;
     int usuarioingreso;
     BigDecimal saldo;
-
     String propietario;
     String encargado;
     String observacion;

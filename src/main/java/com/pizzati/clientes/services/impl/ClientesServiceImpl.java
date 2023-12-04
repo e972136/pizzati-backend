@@ -10,6 +10,7 @@ import com.pizzati.clientes.services.ClientesService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ClientesServiceImpl implements ClientesService {
@@ -35,12 +36,22 @@ public class ClientesServiceImpl implements ClientesService {
                 .toList();
     }
 
+
     @Override
     public List<VistaClientesSaldo> findAllByCiaOrderByNombre(int cia) {
         return vistaClientesSaldoRepository.findAllByCiaOrderByNombre(cia);
 
     }
+    @Override
+    public Optional<ClientesResponse> findById(Long id) {
+        Optional<Clientes> c = clientesRepository.findById(id);
 
+        if (c.isPresent()) {
+            return c.stream().map(ClientesResponse::fromEntity).findFirst();
+        } else {
+            return Optional.empty();
+        }
+    }
 
 //    @Override
 //    public Page<ClientesResponse> findAllByCia(int cia, Pageable page) {
