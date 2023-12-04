@@ -18,7 +18,7 @@ public class FacturaController {
         this.facturaService = facturaService;
     }
 
-    @GetMapping("/factruas_por_cliente")
+    @GetMapping(value = "/factruas_por_cliente",produces = "application/json")
     List<FacturaResponse> facturasPorCliente(
             @RequestParam Long idCliente
     ){
