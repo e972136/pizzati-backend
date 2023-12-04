@@ -38,6 +38,7 @@ public class ClientesServiceImpl implements ClientesService {
     @Override
     public List<VistaClientesSaldo> findAllByCiaOrderByNombre(int cia) {
         return vistaClientesSaldoRepository.findAllByCiaOrderByNombre(cia);
+
     }
 
 
