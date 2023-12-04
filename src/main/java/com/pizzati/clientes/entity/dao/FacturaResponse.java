@@ -44,6 +44,5 @@ public class FacturaResponse {
     int comprobado;
     int op;
     int caiid;
-
     List<FacturaDetalle> facturaDetalle;
 }
