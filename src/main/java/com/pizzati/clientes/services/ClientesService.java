@@ -16,5 +16,6 @@ public interface ClientesService {
 //    void deleteClientes(Long id);
     List<ClientesResponse> findAllByCia(int cia);
 
+
     List<VistaClientesSaldo> findAllByCiaOrderByNombre(int cia);
 }
