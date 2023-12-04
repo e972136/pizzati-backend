@@ -1,12 +1,19 @@
 package com.pizzati.clientes.controller;
 
-import com.pizzati.clientes.entity.Clientes;
+import com.pizzati.clientes.entity.CatalogoClientes;
+import com.pizzati.clientes.entity.dao.ClientesRequest;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
+import com.pizzati.clientes.repository.CatalogoClientesRepository;
 import com.pizzati.clientes.services.ClientesService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 public class ClientesController {
@@ -74,10 +81,5 @@ public class ClientesController {
     @GetMapping(value = "/clientes/listaclientes",produces = "application/json")
     public List<ClientesResponse> listaclientes(@RequestParam("cia") int cia){
         return clientesservice.findAllByCia(cia);
-    }
-    @GetMapping(value = "/clientes/bcliente",produces = "application/json")
-    public Optional<ClientesResponse> buscarcliente(@RequestParam("id") Long id){
-
-        return clientesservice.findById(id);
     }
 }

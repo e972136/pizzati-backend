@@ -1,17 +1,49 @@
 package com.pizzati.clientes.entity.dao;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.Factura;
 import com.pizzati.clientes.entity.FacturaDetalle;
+import com.pizzati.clientes.entity.Vendedor;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 @Data
 @AllArgsConstructor(staticName = "of")
 @NoArgsConstructor
+@Builder
 public class FacturaResponse {
-    Factura factura;
+    Long id;
+    String numeroFactura;
+    int tipo;
+    int cia;
+    Clientes idcliente;
+    Vendedor idVendedor;
+    BigDecimal subtotal;
+    BigDecimal isv;
+    BigDecimal total;
+    @JsonFormat(pattern="yyyy-MM-dd")
+    Date fechafactura;
+    @JsonFormat(pattern="yyyy-MM-dd")
+    Date fechaingreso;
+    BigDecimal saldo;
+    int idusuario;
+    String observacion;
+    int condicionpago;
+    String transporte;
+    String guia;
+    int estado;
+    int comprobado;
+    int op;
+    int caiid;
+
     List<FacturaDetalle> facturaDetalle;
 }

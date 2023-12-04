@@ -1,6 +1,7 @@
 package com.pizzati.clientes.services;
 
 import com.pizzati.clientes.entity.Factura;
+import com.pizzati.clientes.entity.dao.FacturaResponse;
 
 import java.util.List;
 
@@ -8,4 +9,6 @@ public interface FacturaService {
     List<Factura> findAll(int cia);
     Factura findById(int facturaId,int cia);
     Factura findBynumerofactura(String numeroFactura, int cia);
+
+    List<FacturaResponse> findAllByIdClienteOrderByFechafacturaDesc(Long idCliente);
 }

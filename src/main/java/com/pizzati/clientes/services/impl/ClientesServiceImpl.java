@@ -1,14 +1,18 @@
 package com.pizzati.clientes.services.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pizzati.clientes.entity.Clientes;
+import com.pizzati.clientes.entity.dao.ClientesRequest;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
 import com.pizzati.clientes.repository.ClientesRepository;
 import com.pizzati.clientes.services.ClientesService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Stream;
 
 @Service
 public class ClientesServiceImpl implements ClientesService {
@@ -29,17 +33,6 @@ public class ClientesServiceImpl implements ClientesService {
                 .filter(c-> !c.getNombre().isEmpty())
                 .map(ClientesResponse::fromEntity)
                 .toList();
-    }
-
-    @Override
-    public Optional<ClientesResponse> findById(Long id) {
-        Optional<Clientes> c = clientesRepository.findById(id);
-
-        if (c.isPresent()) {
-            return c.stream().map(ClientesResponse::fromEntity).findFirst();
-        } else {
-            return Optional.empty();
-        }
     }
 
 

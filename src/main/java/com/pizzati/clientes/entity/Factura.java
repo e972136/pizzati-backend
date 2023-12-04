@@ -30,7 +30,7 @@ public class Factura {
     @ManyToOne
     @JoinColumn(name="idcliente", nullable=false)
     @JsonProperty("clientes")
-    Clientes idcliente;
+    Clientes cliente;
 
     @ManyToOne
     @JoinColumn(name="idvendedor", nullable=false)//usa nombre de columna
