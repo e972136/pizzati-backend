@@ -18,16 +18,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/usuario")
 public class UsuarioController {
-
-
-
     private final UsuarioService service;
-
-
     public UsuarioController(UsuarioService service) {
         this.service = service;
     }
-
     @GetMapping("/login")
     public ResponseEntity<LoginResponse> validar(
             @RequestParam("user") String user,
@@ -43,21 +37,5 @@ public class UsuarioController {
 
         return ResponseEntity.ok(LoginResponse.of(x,id_usuario));
     }
-
-
-//    @GetMapping("/login")
-//    public ResponseEntity<LoginResponse> validar(
-//            @RequestParam("user") String user,
-//            @RequestParam("password") String password
-//    ){
-//          return ResponseEntity.ok(LoginResponse.of(1,1));
-//    }
-
-
-
-
-
-
-
 
 }

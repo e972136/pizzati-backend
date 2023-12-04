@@ -14,4 +14,7 @@ public interface ClientesRepository extends JpaRepository<Clientes, Long> {
 
     List<Clientes> findAllByCiaOrderByNombre(int cia);
 
+
+
+
 }

@@ -1,11 +1,13 @@
 package com.pizzati.clientes.services;
 
+import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.dao.ClientesRequest;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ClientesService {
     //Page<ClientesResponse> findAllByCia(int cia, Pageable page);
@@ -14,4 +16,5 @@ public interface ClientesService {
 //    ClientesResponse saveClientes(ClientesRequest clientesRequest);
 //    void deleteClientes(Long id);
     List<ClientesResponse> findAllByCia(int cia);
+    Optional<ClientesResponse> findById(Long id);
 }
