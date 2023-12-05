@@ -31,5 +31,9 @@ public class VistaClientesSaldo {
 
     @Column(name = "cantidad_facturas")
     int cantidadFacturas;
+
+    @Column(name = "cantidad_facturas_deben")
+    int cantidadFacturasDeben;
+
     int cia;
 }
