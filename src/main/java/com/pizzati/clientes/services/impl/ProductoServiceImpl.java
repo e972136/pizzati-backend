@@ -14,9 +14,13 @@ import com.pizzati.clientes.repository.VistaProductosDisponiblesRepository;
 import com.pizzati.clientes.services.ProductoService;
 import org.springframework.stereotype.Service;
 
+import javax.transaction.Transactional;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
+@Transactional
+
 public class ProductoServiceImpl implements ProductoService {
 
     ObjectMapper objectMapper = new ObjectMapper();
@@ -69,6 +73,12 @@ public class ProductoServiceImpl implements ProductoService {
         Producto productoBD = productoRepository.findById(id).orElse(null);
 
         return productoBD;
+    }
+
+    @Override
+    public Integer reservarProducto(int idproducto, BigDecimal re, int cia) {
+
+         return productoRepository.reservarProducto(idproducto,re,cia);
     }
 
     @Override

@@ -16,16 +16,13 @@ import java.util.Optional;
 public class ClientesServiceImpl implements ClientesService {
     private final ClientesRepository clientesRepository;
     private final VistaClientesSaldoRepository vistaClientesSaldoRepository;
-
     public ClientesServiceImpl(ClientesRepository clientesRepository, VistaClientesSaldoRepository vistaClientesSaldoRepository, ObjectMapper objectMapper) {
         this.clientesRepository = clientesRepository;
         this.vistaClientesSaldoRepository = vistaClientesSaldoRepository;
         this.objectMapper = objectMapper;
 
     }
-
     private final ObjectMapper objectMapper;
-
     @Override
     public List<ClientesResponse> findAllByCia(int cia) {
         List<Clientes> abc = clientesRepository.findAllByCiaOrderByNombre(cia);
@@ -35,8 +32,6 @@ public class ClientesServiceImpl implements ClientesService {
                 .map(ClientesResponse::fromEntity)
                 .toList();
     }
-
-
     @Override
     public List<VistaClientesSaldo> findAllByCiaOrderByNombre(int cia) {
         return vistaClientesSaldoRepository.findAllByCiaOrderByNombre(cia);
@@ -52,7 +47,6 @@ public class ClientesServiceImpl implements ClientesService {
             return Optional.empty();
         }
     }
-
 //    @Override
 //    public Page<ClientesResponse> findAllByCia(int cia, Pageable page) {
 //        Page<Clientes> allByCia = clientesRepository.findAllByCia(cia, page);

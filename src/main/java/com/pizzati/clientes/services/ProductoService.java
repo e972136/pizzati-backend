@@ -4,6 +4,7 @@ import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface ProductoService {
@@ -11,6 +12,8 @@ public interface ProductoService {
     List<Producto> productosByCia(int cia);
 
     Producto update(int id, Producto producto);
+
+    Integer reservarProducto(int idproducto, BigDecimal re, int cia);
 
     List<VistaProductosDisponibles> findAllByCia(int cia);
 }

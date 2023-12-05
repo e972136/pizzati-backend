@@ -7,6 +7,7 @@ import com.pizzati.clientes.services.ProductoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -38,5 +39,9 @@ public class ProductoController {
             @RequestParam("cia") int cia
     ){
         return productoService.findAllByCia(cia);
+    }
+    @PutMapping("/reservarproducto")
+    Integer reservarProducto(@RequestParam("idproducto") int idproducto, @RequestParam("re") BigDecimal re, @RequestParam("cia") int cia){
+        return productoService.reservarProducto(idproducto,re,cia);
     }
 }

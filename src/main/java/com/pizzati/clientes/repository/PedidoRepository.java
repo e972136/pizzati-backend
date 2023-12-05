@@ -12,4 +12,5 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
     @Query(value=sql,nativeQuery = true)
     Integer maxvalue();
 
+
 }
