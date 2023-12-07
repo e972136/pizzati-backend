@@ -27,7 +27,6 @@ public class PedidoDetalle {
     BigDecimal preciovendido;
     BigDecimal costo;
     BigDecimal total;
-    @DateTimeFormat(pattern = "yyyy-MM-dd")
     @Column(name = "fecha_detalle")
     Date fechadetalle;
     int idusuario;

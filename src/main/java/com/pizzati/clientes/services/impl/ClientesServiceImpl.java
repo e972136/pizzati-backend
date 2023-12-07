@@ -37,6 +37,12 @@ public class ClientesServiceImpl implements ClientesService {
         return vistaClientesSaldoRepository.findAllByCiaOrderByNombre(cia);
 
     }
+
+    @Override
+    public Optional<VistaClientesSaldo> obtenerclienteporid(Long id) {
+        return vistaClientesSaldoRepository.findById(id);
+    }
+
     @Override
     public Optional<ClientesResponse> findById(Long id) {
         Optional<Clientes> c = clientesRepository.findById(id);
@@ -47,6 +53,7 @@ public class ClientesServiceImpl implements ClientesService {
             return Optional.empty();
         }
     }
+
 //    @Override
 //    public Page<ClientesResponse> findAllByCia(int cia, Pageable page) {
 //        Page<Clientes> allByCia = clientesRepository.findAllByCia(cia, page);

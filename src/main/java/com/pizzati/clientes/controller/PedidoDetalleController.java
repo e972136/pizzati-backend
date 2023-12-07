@@ -19,8 +19,8 @@ public class PedidoDetalleController {
     }
 
     @PostMapping("guardarpedidodetalle")
-    public void guardarDetallePedido(@RequestBody List<PedidoDetalle> pedidoDetalles){
-        service.saveDetallePedido(pedidoDetalles);
+    public List<Integer> guardarDetallePedido(@RequestBody List<PedidoDetalle> pedidoDetalles){
+       return service.saveDetallePedido(pedidoDetalles);
     }
 
 }
