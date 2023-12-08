@@ -1,6 +1,7 @@
 package com.pizzati.clientes.services.impl;
 
-import com.pizzati.clientes.entity.Para_retrofit;
+import com.pizzati.clientes.utilities.GuardarPedidoObject;
+import com.pizzati.clientes.utilities.Para_retrofit;
 import com.pizzati.clientes.entity.Pedido;
 import com.pizzati.clientes.entity.PedidoDetalle;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
@@ -46,14 +47,16 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     @Override
-    public ResponseEntity<String> guardarPedido(Para_retrofit para_retrofit) {
+    public GuardarPedidoObject guardarPedido(Para_retrofit para_retrofit) {
+        GuardarPedidoObject guardarPedidoObject=new GuardarPedidoObject();
         Para_retrofit p = para_retrofit;
         Pedido pedido = p.getPedido();
         Long clienteid=Long.parseLong(""+pedido.getIdcliente());
         VistaClientesSaldo vcs=clientesService.obtenerclienteporid(clienteid).get();
-        if((vcs.getLimite().doubleValue()-vcs.getSaldoActual().doubleValue())<pedido.getTotal().doubleValue()){
+        if((vcs.getLimite().doubleValue()-vcs.getSaldoActual().doubleValue())<pedido.getTotal().doubleValue() && pedido.getCondicionpago()==0){
             Double excendencia=pedido.getTotal().doubleValue()-(vcs.getLimite().doubleValue()-vcs.getSaldoActual().doubleValue());
-            return ResponseEntity.ok("No se puede enviar este pedido; el límite de crédito se excedió por: "+excendencia);
+            guardarPedidoObject.setCadena("No se puede enviar este pedido; el límite de crédito se excedió por: "+excendencia);
+            return guardarPedidoObject;
         }
         List<PedidoDetalle> pedidoDetalle = p.getPedidoDetalle();
         List<VistaProductosDisponibles> vistaProductosDisponibles = productoService.findAllByCia(pedido.getCia());
@@ -67,7 +70,8 @@ public class PedidoServiceImpl implements PedidoService {
         }).collect(Collectors.toList());
         System.err.println("la lista grande mide: " + collect.size());
         if (collect.size() == 0) {
-            return ResponseEntity.ok("No hay existencia de ningun producto de los solicitados");
+            guardarPedidoObject.setCadena("No hay existencia de ningun producto de los solicitados");
+            return guardarPedidoObject;
         }
         if (collect.size() != pedidoDetalle.size()) {
             String codigos = "No hay existencia suficiente de los siguientes códigos\n";
@@ -85,7 +89,8 @@ public class PedidoServiceImpl implements PedidoService {
                     codigos += productoService.findById(pedidoDetalle.get(i).getIdproducto()).getCodigo()+", no hay existencia\n";
                 }
             }
-            return ResponseEntity.ok(codigos);
+            guardarPedidoObject.setCadena(codigos);
+            return guardarPedidoObject;
         }
         int ultimo = getUltimo();
         pedido.setNumeroorden(ultimo);
@@ -99,7 +104,10 @@ public class PedidoServiceImpl implements PedidoService {
             productoService.reservarProducto(pd.getIdproducto(), pd.getCantidad(), pd.getCia());
         }
         String x = "ok";
-        return ResponseEntity.ok(x);
+        guardarPedidoObject.setCadena(x);
+        guardarPedidoObject.setNumeropedido(ultimo);
+        guardarPedidoObject.setIdpedido(integer);
+        return guardarPedidoObject;
 
     }
 }
