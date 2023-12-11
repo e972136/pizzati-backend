@@ -43,7 +43,9 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     public Integer getUltimo() {
-        return pedidoRepository.maxvalue();
+        if(pedidoRepository.maxvalue()==null)
+        return  1;
+        else return pedidoRepository.maxvalue();
     }
 
     @Override
@@ -93,6 +95,7 @@ public class PedidoServiceImpl implements PedidoService {
             return guardarPedidoObject;
         }
         int ultimo = getUltimo();
+
         pedido.setNumeroorden(ultimo);
         Integer integer = savePedido(pedido);
         for (PedidoDetalle pd : pedidoDetalle) {
