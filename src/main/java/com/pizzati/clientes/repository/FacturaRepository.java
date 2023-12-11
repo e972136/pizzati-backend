@@ -7,10 +7,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface FacturaRepository extends JpaRepository<Factura,Integer> {
+public interface FacturaRepository extends JpaRepository<Factura,Long> {
     List<Factura> findAllByCia(int cia);
 
-    Optional<Factura> findByIdAndCia(int facturaId, int cia);
+    Optional<Factura> findByIdAndCia(long facturaId, int cia);
 
 
     Optional<Factura> findByNumeroFacturaAndCia(String numerofactura, int cia);

@@ -2,6 +2,7 @@ package com.pizzati.clientes.services.impl;
 
 import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.Factura;
+import com.pizzati.clientes.entity.dao.FacturaListado;
 import com.pizzati.clientes.entity.dao.FacturaResponse;
 import com.pizzati.clientes.repository.FacturaRepository;
 import com.pizzati.clientes.services.FacturaService;
@@ -54,5 +55,10 @@ public class FacturaServiceImpl implements FacturaService {
     @Override
     public List<Factura> findAllForSales(int cia) {
         return facturaRepository.findAllByCiaOrderByIdDesc(cia);
+    }
+
+    @Override
+    public Factura findFacturaId(long id) {
+        return facturaRepository.findById(id).orElse(null);
     }
 }
