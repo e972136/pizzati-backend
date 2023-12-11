@@ -50,4 +50,9 @@ public class FacturaServiceImpl implements FacturaService {
         ).toList();
         return list;
     }
+
+    @Override
+    public List<Factura> findAllForSales(int cia) {
+        return facturaRepository.findAllByCiaOrderByIdDesc(cia);
+    }
 }

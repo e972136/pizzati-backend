@@ -7,6 +7,8 @@ import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.repository.ClientesRepository;
 import com.pizzati.clientes.repository.VistaClientesSaldoRepository;
 import com.pizzati.clientes.services.ClientesService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,6 +25,8 @@ public class ClientesServiceImpl implements ClientesService {
 
     }
     private final ObjectMapper objectMapper;
+
+
     @Override
     public List<ClientesResponse> findAllByCia(int cia) {
         List<Clientes> abc = clientesRepository.findAllByCiaOrderByNombre(cia);
@@ -54,18 +58,20 @@ public class ClientesServiceImpl implements ClientesService {
         }
     }
 
-//    @Override
-//    public Page<ClientesResponse> findAllByCia(int cia, Pageable page) {
-//        Page<Clientes> allByCia = clientesRepository.findAllByCia(cia, page);
-//        Page<ClientesResponse> map = allByCia.map(act -> ClientesResponse.builder()
-//                .cia(act.getCia())
-//                .nombre(act.getNombre())
-//                .rtn(act.getRtn())
-//                .id(act.getId())
-//                .usuarioingreso(99).build()
-//        );
-//        return map;
-//    }
+    @Override
+    public Page<ClientesResponse> findAllByCia(int cia, Pageable page) {
+        Page<Clientes> allByCia = clientesRepository.findAllByCia(cia, page);
+        Page<ClientesResponse> map = allByCia.map(act -> ClientesResponse.builder()
+                .cia(act.getCia())
+                .nombre(act.getNombre())
+                .rtn(act.getRtn())
+                .id(act.getId())
+                .usuarioingreso(99).build()
+        );
+        return map;
+    }
+
+
 //    @Override
 //    public ClientesResponse findById(Long id) {
 //        Clientes x=clientesRepository.findById(id).get();

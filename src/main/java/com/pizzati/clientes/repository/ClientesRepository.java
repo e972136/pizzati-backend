@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface ClientesRepository extends JpaRepository<Clientes, Long> {
 
-    //Page<Clientes> findAllByCia(int cia, Pageable page);
+    Page<Clientes> findAllByCia(int cia, Pageable page);
 
     List<Clientes> findAllByCiaOrderByNombre(int cia);
 

@@ -17,4 +17,6 @@ public interface FacturaRepository extends JpaRepository<Factura,Integer> {
 
 //    @Query(value = "SELECT * FROM ",nativeQuery = true)
     List<Factura> findAllByClienteOrderByFechafacturaDesc(Clientes idCliente);
+
+    List<Factura> findAllByCiaOrderByIdDesc(int cia);
 }
