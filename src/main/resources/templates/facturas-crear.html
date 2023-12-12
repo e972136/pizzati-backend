@@ -9,7 +9,8 @@
     <title>Crear Factura</title>
 </head>
 <body>
-    <div class="container">        
+    <div class="container">       
+        <a class="btn btn-primary" th:href="@{/factura/cia/{cia}(cia=${cia})}" th:object="${cia}">Regresar a Lista</a> 
         <h2>
             Agregar Factura
         </h2>

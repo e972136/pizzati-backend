@@ -1,6 +1,8 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
 import com.pizzati.clientes.entity.Factura;
+import com.pizzati.clientes.entity.FacturaDetalle;
+import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaListado;
 import com.pizzati.clientes.services.FacturaService;
 import org.springframework.stereotype.Controller;
@@ -56,7 +58,10 @@ public class FacturasThymeleafController {
     ){
         ModelAndView mav = new ModelAndView("facturas-ver");
         FacturaListado factura = FacturaListado.fromEntity(facturaService.findFacturaId(id));
+        List<FacturaDetalleResponse> facturaDetalle = facturaService.findDetalleFactura(id);
+        mav.addObject("cia",factura.getCia());
         mav.addObject("factura",factura);
+        mav.addObject("facturaDetalle",facturaDetalle);
         return mav;
     }
 }

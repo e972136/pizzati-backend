@@ -10,6 +10,7 @@
 </head>
 <body>
     <div class="container">        
+        <a class="btn btn-primary" th:href="@{/factura/cia/{cia}(cia=${cia})}" th:object="${cia}">Regresar a Lista</a>
         <h2>
             Ver Factura
         </h2>
@@ -19,7 +20,33 @@
             <input type="text" th:field="*{tipo}" class="form-control"/>
             <input type="text" th:field="*{vendedor}" class="form-control"/>
             <input type="text" th:field="*{fechafactura}" class="form-control"/>     
-            <button class="btn btn-primary">Generar</button>      
+            <hr/>
+            <div class="row justify-content-center">
+                <table class="table table-striped text-center">
+                    <thead>
+                        <th>Descripcion producto</th>
+                        <th>cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Precio Vendido</th>
+                        <th>Total</th>
+                        <th>Observacion</th>
+                        <th>Estado</th>                    
+                    </thead>
+                    <tbody>
+                        <tr th:each="item:${facturaDetalle}">
+                            <td class="col-4" th:text="${item.productoDescripcion}"></td>
+                            <td class="col-1" th:text="${item.cantidad}"></td>
+                            <td class="col-1" th:text="${item.precioUnitario}"></td>
+                            <td class="col-1" th:text="${item.precioVendido}"></td>
+                            <td class="col-2" th:text="${item.total}"></td>
+                            <td class="col-2" th:text="${item.observacion}"></td>
+                            <td class="col-1" th:text="${item.estado}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-primary">Generar</button>                  
         </form>
     </div>    
 </body>
