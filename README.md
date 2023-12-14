@@ -10,3 +10,5 @@
 * [Thymeleaf con ModelAndView](https://www.youtube.com/watch?v=nP7O26fFkjI&list=WL&index=31&t=1s)
   * [data table](https://datatables.net/)
   * [jquery](https://www.w3schools.com/jquery/jquery_get_started.asp)
+* [Thymealf Facturacion con sesion](https://www.youtube.com/watch?v=ey9vwgMTMDE&t=7s)
+  * [pagina detalle](https://parzibyte.me/blog/2019/09/04/sistema-ventas-spring-mvc-mysql-bootstrap/)

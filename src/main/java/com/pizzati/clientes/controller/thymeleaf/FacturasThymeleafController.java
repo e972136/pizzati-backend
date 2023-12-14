@@ -2,18 +2,20 @@ package com.pizzati.clientes.controller.thymeleaf;
 
 import com.pizzati.clientes.entity.Factura;
 import com.pizzati.clientes.entity.FacturaDetalle;
+import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaListado;
 import com.pizzati.clientes.services.FacturaService;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletRequest;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
+@CrossOrigin
 @Controller
 @RequestMapping("/factura")
 public class FacturasThymeleafController {
@@ -42,16 +44,67 @@ public class FacturasThymeleafController {
 
     @GetMapping("/crearFactura/{cia}")
     public ModelAndView addFactura(
-            @PathVariable int cia
+            @PathVariable int cia,
+            HttpServletRequest request
     ){
         ModelAndView mav = new ModelAndView("facturas-crear");
-        FacturaListado factura = new FacturaListado();
+
         mav.addObject("cia",cia);
-        mav.addObject("factura",factura);
+        mav.addObject("producto",new FacturaDetalleResponse());
+        BigDecimal total = obtenerCarrito(request).stream().map(e -> new BigDecimal(e.getTotal())).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
+        mav.addObject("total",total);
         return mav;
     }
 
-//    verFactura(id=${factura.id}
+    @PostMapping("/detalle")
+    public ModelAndView agregarCarrigo(
+            @ModelAttribute FacturaDetalleResponse producto,
+            HttpServletRequest request
+    ){
+        ModelAndView mav = new ModelAndView("redirect:/factura/crearFactura/1");
+
+        if(producto.getCantidad() == 0){
+            return mav;
+        }
+
+        if(producto.getPrecioVendido().isEmpty()){
+            return mav;
+        }
+
+        double v = producto.getCantidad() * Double.parseDouble(producto.getPrecioVendido());
+
+
+        ArrayList<FacturaDetalleResponse> carrito = obtenerCarrito(request);
+        Producto productoBD =  facturaService.getProducto(producto.getCodigo());
+        if(productoBD != null){
+            FacturaDetalleResponse detalle = FacturaDetalleResponse.builder()
+                    .idProducto(productoBD.getId())
+                    .codigo(productoBD.getCodigo())
+                    .productoDescripcion(productoBD.getDescripcion())
+                    .cantidad(producto.getCantidad())
+                    .precioVendido(producto.getPrecioVendido())
+                    .total(v+"")
+                    .build();
+            carrito.add(detalle);
+            guardarCarrito(carrito,request);
+        }
+        return mav;
+    }
+
+
+    private ArrayList<FacturaDetalleResponse> obtenerCarrito(HttpServletRequest request){
+        ArrayList<FacturaDetalleResponse> carrito = (ArrayList<FacturaDetalleResponse>) request.getSession().getAttribute("carrito");
+        if(carrito == null){
+            carrito = new ArrayList<>();
+        }
+        return  carrito;
+    }
+
+    private  void guardarCarrito(ArrayList<FacturaDetalleResponse> carrito,HttpServletRequest request ){
+        request.getSession().setAttribute("carrito",carrito);
+    }
+
+    //    verFactura(id=${factura.id}
     @GetMapping("/verFactura")
     public ModelAndView verFactura(
             @RequestParam long id

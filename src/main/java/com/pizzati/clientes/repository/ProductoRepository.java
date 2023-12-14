@@ -9,9 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import javax.transaction.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
-
-
-
+import java.util.Optional;
 
 
 public interface ProductoRepository extends JpaRepository<Producto,Integer> {
@@ -22,4 +20,5 @@ public interface ProductoRepository extends JpaRepository<Producto,Integer> {
         @Modifying
         Integer reservarProducto(int idproducto, BigDecimal re,int cia);
 
+        Optional<Producto> findByCodigo(String codigo);
 }

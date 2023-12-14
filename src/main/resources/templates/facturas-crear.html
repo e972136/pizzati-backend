@@ -1,27 +1,88 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sd="http://www.w3.org/1999/xhtml"></html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sd="http://www.w3.org/1999/xhtml">
+
+</html>
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" 
-    integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" 
-    crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
+        integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">
     <title>Crear Factura</title>
 </head>
+
 <body>
-    <div class="container">       
-        <a class="btn btn-primary" th:href="@{/factura/cia/{cia}(cia=${cia})}" th:object="${cia}">Regresar a Lista</a> 
+    <div class="container">
+        <a class="btn btn-primary" th:href="@{/factura/cia/{cia}(cia=${cia})}" th:object="${cia}">Regresar a Lista</a>
         <h2>
             Agregar Factura
         </h2>
-        <hr/>
-        <form action="" th:object="${factura}">
-            <input type="text" th:field="*{id}" class="form-control" readonly="true"/>
-            <input type="text" th:field="*{tipo}" class="form-control"/>
-            <input type="text" th:field="*{vendedor}" class="form-control"/>
-            <input type="text" th:field="*{fechafactura}" class="form-control"/>     
-            <button class="btn btn-primary">Generar</button>      
-        </form>
+        <hr />
+        <!--        <form action="" th:object="${factura}">-->
+        <!--            <input type="text" th:field="*{id}" class="form-control" readonly="true"/>-->
+        <!--            <input type="text" th:field="*{tipo}" class="form-control"/>-->
+        <!--            <input type="text" th:field="*{vendedor}" class="form-control"/>-->
+        <!--            <input type="text" th:field="*{fechafactura}" class="form-control"/>     -->
+        <!--            <button class="btn btn-primary">Generar</button>      -->
+        <!--        </form>-->
+
+        <div class="card col-10 text-center">
+            <form th:action="@{/factura/detalle}" method="POST" th:object="${producto}" class="row g-3" id="myForm">
+                <div class="col-auto mb-3">
+                    <label for="codigo" class="form-label">Codigo Producto</label>
+                    <input autofocus autocomplete="on" th:field="*{codigo}" type="text" id="codigo"
+                        class="form-control form-control-lg">
+                </div>
+                <div class="col-auto mb-3">
+                    <label for="cantidad" class="form-label">Cantidad</label>
+                    <input autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad"
+                        class="form-control form-control-lg">
+                </div>
+                <div class="col-auto mb-3">
+                    <label for="precioVendido" class="form-label">Precio Venta</label>
+                    <input autocomplete="on" th:field="*{precioVendido}" type="number" id="precioVendido"
+                        class="form-control form-control-lg" step="0.01">
+                </div>
+                
+                    <button type="submit" class="mb-3 btn btn-primary mb-3 form-control">Confirmar</button>
+                
+            </form>
+        </div>
+
+
+        <div class="container-fluid">
+            <table class="table table-dark table-striped">
+                <thead>
+                    <tr>                        
+                        <th>Codigo Producto</th>
+                        <th>productoDescripcion</th>
+                        <th>cantidad</th>
+                        <th>precioVendido</th>
+                        <th>total</th>                        
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="producto,iterador: ${session.carrito}">
+                        <td th:text="${producto.codigo}"></td>
+                        <td th:text="${producto.productoDescripcion}"></td>
+                        <td th:text="${producto.cantidad}"></td>
+                        <td th:text="${producto.precioVendido}"></td>
+                        <td th:text="${producto.total}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
+
+    <!-- JavaScript to prevent form submission on Enter key -->
+    <script>
+        document.getElementById("myForm").addEventListener("keypress", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+            }
+        });
+    </script>
+
 </body>
+
 </html>
