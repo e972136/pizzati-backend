@@ -20,4 +20,9 @@ public class PedidoDetalleServiceImpl implements PedidoDetalleService {
         List<PedidoDetalle> save=pedidoDetalleRepository.saveAll(pedidoDetalle);
         return save.stream().map(x->x.getId()).toList();
     }
+
+    @Override
+    public List<PedidoDetalle> getDetallesPorPedido(int idpedido, int cia) {
+       return pedidoDetalleRepository.findAllByIdpedidoAndCia(idpedido, cia);
+    }
 }

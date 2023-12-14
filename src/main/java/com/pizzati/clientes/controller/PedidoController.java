@@ -1,10 +1,14 @@
 package com.pizzati.clientes.controller;
 
+import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
+import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
 import com.pizzati.clientes.utilities.GuardarPedidoObject;
 import com.pizzati.clientes.utilities.Para_retrofit;
 import com.pizzati.clientes.services.PedidoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/pedido")
@@ -22,6 +26,15 @@ public class PedidoController {
     public GuardarPedidoObject guardarPedido(@RequestBody Para_retrofit para_retrofit) {
             return pedidoService.guardarPedido(para_retrofit);
     }
+    @GetMapping("/estadopedido")
+    public List<VistaEstadoPedido> EstadoPedido(@RequestParam int cia, @RequestParam int usuario){
+        return pedidoService.getEstadoPedido(cia,usuario);
+    }
+    @GetMapping("/estadopedidodetalle")
+    public List<VistaEstadoPedidoDetalle> EstadoPedidoDetalle(@RequestParam int idpedido, @RequestParam int cia){
+        return pedidoService.getEstadoPedidoDetalle(idpedido,cia);
+    }
+
 
 
 }

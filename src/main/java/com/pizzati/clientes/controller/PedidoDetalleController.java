@@ -2,10 +2,7 @@ package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.PedidoDetalle;
 import com.pizzati.clientes.services.PedidoDetalleService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -21,6 +18,10 @@ public class PedidoDetalleController {
     @PostMapping("guardarpedidodetalle")
     public List<Integer> guardarDetallePedido(@RequestBody List<PedidoDetalle> pedidoDetalles){
        return service.saveDetallePedido(pedidoDetalles);
+    }
+    @GetMapping("/estadodetallepedido")
+    public List<PedidoDetalle> getPedidoDetalle(@RequestParam int idpedido, @RequestParam int cia){
+        return service.getDetallesPorPedido(idpedido,cia);
     }
 
 }
