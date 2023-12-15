@@ -1,9 +1,11 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
+import com.pizzati.clientes.entity.Company;
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaListado;
 import com.pizzati.clientes.entity.dao.ProductoDetalleRequest;
+import com.pizzati.clientes.services.CompanyService;
 import com.pizzati.clientes.services.FacturaService;
 import com.pizzati.clientes.services.ProductoService;
 import org.springframework.stereotype.Controller;
@@ -21,10 +23,12 @@ import java.util.List;
 @RequestMapping("/factura")
 public class FacturasThymeleafController {
     private final FacturaService facturaService;
+    private final CompanyService companyService;
     private final ProductoService productoService;
 
-    public FacturasThymeleafController(FacturaService facturaService, ProductoService productoService) {
+    public FacturasThymeleafController(FacturaService facturaService, CompanyService companyService, ProductoService productoService) {
         this.facturaService = facturaService;
+        this.companyService = companyService;
         this.productoService = productoService;
     }
 
@@ -39,8 +43,11 @@ public class FacturasThymeleafController {
             @PathVariable int cia,
             HttpServletRequest request
     ){
+        Company company = companyService.findById(cia);
+
         ModelAndView mav = new ModelAndView("facturas-list");
         request.getSession().setAttribute("cia",cia);
+        request.getSession().setAttribute("ciaNombre",company.getCompany());
         List<FacturaListado> list = facturaService.findAllForSales(cia).stream().map(FacturaListado::fromEntity).toList();
         mav.addObject("facturas",list);
         return mav;
