@@ -1,5 +1,9 @@
 package com.pizzati.clientes.services.impl;
 
+import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
+import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
+import com.pizzati.clientes.repository.VistaEstadoPedidoDetalleRepository;
+import com.pizzati.clientes.repository.VistaEstadoPedidoRepository;
 import com.pizzati.clientes.utilities.GuardarPedidoObject;
 import com.pizzati.clientes.utilities.Para_retrofit;
 import com.pizzati.clientes.entity.Pedido;
@@ -11,7 +15,6 @@ import com.pizzati.clientes.services.ClientesService;
 import com.pizzati.clientes.services.PedidoDetalleService;
 import com.pizzati.clientes.services.PedidoService;
 import com.pizzati.clientes.services.ProductoService;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -21,14 +24,19 @@ import java.util.stream.Collectors;
 @Service
 public class PedidoServiceImpl implements PedidoService {
     private final PedidoRepository pedidoRepository;
+    private final VistaEstadoPedidoRepository vistaEstadoPedidoRepository;
+    private final VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository;
+
     private final ProductoService productoService;
     private final PedidoDetalleService pedidoDetalleService;
     private final ClientesService clientesService;
 
 
 
-    public PedidoServiceImpl(PedidoRepository pedidoRepository, ProductoService productoService, PedidoDetalleService pedidoDetalleService, ClientesService clientesService) {
+    public PedidoServiceImpl(PedidoRepository pedidoRepository, VistaEstadoPedidoRepository vistaEstadoPedidoRepository, VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository, ProductoService productoService, PedidoDetalleService pedidoDetalleService, ClientesService clientesService) {
         this.pedidoRepository = pedidoRepository;
+        this.vistaEstadoPedidoRepository = vistaEstadoPedidoRepository;
+        this.vistaEstadoPedidoDetalleRepository = vistaEstadoPedidoDetalleRepository;
         this.productoService = productoService;
         this.pedidoDetalleService = pedidoDetalleService;
 
@@ -112,5 +120,15 @@ public class PedidoServiceImpl implements PedidoService {
         guardarPedidoObject.setIdpedido(integer);
         return guardarPedidoObject;
 
+    }
+
+    @Override
+    public List<VistaEstadoPedido> getEstadoPedido(int cia, int usuario) {
+        return vistaEstadoPedidoRepository.findAllByCiaAndUsuarioOrderByFechaDesc(cia,usuario);
+    }
+
+    @Override
+    public List<VistaEstadoPedidoDetalle> getEstadoPedidoDetalle(int idpedido, int cia) {
+        return vistaEstadoPedidoDetalleRepository.findAllByIdpedidoAndCia(idpedido,cia);
     }
 }
