@@ -29,7 +29,8 @@
 
 
     <div class="container-fluid">
-        <a th:href="@{/factura/crearFactura/{cia}(cia=${cia})}" class="btn btn-primary mb-5" th:object="${cia}">Factura Nueva</a>    
+<!--        <a th:href="@{/factura/crearFactura/{cia}(cia=${cia})}" class="btn btn-primary mb-5" th:object="${cia}">Factura Nueva</a>    -->
+        <a th:href="@{/factura/crearFactura}" class="btn btn-primary mb-3 btn-lg">Factura Nueva</a>
         <table class="table table-dark table-striped" id="facturaTabla">
             <thead>
                 <tr>
@@ -46,16 +47,16 @@
             </thead>
             <tbody>
                 <tr th:each="factura: ${facturas}">
-                    <td th:text="${factura.id}"></td>
-                    <td th:text="${factura.numeroFactura}"></td>
-                    <td th:text="${factura.tipo}"></td>
-                    <td th:text="${factura.cliente}"></td>
-                    <td th:text="${factura.vendedor}"></td>
-                    <td th:text="${factura.total}"></td>
-                    <td th:text="${factura.fechafactura}"></td>
-                    <td th:text="${factura.idusuario}"></td>                    
+                    <td th:text="${factura.id}" class="form-control-lg"></td>
+                    <td th:text="${factura.numeroFactura}" class="form-control-lg"></td>
+                    <td th:text="${factura.tipo}" class="form-control-lg"></td>
+                    <td th:text="${factura.cliente}" class="form-control-lg"></td>
+                    <td th:text="${factura.vendedor}" class="form-control-lg"></td>
+                    <td th:text="${factura.total}" class="form-control-lg"></td>
+                    <td th:text="${factura.fechafactura}" class="form-control-lg"></td>
+                    <td th:text="${factura.idusuario}" class="form-control-lg"></td>                    
                     <td>
-                        <a th:href="@{/factura/verFactura(id=${factura.id})}" class="btn btn-info">Ver Factura</a>
+                        <a th:href="@{/factura/verFactura(id=${factura.id})}" class="btn btn-info btn-lg">Ver Factura</a>
                     </td>
                 </tr>
             </tbody>

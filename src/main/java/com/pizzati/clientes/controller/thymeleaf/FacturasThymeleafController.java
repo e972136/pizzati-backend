@@ -1,14 +1,15 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
-import com.pizzati.clientes.entity.Factura;
-import com.pizzati.clientes.entity.FacturaDetalle;
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaListado;
+import com.pizzati.clientes.entity.dao.ProductoDetalleRequest;
 import com.pizzati.clientes.services.FacturaService;
+import com.pizzati.clientes.services.ProductoService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
@@ -20,9 +21,11 @@ import java.util.List;
 @RequestMapping("/factura")
 public class FacturasThymeleafController {
     private final FacturaService facturaService;
+    private final ProductoService productoService;
 
-    public FacturasThymeleafController(FacturaService facturaService) {
+    public FacturasThymeleafController(FacturaService facturaService, ProductoService productoService) {
         this.facturaService = facturaService;
+        this.productoService = productoService;
     }
 
     @GetMapping()
@@ -33,60 +36,140 @@ public class FacturasThymeleafController {
 
     @GetMapping("/cia/{cia}")
     public ModelAndView getAllFacturasPorCia(
-            @PathVariable int cia
+            @PathVariable int cia,
+            HttpServletRequest request
     ){
         ModelAndView mav = new ModelAndView("facturas-list");
+        request.getSession().setAttribute("cia",cia);
         List<FacturaListado> list = facturaService.findAllForSales(cia).stream().map(FacturaListado::fromEntity).toList();
-        mav.addObject("cia",cia);
         mav.addObject("facturas",list);
         return mav;
     }
 
-    @GetMapping("/crearFactura/{cia}")
+    @GetMapping("/crearFactura")
     public ModelAndView addFactura(
-            @PathVariable int cia,
+            @RequestParam(required = false) String codigo,
+            @RequestParam(required = false) Integer cantidad,
+            @RequestParam(required = false) Double precio,
             HttpServletRequest request
     ){
-        ModelAndView mav = new ModelAndView("facturas-crear");
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if(cia == null){
+            return new ModelAndView("facturas-principal");
+        }
 
+        ModelAndView mav = new ModelAndView("facturas-crear");
         mav.addObject("cia",cia);
-        mav.addObject("producto",new FacturaDetalleResponse());
+        if(codigo!=null){
+            mav.addObject("producto",ProductoDetalleRequest.of(codigo,cantidad,precio));
+        }else{
+            mav.addObject("producto",new ProductoDetalleRequest());
+        }
+
         BigDecimal total = obtenerCarrito(request).stream().map(e -> new BigDecimal(e.getTotal())).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
         mav.addObject("total",total);
         return mav;
     }
 
-    @PostMapping("/detalle")
-    public ModelAndView agregarCarrigo(
-            @ModelAttribute FacturaDetalleResponse producto,
+    @GetMapping("detalle_borrar")
+    public ModelAndView eliminarCarrito(
+            @RequestParam int id,
             HttpServletRequest request
     ){
-        ModelAndView mav = new ModelAndView("redirect:/factura/crearFactura/1");
+        ArrayList<FacturaDetalleResponse> carrito = obtenerCarrito(request);
+        if(!carrito.isEmpty() && carrito.get(id)!=null){
+            carrito.remove(id);
+            guardarCarrito(carrito,request);
+        }
+        ModelAndView mav = new ModelAndView("redirect:/factura/crearFactura");
+        return mav;
+    }
 
-        if(producto.getCantidad() == 0){
+
+    @PostMapping("/detalle")
+    public ModelAndView agregarCarrito(
+            @ModelAttribute ProductoDetalleRequest producto,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttrs
+    ){
+
+
+
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if(cia == null){
+            return new ModelAndView("facturas-principal");
+        }
+
+
+        ModelAndView mav = new ModelAndView("redirect:/factura/crearFactura");
+
+        if(producto.getCantidad() <= 0){
+            redirectAttrs
+                    .addFlashAttribute("mensaje", "Debe ingresar una cantidad valida")
+                    .addFlashAttribute("clase", "warning");
+            mav.addObject("codigo",producto.getCodigo());
+            mav.addObject("cantidad",producto.getCantidad());
+            mav.addObject("precio",producto.getPrecioVendido());
             return mav;
         }
 
-        if(producto.getPrecioVendido().isEmpty()){
+
+
+        if(producto.getPrecioVendido()<=0){
+            redirectAttrs
+                    .addFlashAttribute("mensaje", "Debe ingresar un precio valido")
+                    .addFlashAttribute("clase", "warning");
+            mav.addObject("codigo",producto.getCodigo());
+            mav.addObject("cantidad",producto.getCantidad());
+            mav.addObject("precio",producto.getPrecioVendido());
             return mav;
         }
 
-        double v = producto.getCantidad() * Double.parseDouble(producto.getPrecioVendido());
+        double v = producto.getCantidad() * producto.getPrecioVendido();
 
 
         ArrayList<FacturaDetalleResponse> carrito = obtenerCarrito(request);
-        Producto productoBD =  facturaService.getProducto(producto.getCodigo());
+        Producto productoBD =  productoService.getProducto(producto.getCodigo(),cia);
         if(productoBD != null){
+
+            if(producto.getCantidad()>productoBD.getExistencia()){
+                redirectAttrs
+                        .addFlashAttribute("mensaje", "No se tiene suficiente existencia ("+productoBD.getExistencia()+")")
+                        .addFlashAttribute("clase", "warning");
+                mav.addObject("codigo",producto.getCodigo());
+                mav.addObject("cantidad",producto.getCantidad());
+                mav.addObject("precio",producto.getPrecioVendido());
+                return mav;
+            }
+
+            if(producto.getPrecioVendido()<productoBD.getPreciocompra().doubleValue()){
+
+                redirectAttrs
+                        .addFlashAttribute("mensaje", "Problema con el precio de venta")
+                        .addFlashAttribute("clase", "warning");
+                mav.addObject("codigo",producto.getCodigo());
+                mav.addObject("cantidad",producto.getCantidad());
+                mav.addObject("precio",producto.getPrecioVendido());
+                return mav;
+            }
+
             FacturaDetalleResponse detalle = FacturaDetalleResponse.builder()
                     .idProducto(productoBD.getId())
                     .codigo(productoBD.getCodigo())
                     .productoDescripcion(productoBD.getDescripcion())
                     .cantidad(producto.getCantidad())
-                    .precioVendido(producto.getPrecioVendido())
+                    .precioVendido(producto.getPrecioVendido()+"")
                     .total(v+"")
                     .build();
             carrito.add(detalle);
             guardarCarrito(carrito,request);
+        }else{
+            redirectAttrs
+                    .addFlashAttribute("mensaje", "Codigo no existe!")
+                    .addFlashAttribute("clase", "warning");
+            mav.addObject("codigo",producto.getCodigo());
+            mav.addObject("cantidad",producto.getCantidad());
+            mav.addObject("precio",producto.getPrecioVendido());
         }
         return mav;
     }

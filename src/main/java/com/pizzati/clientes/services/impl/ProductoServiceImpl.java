@@ -85,4 +85,10 @@ public class ProductoServiceImpl implements ProductoService {
     public List<VistaProductosDisponibles> findAllByCia(int cia) {
         return vistaProductosDisponiblesRepository.findAllByCia(cia);
     }
+
+    @Override
+    public Producto getProducto(String codigo,int cia) {
+
+        return productoRepository.findByCodigoAndCia(codigo,cia).orElse(null);
+    }
 }

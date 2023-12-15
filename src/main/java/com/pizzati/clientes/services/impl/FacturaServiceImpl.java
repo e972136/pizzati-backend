@@ -2,12 +2,10 @@ package com.pizzati.clientes.services.impl;
 
 import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.Factura;
-import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaResponse;
 import com.pizzati.clientes.repository.FacturaDetalleRepository;
 import com.pizzati.clientes.repository.FacturaRepository;
-import com.pizzati.clientes.repository.ProductoRepository;
 import com.pizzati.clientes.services.FacturaService;
 import org.springframework.stereotype.Service;
 
@@ -19,13 +17,11 @@ public class FacturaServiceImpl implements FacturaService {
     private final FacturaRepository facturaRepository;
     private final FacturaDetalleRepository facturaDetalleRepository;
 
-    private final ProductoRepository productoRepository;
-
-    public FacturaServiceImpl(FacturaRepository facturaRepository, FacturaDetalleRepository facturaDetalleRepository, ProductoRepository productoRepository) {
+    public FacturaServiceImpl(FacturaRepository facturaRepository, FacturaDetalleRepository facturaDetalleRepository) {
         this.facturaRepository = facturaRepository;
         this.facturaDetalleRepository = facturaDetalleRepository;
-        this.productoRepository = productoRepository;
     }
+
 
     @Override
     public List<Factura> findAll(int cia) {
@@ -75,8 +71,4 @@ public class FacturaServiceImpl implements FacturaService {
         return facturaDetalleRepository.findByIdFactura(idFactura).stream().map(FacturaDetalleResponse::fromEntity).toList();
     }
 
-    @Override
-    public Producto getProducto(String codigo) {
-        return productoRepository.findByCodigo(codigo).orElse(null);
-    }
 }

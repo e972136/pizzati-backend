@@ -20,5 +20,4 @@ public interface FacturaService {
 
     List<FacturaDetalleResponse> findDetalleFactura(long idFactura);
 
-    Producto getProducto(String idProducto);
 }

@@ -13,61 +13,69 @@
 
 <body>
     <div class="container">
-        <a class="btn btn-primary" th:href="@{/factura/cia/{cia}(cia=${cia})}" th:object="${cia}">Regresar a Lista</a>
+        <a class="btn btn-primary btn-lg mb-3" th:href="@{/factura/cia/{cia}(cia=${cia})}" th:object="${cia}">Regresar a Lista</a>
+
+        <div th:classappend="'alert-' + (${clase!=null}?${clase}:info)" th:if="mensaje!=null"
+            th:text="${mensaje}"
+            class="alert">
+        </div>
+
         <h2>
             Agregar Factura
         </h2>
         <hr />
-        <!--        <form action="" th:object="${factura}">-->
-        <!--            <input type="text" th:field="*{id}" class="form-control" readonly="true"/>-->
-        <!--            <input type="text" th:field="*{tipo}" class="form-control"/>-->
-        <!--            <input type="text" th:field="*{vendedor}" class="form-control"/>-->
-        <!--            <input type="text" th:field="*{fechafactura}" class="form-control"/>     -->
-        <!--            <button class="btn btn-primary">Generar</button>      -->
-        <!--        </form>-->
 
-        <div class="card col-10 text-center">
-            <form th:action="@{/factura/detalle}" method="POST" th:object="${producto}" class="row g-3" id="myForm">
-                <div class="col-auto mb-3">
-                    <label for="codigo" class="form-label">Codigo Producto</label>
-                    <input autofocus autocomplete="on" th:field="*{codigo}" type="text" id="codigo"
-                        class="form-control form-control-lg">
-                </div>
-                <div class="col-auto mb-3">
-                    <label for="cantidad" class="form-label">Cantidad</label>
-                    <input autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad"
-                        class="form-control form-control-lg">
-                </div>
-                <div class="col-auto mb-3">
-                    <label for="precioVendido" class="form-label">Precio Venta</label>
-                    <input autocomplete="on" th:field="*{precioVendido}" type="number" id="precioVendido"
-                        class="form-control form-control-lg" step="0.01">
-                </div>
-                
-                    <button type="submit" class="mb-3 btn btn-primary mb-3 form-control">Confirmar</button>
-                
-            </form>
-        </div>
+        <!-- Ingreso solicitud de producto -->
 
+        <div class="container  d-flex justify-content-center">
+            <div class="card col-10 text-center">
+                <form th:action="@{/factura/detalle}" method="POST" th:object="${producto}" class="row g-3" id="myForm">
+                    <div class="col-auto mb-3">
+                        <label for="codigo" class="form-label">Codigo Producto</label>
+                        <input autofocus autocomplete="on" th:field="*{codigo}" type="text" id="codigo"
+                            class="form-control form-control-lg" required>
+                    </div>
+                    <div class="col-auto mb-3">
+                        <label for="cantidad" class="form-label">Cantidad</label>
+                        <input autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad"
+                            class="form-control form-control-lg" min="1" required>
+                    </div>
+                    <div class="col-auto mb-3">
+                        <label for="precioVendido" class="form-label">Precio Venta</label>
+                        <input autocomplete="on" th:field="*{precioVendido}" type="number" id="precioVendido"
+                            class="form-control form-control-lg" step="0.01" min="0" required>
+                    </div>
+                    
+                        <button type="submit" class="mb-3 btn btn-primary mb-3 form-control btn-lg">Confirmar</button>
+                    
+                </form>
+            </div>
+        </div>        
 
-        <div class="container-fluid">
+        <!-- Mostrar listado de productos solicitados -->
+
+        <div class="container-fluid mt-3">
             <table class="table table-dark table-striped">
                 <thead>
                     <tr>                        
-                        <th>Codigo Producto</th>
-                        <th>productoDescripcion</th>
-                        <th>cantidad</th>
-                        <th>precioVendido</th>
-                        <th>total</th>                        
+                        <th>Codigo</th>
+                        <th>Descripcion</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
+                        <th>Total</th>                        
+                        <th>Borrar</th>                        
                     </tr>
                 </thead>
                 <tbody>
                     <tr th:each="producto,iterador: ${session.carrito}">
-                        <td th:text="${producto.codigo}"></td>
-                        <td th:text="${producto.productoDescripcion}"></td>
-                        <td th:text="${producto.cantidad}"></td>
-                        <td th:text="${producto.precioVendido}"></td>
-                        <td th:text="${producto.total}"></td>
+                        <td th:text="${producto.codigo}" class="form-control-lg"></td>
+                        <td th:text="${producto.productoDescripcion}" class="form-control-lg"></td>
+                        <td th:text="${producto.cantidad}" class="form-control-lg"></td>
+                        <td th:text="${producto.precioVendido}" class="form-control-lg"></td>
+                        <td th:text="${producto.total}" class="form-control-lg"></td>
+                        <td>
+                            <a th:href="@{/factura/detalle_borrar(id=${iterador.index})}" class="btn btn-danger btn-lg">Quitar</a>
+                        </td>
                     </tr>
                 </tbody>
             </table>

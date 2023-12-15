@@ -16,4 +16,6 @@ public interface ProductoService {
     Integer reservarProducto(int idproducto, BigDecimal re, int cia);
 
     List<VistaProductosDisponibles> findAllByCia(int cia);
+
+    Producto getProducto(String idProducto, int cia);
 }

@@ -21,4 +21,6 @@ public interface ProductoRepository extends JpaRepository<Producto,Integer> {
         Integer reservarProducto(int idproducto, BigDecimal re,int cia);
 
         Optional<Producto> findByCodigo(String codigo);
+
+        Optional<Producto> findByCodigoAndCia(String codigo, int cia);
 }

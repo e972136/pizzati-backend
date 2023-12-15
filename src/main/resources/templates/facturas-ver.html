@@ -10,7 +10,7 @@
 </head>
 <body>
     <div class="container">        
-        <a class="btn btn-primary" th:href="@{/factura/cia/{cia}(cia=${cia})}" th:object="${cia}">Regresar a Lista</a>
+        <a class="btn btn-primary btn-lg" th:href="@{/factura/cia/{cia}(cia=${cia})}" th:object="${cia}">Regresar a Lista</a>
         <h2>
             Ver Factura
         </h2>
@@ -44,9 +44,7 @@
                         </tr>
                     </tbody>
                 </table>
-            </div>
-
-            <button class="btn btn-primary">Generar</button>                  
+            </div>          
         </form>
     </div>    
 </body>

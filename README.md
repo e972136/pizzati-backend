@@ -12,3 +12,7 @@
   * [jquery](https://www.w3schools.com/jquery/jquery_get_started.asp)
 * [Thymealf Facturacion con sesion](https://www.youtube.com/watch?v=ey9vwgMTMDE&t=7s)
   * [pagina detalle](https://parzibyte.me/blog/2019/09/04/sistema-ventas-spring-mvc-mysql-bootstrap/)
+  * Tipos de alert
+    * .addFlashAttribute("clase", "warning");
+    * .addFlashAttribute("clase", "success");
+    * .addFlashAttribute("clase", "info");
