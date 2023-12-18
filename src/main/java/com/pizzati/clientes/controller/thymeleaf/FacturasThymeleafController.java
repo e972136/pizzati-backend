@@ -2,6 +2,7 @@ package com.pizzati.clientes.controller.thymeleaf;
 
 import com.pizzati.clientes.entity.Company;
 import com.pizzati.clientes.entity.Producto;
+import com.pizzati.clientes.entity.dao.FacturaDetalleFinal;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaListado;
 import com.pizzati.clientes.entity.dao.ProductoDetalleRequest;
@@ -67,6 +68,9 @@ public class FacturasThymeleafController {
 
         ModelAndView mav = new ModelAndView("facturas-crear");
         mav.addObject("cia",cia);
+
+        mav.addObject("detalleFinal",FacturaDetalleFinal.of(null,"PROFORMA"));
+
         if(codigo!=null){
             mav.addObject("producto",ProductoDetalleRequest.of(codigo,cantidad,precio));
         }else{
@@ -74,7 +78,7 @@ public class FacturasThymeleafController {
         }
 
         BigDecimal total = obtenerCarrito(request).stream().map(e -> new BigDecimal(e.getTotal())).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
-        mav.addObject("total",total);
+        mav.addObject("totalFactura",total);
         return mav;
     }
 
@@ -165,6 +169,7 @@ public class FacturasThymeleafController {
                     .codigo(productoBD.getCodigo())
                     .productoDescripcion(productoBD.getDescripcion())
                     .cantidad(producto.getCantidad())
+                    .precioUnitario(productoBD.getPreciocompra()+"")
                     .precioVendido(producto.getPrecioVendido()+"")
                     .total(v+"")
                     .build();
@@ -178,6 +183,41 @@ public class FacturasThymeleafController {
             mav.addObject("cantidad",producto.getCantidad());
             mav.addObject("precio",producto.getPrecioVendido());
         }
+        return mav;
+    }
+
+
+    @PostMapping("/detalle-final")
+    public ModelAndView agregarCarrito(
+            @ModelAttribute FacturaDetalleFinal detalleFinal,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttrs
+    ) {
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if(cia == null){
+            return new ModelAndView("facturas-principal");
+        }
+
+
+        ModelAndView mav = new ModelAndView("redirect:/factura/crearFactura");
+        ArrayList<FacturaDetalleResponse> carrito = obtenerCarrito(request);
+
+        if(carrito.isEmpty()){
+            redirectAttrs
+                    .addFlashAttribute("mensaje", "No hay productos elegidos!")
+                    .addFlashAttribute("clase", "warning");
+            return mav;
+        }
+
+        ArrayList<String> guardado = facturaService.guardarFactura(carrito,detalleFinal,cia);
+
+        if(guardado.isEmpty()){
+            redirectAttrs
+                    .addFlashAttribute("mensaje", "Exito!")
+                    .addFlashAttribute("clase", "success");
+            guardarCarrito(new ArrayList<>(),request);
+        }
+
         return mav;
     }
 

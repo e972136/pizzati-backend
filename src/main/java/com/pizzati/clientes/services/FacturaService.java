@@ -2,9 +2,11 @@ package com.pizzati.clientes.services;
 
 import com.pizzati.clientes.entity.Factura;
 import com.pizzati.clientes.entity.Producto;
+import com.pizzati.clientes.entity.dao.FacturaDetalleFinal;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaResponse;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public interface FacturaService {
@@ -20,4 +22,5 @@ public interface FacturaService {
 
     List<FacturaDetalleResponse> findDetalleFactura(long idFactura);
 
+    ArrayList<String> guardarFactura(ArrayList<FacturaDetalleResponse> carrito, FacturaDetalleFinal detalleFinal, Integer cia);
 }

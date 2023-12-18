@@ -79,4 +79,7 @@ public class Producto {
 
     int estado;
 
+    public Producto(int id) {
+        this.id = id;
+    }
 }

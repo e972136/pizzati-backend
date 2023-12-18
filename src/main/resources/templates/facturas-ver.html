@@ -9,8 +9,28 @@
     <title>Ver Factura</title>
 </head>
 <body>
+
+    <!-- menu -->
+    <div class="container">
+        <nav class="navbar navbar-expand-sm bg-light">
+            <a class="navbar-brand" href="#" th:text="${session.ciaNombre}">Navbar</a>
+            <!-- Links -->
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="btn btn-primary btn-lg m-1" th:href="@{/factura/cia/{cia}(cia=${session.cia})}">
+                        Regresar a Lista
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+
+
+
+
     <div class="container">        
-        <a class="btn btn-primary btn-lg" th:href="@{/factura/cia/{cia}(cia=${cia})}" th:object="${cia}">Regresar a Lista</a>
+     
         <h2>
             Ver Factura
         </h2>

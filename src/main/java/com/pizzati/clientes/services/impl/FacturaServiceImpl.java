@@ -1,7 +1,7 @@
 package com.pizzati.clientes.services.impl;
 
-import com.pizzati.clientes.entity.Clientes;
-import com.pizzati.clientes.entity.Factura;
+import com.pizzati.clientes.entity.*;
+import com.pizzati.clientes.entity.dao.FacturaDetalleFinal;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaResponse;
 import com.pizzati.clientes.repository.FacturaDetalleRepository;
@@ -9,6 +9,9 @@ import com.pizzati.clientes.repository.FacturaRepository;
 import com.pizzati.clientes.services.FacturaService;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -69,6 +72,62 @@ public class FacturaServiceImpl implements FacturaService {
     @Override
     public List<FacturaDetalleResponse> findDetalleFactura(long idFactura) {
         return facturaDetalleRepository.findByIdFactura(idFactura).stream().map(FacturaDetalleResponse::fromEntity).toList();
+    }
+
+    @Override
+    public ArrayList<String> guardarFactura(ArrayList<FacturaDetalleResponse> carrito, FacturaDetalleFinal detalleFinal, Integer cia) {
+        BigDecimal total = carrito.stream().map(e -> new BigDecimal(e.getTotal())).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
+        Clientes clientes = new Clientes();
+        clientes.setId(1L);
+
+        Vendedor vendedor = new Vendedor();
+        vendedor.setId(1);
+
+        Factura factura = new Factura(
+            null,
+            "1",
+            1,//tipo
+            cia,
+            clientes,
+                vendedor,
+        BigDecimal.ZERO,
+        BigDecimal.ZERO,
+        total,
+        new Date(),
+                new Date(),
+        BigDecimal.ZERO,
+        1,
+        " ",
+        1,
+        "",
+        "",
+        1,
+        1,
+        1,
+        0
+        );
+        Factura save = facturaRepository.save(factura);
+        List<FacturaDetalle> list = carrito.stream().map(e->
+                new FacturaDetalle(
+                        null,
+                        save.getId(),
+                        new Producto(e.getIdProducto()),
+                        e.getCantidad(),
+                        new BigDecimal(e.getPrecioUnitario()),
+                        new BigDecimal(e.getPrecioVendido()),
+                        new BigDecimal(e.getPrecioUnitario()),
+                        new BigDecimal(e.getTotal()),
+                        new Date(),
+                        1,
+                        "",
+                        1,
+                        cia
+                )
+        ).toList();
+
+        facturaDetalleRepository.saveAll(list);
+
+        return new ArrayList<>();
     }
 
 }

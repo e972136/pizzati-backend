@@ -50,4 +50,5 @@ public class FacturaDetalleResponse {
                 facturaDetalle.getEstado()
         );
     }
+
 }
