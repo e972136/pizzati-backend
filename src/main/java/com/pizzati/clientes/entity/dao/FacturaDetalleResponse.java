@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -19,7 +20,7 @@ import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEsta
 @AllArgsConstructor(staticName = "of")
 @NoArgsConstructor
 @Builder
-public class FacturaDetalleResponse {
+public class FacturaDetalleResponse implements Serializable {
 
     Long id;
     Long idFactura;

@@ -10,6 +10,7 @@ import com.pizzati.clientes.services.FacturaService;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -33,7 +34,7 @@ public class FacturaServiceImpl implements FacturaService {
 
     @Override
     public Factura findById(int facturaId, int cia) {
-        return facturaRepository.findByIdAndCia(facturaId,cia).get();
+        return facturaRepository.findByIdAndCia(facturaId, cia).get();
     }
 
     @Override
@@ -48,13 +49,13 @@ public class FacturaServiceImpl implements FacturaService {
         List<Factura> facturas = facturaRepository.findAllByClienteOrderByFechafacturaDesc(clientes);
 
         List<FacturaResponse> list = facturas.stream().map(f -> FacturaResponse.builder()
-                .id(f.getId())
-                .numeroFactura(f.getNumeroFactura())
+                        .id(f.getId())
+                        .numeroFactura(f.getNumeroFactura())
 //                .idcliente(f.getCliente())
-                .total(f.getTotal())
-                .saldo(f.getSaldo())
-                .fechafactura(f.getFechafactura())
-                .build()
+                        .total(f.getTotal())
+                        .saldo(f.getSaldo())
+                        .fechafactura(f.getFechafactura())
+                        .build()
         ).toList();
         return list;
     }
@@ -77,37 +78,41 @@ public class FacturaServiceImpl implements FacturaService {
     @Override
     public ArrayList<String> guardarFactura(ArrayList<FacturaDetalleResponse> carrito, FacturaDetalleFinal detalleFinal, Integer cia) {
         BigDecimal total = carrito.stream().map(e -> new BigDecimal(e.getTotal())).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
+
         Clientes clientes = new Clientes();
         clientes.setId(1L);
 
         Vendedor vendedor = new Vendedor();
-        vendedor.setId(1);
+        vendedor.setId(detalleFinal.getIdVendedor());
+
+        BigDecimal subTotal = total.divide(new BigDecimal("1.15"),RoundingMode.HALF_DOWN).setScale(2, RoundingMode.DOWN);
+        BigDecimal impuesto = total.subtract(subTotal);
 
         Factura factura = new Factura(
-            null,
-            "1",
-            1,//tipo
-            cia,
-            clientes,
+                null,
+                "1",
+                1,//tipo
+                cia,
+                clientes,
                 vendedor,
-        BigDecimal.ZERO,
-        BigDecimal.ZERO,
-        total,
-        new Date(),
+                subTotal,
+                impuesto,
+                total,
                 new Date(),
-        BigDecimal.ZERO,
-        1,
-        " ",
-        1,
-        "",
-        "",
-        1,
-        1,
-        1,
-        0
+                new Date(),
+                total,
+                1,
+                "",
+                1,
+                "",
+                "",
+                1,
+                1,
+                1,
+                0
         );
         Factura save = facturaRepository.save(factura);
-        List<FacturaDetalle> list = carrito.stream().map(e->
+        List<FacturaDetalle> list = carrito.stream().map(e ->
                 new FacturaDetalle(
                         null,
                         save.getId(),

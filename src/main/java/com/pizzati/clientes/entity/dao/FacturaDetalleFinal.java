@@ -10,4 +10,5 @@ import lombok.NoArgsConstructor;
 public class FacturaDetalleFinal {
     private String nombreCliente;
     private String inlineCheckbox1;
+    private Integer idVendedor;
 }

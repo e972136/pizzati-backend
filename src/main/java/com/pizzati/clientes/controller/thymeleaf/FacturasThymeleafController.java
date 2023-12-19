@@ -9,6 +9,7 @@ import com.pizzati.clientes.entity.dao.ProductoDetalleRequest;
 import com.pizzati.clientes.services.CompanyService;
 import com.pizzati.clientes.services.FacturaService;
 import com.pizzati.clientes.services.ProductoService;
+import com.pizzati.clientes.services.VendedorService;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -27,10 +28,13 @@ public class FacturasThymeleafController {
     private final CompanyService companyService;
     private final ProductoService productoService;
 
-    public FacturasThymeleafController(FacturaService facturaService, CompanyService companyService, ProductoService productoService) {
+    private final VendedorService vendedorService;
+
+    public FacturasThymeleafController(FacturaService facturaService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService) {
         this.facturaService = facturaService;
         this.companyService = companyService;
         this.productoService = productoService;
+        this.vendedorService = vendedorService;
     }
 
     @GetMapping()
@@ -67,9 +71,9 @@ public class FacturasThymeleafController {
         }
 
         ModelAndView mav = new ModelAndView("facturas-crear");
-        mav.addObject("cia",cia);
-
-        mav.addObject("detalleFinal",FacturaDetalleFinal.of(null,"PROFORMA"));
+//        mav.addObject("cia",cia);
+        mav.addObject("vendedores",vendedorService.findAllByCia(cia));
+        mav.addObject("detalleFinal",FacturaDetalleFinal.of(null,"PROFORMA",-1));
 
         if(codigo!=null){
             mav.addObject("producto",ProductoDetalleRequest.of(codigo,cantidad,precio));
@@ -78,7 +82,7 @@ public class FacturasThymeleafController {
         }
 
         BigDecimal total = obtenerCarrito(request).stream().map(e -> new BigDecimal(e.getTotal())).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
-        mav.addObject("totalFactura",total);
+        mav.addObject("totalFactura",total.setScale(2));
         return mav;
     }
 
@@ -94,6 +98,16 @@ public class FacturasThymeleafController {
         }
         ModelAndView mav = new ModelAndView("redirect:/factura/crearFactura");
         return mav;
+    }
+
+
+    private void mensajeErrorDetalle(ModelAndView mav,RedirectAttributes redirectAttrs, String mensaje,String tipoMensaje, ProductoDetalleRequest producto){
+        redirectAttrs
+                .addFlashAttribute("mensaje", mensaje)
+                .addFlashAttribute("clase", tipoMensaje);
+        mav.addObject("codigo",producto.getCodigo());
+        mav.addObject("cantidad",producto.getCantidad());
+        mav.addObject("precio",producto.getPrecioVendido());
     }
 
 
@@ -115,24 +129,14 @@ public class FacturasThymeleafController {
         ModelAndView mav = new ModelAndView("redirect:/factura/crearFactura");
 
         if(producto.getCantidad() <= 0){
-            redirectAttrs
-                    .addFlashAttribute("mensaje", "Debe ingresar una cantidad valida")
-                    .addFlashAttribute("clase", "warning");
-            mav.addObject("codigo",producto.getCodigo());
-            mav.addObject("cantidad",producto.getCantidad());
-            mav.addObject("precio",producto.getPrecioVendido());
+            mensajeErrorDetalle(mav,redirectAttrs,"Debe ingresar una cantidad valida","warning",producto);
             return mav;
         }
 
 
 
         if(producto.getPrecioVendido()<=0){
-            redirectAttrs
-                    .addFlashAttribute("mensaje", "Debe ingresar un precio valido")
-                    .addFlashAttribute("clase", "warning");
-            mav.addObject("codigo",producto.getCodigo());
-            mav.addObject("cantidad",producto.getCantidad());
-            mav.addObject("precio",producto.getPrecioVendido());
+            mensajeErrorDetalle(mav,redirectAttrs,"Debe ingresar un precio valido!","warning",producto);
             return mav;
         }
 
@@ -140,27 +144,29 @@ public class FacturasThymeleafController {
 
 
         ArrayList<FacturaDetalleResponse> carrito = obtenerCarrito(request);
+
+
+
         Producto productoBD =  productoService.getProducto(producto.getCodigo(),cia);
+
+        //validar si ya esta en el carrito
+        for(FacturaDetalleResponse act:carrito){
+            if(act.getIdProducto() == productoBD.getId()){
+                mensajeErrorDetalle(mav,redirectAttrs,"Producto ya existe en listado!","warning",producto);
+                return mav;
+            }
+        }
+
+
         if(productoBD != null){
 
             if(producto.getCantidad()>productoBD.getExistencia()){
-                redirectAttrs
-                        .addFlashAttribute("mensaje", "No se tiene suficiente existencia ("+productoBD.getExistencia()+")")
-                        .addFlashAttribute("clase", "warning");
-                mav.addObject("codigo",producto.getCodigo());
-                mav.addObject("cantidad",producto.getCantidad());
-                mav.addObject("precio",producto.getPrecioVendido());
+                mensajeErrorDetalle(mav,redirectAttrs,"No se tiene suficiente existencia!","warning",producto);
                 return mav;
             }
 
             if(producto.getPrecioVendido()<productoBD.getPreciocompra().doubleValue()){
-
-                redirectAttrs
-                        .addFlashAttribute("mensaje", "Problema con el precio de venta")
-                        .addFlashAttribute("clase", "warning");
-                mav.addObject("codigo",producto.getCodigo());
-                mav.addObject("cantidad",producto.getCantidad());
-                mav.addObject("precio",producto.getPrecioVendido());
+                mensajeErrorDetalle(mav,redirectAttrs,"Problema con el precio de venta!","warning",producto);
                 return mav;
             }
 
@@ -176,12 +182,7 @@ public class FacturasThymeleafController {
             carrito.add(detalle);
             guardarCarrito(carrito,request);
         }else{
-            redirectAttrs
-                    .addFlashAttribute("mensaje", "Codigo no existe!")
-                    .addFlashAttribute("clase", "warning");
-            mav.addObject("codigo",producto.getCodigo());
-            mav.addObject("cantidad",producto.getCantidad());
-            mav.addObject("precio",producto.getPrecioVendido());
+            mensajeErrorDetalle(mav,redirectAttrs,"Codigo no existe!","warning",producto);
         }
         return mav;
     }
@@ -200,6 +201,15 @@ public class FacturasThymeleafController {
 
 
         ModelAndView mav = new ModelAndView("redirect:/factura/crearFactura");
+
+        if(detalleFinal.getIdVendedor()==-1){
+            redirectAttrs
+                    .addFlashAttribute("mensaje", "Debe elegir un vendedor!")
+                    .addFlashAttribute("clase", "warning");
+            return mav;
+        }
+
+
         ArrayList<FacturaDetalleResponse> carrito = obtenerCarrito(request);
 
         if(carrito.isEmpty()){
