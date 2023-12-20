@@ -13,4 +13,5 @@ public class ProductoDetalleRequest {
     String codigo;
     int cantidad;
     double precioVendido;
+    String obs;
 }

@@ -46,8 +46,7 @@
     <div class="container">
 
         <div th:classappend="'alert-' + (${clase != null} ? ${clase} : info)" th:if="${mensaje != null}"
-             th:text="${mensaje}"
-             class="alert">
+            th:text="${mensaje}" class="alert">
         </div>
 
         <h4>
@@ -60,23 +59,38 @@
         <div class="container  d-flex justify-content-center">
             <div class="card col-10 text-center">
                 <form th:action="@{/factura/detalle}" method="POST" th:object="${producto}" class="row g-3" id="myForm">
-                    <div class="col-auto mb-3">
-                        <label for="codigo" class="form-label">Codigo Producto</label>
-                        <input autofocus autocomplete="on" th:field="*{codigo}" type="text" id="codigo"
-                            class="form-control form-control-lg" required>
-                    </div>
-                    <div class="col-auto mb-3">
-                        <label for="cantidad" class="form-label">Cantidad</label>
-                        <input autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad"
-                            class="form-control form-control-lg" min="1" required>
-                    </div>
-                    <div class="col-auto mb-3">
-                        <label for="precioVendido" class="form-label">Precio Venta</label>
-                        <input autocomplete="on" th:field="*{precioVendido}" type="number" id="precioVendido"
-                            class="form-control form-control-lg" step="0.01" min="0" required>
+                    <div class="col-12 m-1">
+                        <div class="row">
+                            <div class="col-6">
+                                <label for="codigo" class="form-label">Codigo Producto</label>
+                                <input autofocus autocomplete="on" th:field="*{codigo}" type="text" id="codigo"
+                                    class="form-control form-control-lg" required>
+                            </div>
+                            <div class="col-3">
+                                <label for="cantidad" class="form-label">Cantidad</label>
+                                <input autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad"
+                                    class="form-control form-control-lg" min="1" required>
+                            </div>
+                            <div class="col-3">
+                                <label for="precioVendido" class="form-label">Precio Venta</label>
+                                <input autocomplete="on" th:field="*{precioVendido}" type="number" id="precioVendido"
+                                    class="form-control form-control-lg" step="0.01" min="0" required>
+                            </div>
+                        </div>
                     </div>
 
-                    <button type="submit" class="mb-3 btn btn-primary mb-3 form-control btn-lg">Agregar Item</button>
+
+                    <div class="col-12 m-1">
+                        <label for="obs" class="form-label">obs</label>
+                        <input autofocus autocomplete="on" th:field="*{obs}" type="text" id="obs"
+                            class="form-control form-control-lg">
+                    </div>
+
+
+                    <div class="col-12 m-1">
+                        <button type="submit" class="mb-3 btn btn-primary mb-3 form-control btn-lg">Agregar
+                            Item</button>
+                    </div>
 
                 </form>
             </div>
@@ -161,7 +175,8 @@
                             <select th:field="*{idVendedor}" class="form-control" name="" id="vendedor">
                                 <option value="-1">Seleccione un vendedor</option>
                                 vendedores
-                                <option th:each="option : ${vendedores}" th:value="${option.id}" th:text="${option.nombreVendedor}"></option>                                
+                                <option th:each="option : ${vendedores}" th:value="${option.id}"
+                                    th:text="${option.nombreVendedor}"></option>
                             </select>
                         </div>
 

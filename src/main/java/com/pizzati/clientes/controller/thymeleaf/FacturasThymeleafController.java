@@ -63,6 +63,7 @@ public class FacturasThymeleafController {
             @RequestParam(required = false) String codigo,
             @RequestParam(required = false) Integer cantidad,
             @RequestParam(required = false) Double precio,
+            @RequestParam(required = false) String obs,
             HttpServletRequest request
     ){
         Integer cia = (Integer) request.getSession().getAttribute("cia");
@@ -76,7 +77,7 @@ public class FacturasThymeleafController {
         mav.addObject("detalleFinal",FacturaDetalleFinal.of(null,"PROFORMA",-1));
 
         if(codigo!=null){
-            mav.addObject("producto",ProductoDetalleRequest.of(codigo,cantidad,precio));
+            mav.addObject("producto",ProductoDetalleRequest.of(codigo,cantidad,precio,obs));
         }else{
             mav.addObject("producto",new ProductoDetalleRequest());
         }
@@ -108,12 +109,13 @@ public class FacturasThymeleafController {
         mav.addObject("codigo",producto.getCodigo());
         mav.addObject("cantidad",producto.getCantidad());
         mav.addObject("precio",producto.getPrecioVendido());
+        mav.addObject("obs",producto.getObs());
     }
 
 
     @PostMapping("/detalle")
     public ModelAndView agregarCarrito(
-            @ModelAttribute ProductoDetalleRequest producto,
+            @ModelAttribute ProductoDetalleRequest productoNuevo,
             HttpServletRequest request,
             RedirectAttributes redirectAttrs
     ){
@@ -128,31 +130,31 @@ public class FacturasThymeleafController {
 
         ModelAndView mav = new ModelAndView("redirect:/factura/crearFactura");
 
-        if(producto.getCantidad() <= 0){
-            mensajeErrorDetalle(mav,redirectAttrs,"Debe ingresar una cantidad valida","warning",producto);
+        if(productoNuevo.getCantidad() <= 0){
+            mensajeErrorDetalle(mav,redirectAttrs,"Debe ingresar una cantidad valida","warning",productoNuevo);
             return mav;
         }
 
 
 
-        if(producto.getPrecioVendido()<=0){
-            mensajeErrorDetalle(mav,redirectAttrs,"Debe ingresar un precio valido!","warning",producto);
+        if(productoNuevo.getPrecioVendido()<=0){
+            mensajeErrorDetalle(mav,redirectAttrs,"Debe ingresar un precio valido!","warning",productoNuevo);
             return mav;
         }
 
-        double v = producto.getCantidad() * producto.getPrecioVendido();
+        double v = productoNuevo.getCantidad() * productoNuevo.getPrecioVendido();
 
 
         ArrayList<FacturaDetalleResponse> carrito = obtenerCarrito(request);
 
 
 
-        Producto productoBD =  productoService.getProducto(producto.getCodigo(),cia);
+        Producto productoBD =  productoService.getProducto(productoNuevo.getCodigo(),cia);
 
         //validar si ya esta en el carrito
         for(FacturaDetalleResponse act:carrito){
             if(act.getIdProducto() == productoBD.getId()){
-                mensajeErrorDetalle(mav,redirectAttrs,"Producto ya existe en listado!","warning",producto);
+                mensajeErrorDetalle(mav,redirectAttrs,"Producto ya existe en listado!","warning",productoNuevo);
                 return mav;
             }
         }
@@ -160,29 +162,33 @@ public class FacturasThymeleafController {
 
         if(productoBD != null){
 
-            if(producto.getCantidad()>productoBD.getExistencia()){
-                mensajeErrorDetalle(mav,redirectAttrs,"No se tiene suficiente existencia!","warning",producto);
+            if(productoNuevo.getCantidad()>productoBD.getExistencia()){
+                mensajeErrorDetalle(mav,redirectAttrs,"No se tiene suficiente existencia!","warning",productoNuevo);
                 return mav;
             }
 
-            if(producto.getPrecioVendido()<productoBD.getPreciocompra().doubleValue()){
-                mensajeErrorDetalle(mav,redirectAttrs,"Problema con el precio de venta!","warning",producto);
+            if(productoNuevo.getPrecioVendido()<productoBD.getPreciocompra().doubleValue()){
+                mensajeErrorDetalle(mav,redirectAttrs,"Problema con el precio de venta!","warning",productoNuevo);
                 return mav;
             }
+
+            System.err.println(productoNuevo);
 
             FacturaDetalleResponse detalle = FacturaDetalleResponse.builder()
                     .idProducto(productoBD.getId())
-                    .codigo(productoBD.getCodigo())
                     .productoDescripcion(productoBD.getDescripcion())
-                    .cantidad(producto.getCantidad())
+                    .codigo(productoBD.getCodigo())
+                    .cantidad(productoNuevo.getCantidad())
                     .precioUnitario(productoBD.getPreciocompra()+"")
-                    .precioVendido(producto.getPrecioVendido()+"")
+                    .precioVendido(productoNuevo.getPrecioVendido()+"")
+                    .costo(productoBD.getPreciocompra()+"")
+                    .observacion(productoNuevo.getObs())
                     .total(v+"")
                     .build();
             carrito.add(detalle);
             guardarCarrito(carrito,request);
         }else{
-            mensajeErrorDetalle(mav,redirectAttrs,"Codigo no existe!","warning",producto);
+            mensajeErrorDetalle(mav,redirectAttrs,"Codigo no existe!","warning",productoNuevo);
         }
         return mav;
     }

@@ -30,6 +30,7 @@ public class FacturaDetalleResponse implements Serializable {
     int cantidad;
     String precioUnitario;
     String precioVendido;
+    String costo;
     String total;
     int idUsuario;
     String observacion;
@@ -45,6 +46,7 @@ public class FacturaDetalleResponse implements Serializable {
                 facturaDetalle.getCantidad(),
                 cambioFormatoAEstandar(facturaDetalle.getPrecioUnitario().toString()),
                 cambioFormatoAEstandar(facturaDetalle.getPrecioVendido().toString()),
+                cambioFormatoAEstandar(facturaDetalle.getProducto().getPreciocompra().toString()),
                 cambioFormatoAEstandar(facturaDetalle.getTotal().toString()),
                 facturaDetalle.getIdUsuario(),
                 facturaDetalle.getObservacion(),

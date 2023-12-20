@@ -124,7 +124,7 @@ public class FacturaServiceImpl implements FacturaService {
                         new BigDecimal(e.getTotal()),
                         new Date(),
                         1,
-                        "",
+                        e.getObservacion(),
                         1,
                         cia
                 )
