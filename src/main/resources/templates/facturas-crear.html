@@ -57,7 +57,7 @@
         <!-- Ingreso solicitud de producto -->
 
         <div class="container  d-flex justify-content-center">
-            <div class="card col-10 text-center">
+            <div class="card col-12 text-center">
                 <form th:action="@{/factura/detalle}" method="POST" th:object="${producto}" class="row g-3" id="myForm">
                     <div class="col-12 m-1">
                         <div class="row">
@@ -66,31 +66,31 @@
                                 <input autofocus autocomplete="on" th:field="*{codigo}" type="text" id="codigo"
                                     class="form-control form-control-lg" required>
                             </div>
-                            <div class="col-3">
+                            <div class="col-2">
                                 <label for="cantidad" class="form-label">Cantidad</label>
                                 <input autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad"
                                     class="form-control form-control-lg" min="1" required>
                             </div>
-                            <div class="col-3">
+                            <div class="col-2">
                                 <label for="precioVendido" class="form-label">Precio Venta</label>
                                 <input autocomplete="on" th:field="*{precioVendido}" type="number" id="precioVendido"
                                     class="form-control form-control-lg" step="0.01" min="0" required>
+                            </div>
+                            <div class="col-2">                                
+                                <button type="submit" class="mb-3 btn btn-primary mb-3 form-control btn-lg" id="btnVenta" style="height: 100%;">Agregar</button>
                             </div>
                         </div>
                     </div>
 
 
                     <div class="col-12 m-1">
-                        <label for="obs" class="form-label">obs</label>
+                        <label for="obs" class="form-label">Observacion</label>
                         <input autofocus autocomplete="on" th:field="*{obs}" type="text" id="obs"
                             class="form-control form-control-lg">
                     </div>
 
 
-                    <div class="col-12 m-1">
-                        <button type="submit" class="mb-3 btn btn-primary mb-3 form-control btn-lg">Agregar
-                            Item</button>
-                    </div>
+
 
                 </form>
             </div>
