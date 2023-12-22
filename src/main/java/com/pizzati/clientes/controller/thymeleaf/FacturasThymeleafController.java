@@ -21,6 +21,8 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
+
 @CrossOrigin
 @Controller
 @RequestMapping("/factura")
@@ -86,9 +88,9 @@ public class FacturasThymeleafController {
         BigDecimal total = obtenerCarrito(request).stream().map(e -> new BigDecimal(e.getTotal())).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
         BigDecimal subTotal = total.divide(BigDecimal.valueOf(1.15), RoundingMode.HALF_DOWN).setScale(2);
         BigDecimal isv = total.subtract(subTotal).setScale(2);
-        mav.addObject("totalFactura",total.setScale(2));
-        mav.addObject("subTotal",subTotal);
-        mav.addObject("isv",isv);
+        mav.addObject("totalFactura", cambioFormatoAEstandar(total.setScale(2).toString()));
+        mav.addObject("subTotal",cambioFormatoAEstandar(subTotal.toString()));
+        mav.addObject("isv",cambioFormatoAEstandar(isv.toString()));
         return mav;
     }
 
