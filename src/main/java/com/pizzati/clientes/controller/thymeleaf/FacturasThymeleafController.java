@@ -2,7 +2,7 @@ package com.pizzati.clientes.controller.thymeleaf;
 
 import com.pizzati.clientes.entity.Company;
 import com.pizzati.clientes.entity.Producto;
-import com.pizzati.clientes.entity.dao.FacturaDetalleFinal;
+import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaListado;
 import com.pizzati.clientes.entity.dao.ProductoDetalleRequest;
@@ -77,7 +77,7 @@ public class FacturasThymeleafController {
         ModelAndView mav = new ModelAndView("facturas-crear");
 //        mav.addObject("cia",cia);
         mav.addObject("vendedores",vendedorService.findAllByCia(cia));
-        mav.addObject("detalleFinal",FacturaDetalleFinal.of(null,"PROFORMA",-1));
+        mav.addObject("detalleFinal", InformacionPedido.of(null,"PROFORMA",-1,1));
 
         if(codigo!=null){
             mav.addObject("producto",ProductoDetalleRequest.of(codigo,cantidad,precio,obs));
@@ -203,7 +203,7 @@ public class FacturasThymeleafController {
 
     @PostMapping("/detalle-final")
     public ModelAndView agregarCarrito(
-            @ModelAttribute FacturaDetalleFinal detalleFinal,
+            @ModelAttribute InformacionPedido detalleFinal,
             HttpServletRequest request,
             RedirectAttributes redirectAttrs
     ) {

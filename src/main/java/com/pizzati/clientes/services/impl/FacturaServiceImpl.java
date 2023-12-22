@@ -1,7 +1,7 @@
 package com.pizzati.clientes.services.impl;
 
 import com.pizzati.clientes.entity.*;
-import com.pizzati.clientes.entity.dao.FacturaDetalleFinal;
+import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaResponse;
 import com.pizzati.clientes.repository.FacturaDetalleRepository;
@@ -76,7 +76,7 @@ public class FacturaServiceImpl implements FacturaService {
     }
 
     @Override
-    public ArrayList<String> guardarFactura(ArrayList<FacturaDetalleResponse> carrito, FacturaDetalleFinal detalleFinal, Integer cia) {
+    public ArrayList<String> guardarFactura(ArrayList<FacturaDetalleResponse> carrito, InformacionPedido detalleFinal, Integer cia) {
         BigDecimal total = carrito.stream().map(e -> new BigDecimal(e.getTotal())).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
 
         Clientes clientes = new Clientes();

@@ -1,9 +1,12 @@
 package com.pizzati.clientes.services.impl;
 
+import com.pizzati.clientes.entity.dao.InformacionPedido;
+import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
 import com.pizzati.clientes.repository.VistaEstadoPedidoDetalleRepository;
 import com.pizzati.clientes.repository.VistaEstadoPedidoRepository;
+import com.pizzati.clientes.utilities.EstadosPedido;
 import com.pizzati.clientes.utilities.GuardarPedidoObject;
 import com.pizzati.clientes.utilities.Para_retrofit;
 import com.pizzati.clientes.entity.Pedido;
@@ -17,6 +20,7 @@ import com.pizzati.clientes.services.PedidoService;
 import com.pizzati.clientes.services.ProductoService;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -130,5 +134,19 @@ public class PedidoServiceImpl implements PedidoService {
     @Override
     public List<VistaEstadoPedidoDetalle> getEstadoPedidoDetalle(int idpedido, int cia) {
         return vistaEstadoPedidoDetalleRepository.findAllByIdpedidoAndCia(idpedido,cia);
+    }
+
+    @Override
+    public List<Pedido> findAllEstado(EstadosPedido estadosPedido, int cia) {
+        return pedidoRepository.findAllByEstadoAndCiaOrderByIdDesc(estadosPedido.getVal(),cia);
+    }
+
+    @Override
+    public ArrayList<String> guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia) {
+
+
+
+
+        return null;
     }
 }

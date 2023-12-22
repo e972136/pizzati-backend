@@ -49,55 +49,48 @@
             th:text="${mensaje}" class="alert">
         </div>
 
-        <h4>
-            Crear Factura
-        </h4>
-        <hr />
+        <!-- Ingreso solicitud de producto -->       
 
-        <!-- Ingreso solicitud de producto -->
-
-        <div class="container  d-flex justify-content-center">
-            <div class="card col-12 text-center">
-                <form th:action="@{/factura/detalle}" method="POST" th:object="${producto}" class="row g-3" id="myForm">
-                    <div class="col-12 m-1">
-                        <div class="row">
-                            <div class="col-6">
+        <div class="row">
+            <div class="col">
+                <div class="card text-center">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            Crear Factura
+                        </h3>
+                    </div>                    
+                    <div class="card-body">
+                        <form th:action="@{/factura/detalle}" method="POST" th:object="${producto}" class="row"  id="myForm">
+                            <div class="form-group col-6">
                                 <label for="codigo" class="form-label">Codigo Producto</label>
                                 <input autofocus autocomplete="on" th:field="*{codigo}" type="text" id="codigo"
                                     class="form-control form-control-lg" required>
                             </div>
-                            <div class="col-2">
+                            <div class="form-group col-2">
                                 <label for="cantidad" class="form-label">Cantidad</label>
                                 <input autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad"
                                     class="form-control form-control-lg" min="1" required>
                             </div>
-                            <div class="col-2">
+                            <div class="form-group col-2">
                                 <label for="precioVendido" class="form-label">Precio Venta</label>
                                 <input autocomplete="on" th:field="*{precioVendido}" type="number" id="precioVendido"
                                     class="form-control form-control-lg" step="0.01" min="0" required>
                             </div>
-                            <div class="col-2">                                
-                                <button type="submit" class="mb-3 btn btn-primary mb-3 form-control btn-lg" id="btnVenta" style="height: 100%;">Agregar</button>
+                            <div class="form-group col-2">
+                                <button type="submit" class="btn btn-primary form-control btn-lg" id="btnVenta" style="height: 100%;">Agregar</button>
                             </div>
-                        </div>
-                    </div>
-
-
-                    <div class="col-12 m-1">
-                        <label for="obs" class="form-label">Observacion</label>
-                        <input autofocus autocomplete="on" th:field="*{obs}" type="text" id="obs"
-                            class="form-control form-control-lg">
-                    </div>
-
-
-
-
-                </form>
+                            <div class="form-group col-12">
+                                <label for="obs" class="form-label">Observacion</label>
+                                <input autofocus autocomplete="on" th:field="*{obs}" type="text" id="obs"
+                                    class="form-control form-control-lg">
+                            </div>
+                        </form>
+                    </div>   
+                    <div class="card-footer">
+                        <h3 class="text-danger" th:text="${'SubTotal: '+subTotal+', ISV: '+isv+', Total: ' + totalFactura}"></h3>
+                    </div>                 
+                </div>
             </div>
-        </div>
-
-        <div class="row">
-            <h1 th:text="${'Total: ' + totalFactura}"></h1>
         </div>
 
         <!-- Mostrar listado de productos solicitados -->
