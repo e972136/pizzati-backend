@@ -1,5 +1,7 @@
 package com.pizzati.clientes.services.impl;
 
+import com.pizzati.clientes.entity.Clientes;
+import com.pizzati.clientes.entity.Vendedor;
 import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
@@ -17,6 +19,9 @@ import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.PedidoRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -151,11 +156,83 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     public List<Pedido> findAllEstado(EstadosPedido estadosPedido, int cia) {
-        return null;
+        return pedidoRepository.findAllByEstadoAndCiaOrderByIdDesc(estadosPedido.getVal(),cia);
     }
 
     @Override
     public ArrayList<String> guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia) {
-        return null;
+
+        BigDecimal total = carrito.stream().map(e -> e.total()).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
+
+        Clientes clientes = new Clientes();
+        clientes.setId(1L);
+
+        Vendedor vendedor = new Vendedor();
+        vendedor.setId(detalleFinal.getIdVendedor());
+
+        BigDecimal subTotal = total.divide(new BigDecimal("1.15"), RoundingMode.HALF_DOWN).setScale(2, RoundingMode.DOWN);
+        BigDecimal impuesto = total.subtract(subTotal);
+
+        Pedido p = Pedido.of(
+                0,
+                1,
+                detalleFinal.getTipoCompra(),
+                cia,
+                1,
+                detalleFinal.getIdVendedor(),
+                subTotal,
+                impuesto,
+                total,
+                new Date(),
+                LocalDateTime.now(),
+                1,
+                "",
+                Integer.parseInt(detalleFinal.getInlineCheckbox1()),
+                1,
+                1,
+                detalleFinal.getNombreCliente()
+        );
+
+        Pedido save = pedidoRepository.save(p);
+
+        List<PedidoDetalle> list = carrito.stream().map(c ->
+                PedidoDetalle.of(
+                        0,
+                        save.getId(),
+                        c.idProducto(),
+                        BigDecimal.valueOf(c.cantidad()),
+                        c.precioCompra(),
+                        c.precioVendido(),
+                        c.precioCompra(),
+                        c.total(),
+                        new Date(),
+                        1,
+                        c.obs(),
+                        1,
+                        cia
+                )
+        ).toList();
+
+        pedidoDetalleService.saveDetallePedido(list);
+
+        return new ArrayList<>();
     }
 }
+/*
+    @Column(name = "id_detalle_orden_pedido")
+    int id;
+    @Column(name = "id_orden_de_pedido")
+    int idpedido;
+    int idproducto;
+    BigDecimal cantidad;
+    BigDecimal preciounitario;
+    BigDecimal preciovendido;
+    BigDecimal costo;
+    BigDecimal total;
+    @Column(name = "fecha_detalle")
+    Date fechadetalle;
+    int idusuario;
+    String observacion;
+    int estado;
+    int cia;
+ */

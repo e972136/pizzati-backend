@@ -19,8 +19,10 @@ public record ProductoSolicitudTh(
         String precio4,
         String precio5,
         BigDecimal precioVendido,
+
         BigDecimal precioCompra,
-        String obs
+        String obs,
+        String precioDiferente
 ) {
 
     public BigDecimal total(){

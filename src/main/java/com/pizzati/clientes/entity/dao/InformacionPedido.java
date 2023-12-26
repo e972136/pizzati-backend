@@ -12,4 +12,7 @@ public class InformacionPedido {
     private String inlineCheckbox1;
     private Integer idVendedor;
     private Integer tipoCompra;
+
+    private String usuario;
+    private String clave;
 }

@@ -78,8 +78,8 @@ public class PedidoThymeleafController {
             HttpServletRequest request
     ) {
 
-        System.out.println(codigoProducto);
-        System.out.println(detalle);
+//        System.out.println("1-"+codigoProducto);
+//        System.out.println("1-"+detalle);
 
 
         Integer cia = (Integer) request.getSession().getAttribute("cia");
@@ -90,12 +90,12 @@ public class PedidoThymeleafController {
         ModelAndView mav = new ModelAndView("/pedido/pedidos-crear");
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
-        mav.addObject("detalleFinal", InformacionPedido.of(null,"PROFORMA",-1,1));
+        mav.addObject("detalleFinal", InformacionPedido.of(null,"0",-1,1,"",""));
 
-        detalle = new ProductoSolicitudTh(null,null,null,null,null,null,null,null,null,null,null,null);
 
         if (codigoProducto != null && !codigoProducto.isEmpty()) {
             Producto bd = productoService.getProducto(codigoProducto, cia);
+//            System.out.println("1-"+bd);
             if(bd!=null){
                 detalle =  new ProductoSolicitudTh(
                         bd.getId(),
@@ -105,8 +105,11 @@ public class PedidoThymeleafController {
                         bd.getPrecio1().toString(),bd.getPrecio2().toString(),bd.getPrecio3().toString(),bd.getPrecio4().toString(),bd.getPrecio5().toString(),
                         detalle.precioVendido(),
                         bd.getPreciocompra(),
-                        detalle.obs());
+                        detalle.obs(),
+                        detalle.precioDiferente());
             }
+        }else{
+            detalle = new ProductoSolicitudTh(null,null,null,null,null,null,null,null,null,null,null,null,null);
         }
 
         mav.addObject("detalle",detalle);
@@ -117,72 +120,84 @@ public class PedidoThymeleafController {
         mav.addObject("totalFactura", cambioFormatoAEstandar(total.setScale(2).toString()));
         mav.addObject("subTotal", cambioFormatoAEstandar(subTotal.toString()));
         mav.addObject("isv", cambioFormatoAEstandar(isv.toString()));
+//        System.out.println("x-"+detalle);
         return mav;
     }
 
 
     @PostMapping("/detalle")
     public ModelAndView agregarCarrito(
-            @ModelAttribute ProductoSolicitudTh productoNuevo,
+            @ModelAttribute ProductoSolicitudTh detalle,
             HttpServletRequest request,
             RedirectAttributes redirectAttrs
     ) {
+//        System.out.println("2-"+detalle);
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {
             return new ModelAndView("/pedido/pedidos-principal");
         }
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
 
-        if (productoNuevo.cantidad() <= 0) {
-            mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar una cantidad valida", "warning", productoNuevo);
+        if (detalle.cantidad() <= 0) {
+            mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar una cantidad valida", "warning", detalle);
             return mav;
         }
 
-        if (productoNuevo.precioVendido().doubleValue() <= 0.0) {
-            mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar un precio valido!", "warning", productoNuevo);
-            return mav;
+        BigDecimal precioVendido;
+
+        if (isNull(detalle.precioVendido()) || detalle.precioVendido().doubleValue() <= 0.0) {
+            if(isNull(detalle.precioDiferente()) || detalle.precioDiferente().isEmpty()){
+                mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar un precio valido!", "warning", detalle);
+                return mav;
+            }else{
+                precioVendido = new BigDecimal(detalle.precioDiferente());
+            }
+        }else{
+            precioVendido = detalle.precioVendido();
         }
 
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
         for (ProductoSolicitudTh act : carrito) {
-            if (act.idProducto() == productoNuevo.idProducto()) {
-                mensajeErrorDetalle(mav, redirectAttrs, "Producto ya existe en listado!", "warning", productoNuevo);
+            if (act.idProducto() == detalle.idProducto()) {
+                mensajeErrorDetalle(mav, redirectAttrs, "Producto ya existe en listado!", "warning", detalle);
                 return mav;
             }
         }
 
-        Producto productoBD = productoService.getProducto(productoNuevo.codigoProducto(), cia);
+        Producto productoBD = productoService.getProducto(detalle.codigoProducto(), cia);
 
         if (isNull(productoBD)) {
-            mensajeErrorDetalle(mav, redirectAttrs, "Codigo no existe!", "warning", productoNuevo);
+            mensajeErrorDetalle(mav, redirectAttrs, "Codigo no existe!", "warning", detalle);
             return mav;
         }
 
-        if (productoNuevo.cantidad() > productoBD.getExistencia()) {
-            mensajeErrorDetalle(mav, redirectAttrs, "No se tiene suficiente existencia!", "warning", productoNuevo);
+        if (detalle.cantidad() > productoBD.getExistencia()) {
+            mensajeErrorDetalle(mav, redirectAttrs, "No se tiene suficiente existencia!", "warning", detalle);
             return mav;
         }
 
-        if (productoNuevo.precioVendido().compareTo(productoBD.getPreciocompra()) < 0) {
-            mensajeErrorDetalle(mav, redirectAttrs, "Problema con el precio de venta!", "warning", productoNuevo);
+        if (precioVendido.compareTo(productoBD.getPreciocompra()) < 0) {
+            mensajeErrorDetalle(mav, redirectAttrs, "Problema con el precio de venta!", "warning", detalle);
             return mav;
         }
 
         carrito.add(new ProductoSolicitudTh(
                 productoBD.getId(),
-                productoNuevo.codigoProducto(),
+                detalle.codigoProducto(),
                 productoBD.getDescripcion(),
-                productoNuevo.cantidad(),
-                productoNuevo.precio1(),
-                productoNuevo.precio2(),
-                productoNuevo.precio3(),
-                productoNuevo.precio4(),
-                productoNuevo.precio5(),
-                productoNuevo.precioVendido(),
+                detalle.cantidad(),
+                detalle.precio1(),
+                detalle.precio2(),
+                detalle.precio3(),
+                detalle.precio4(),
+                detalle.precio5(),
+                precioVendido,
                 productoBD.getPreciocompra(),
-                productoNuevo.obs())
+                detalle.obs(),
+                detalle.precioDiferente())
         );
+//        System.out.println(carrito);
         guardarCarrito(carrito, request);
         return mav;
     }
@@ -263,6 +278,7 @@ public class PedidoThymeleafController {
         redirectAttrs
                 .addFlashAttribute("mensaje", mensaje)
                 .addFlashAttribute("clase", tipoMensaje);
+
 
         mav.addObject("codigoProducto", producto.codigoProducto());
         mav.addObject("cantidad", producto.cantidad());
