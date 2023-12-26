@@ -3,11 +3,30 @@ package com.pizzati.clientes.entity.dao;
 import lombok.AllArgsConstructor;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+import static java.util.Objects.isNull;
 
 
-public record ProductoSolicitudTh(Integer idProducto,String codigoProducto,String productoDescripcion, Integer cantidad, BigDecimal precioVendido, BigDecimal precioCompra, String obs) {
+public record ProductoSolicitudTh(
+        Integer idProducto,
+        String codigoProducto,
+        String productoDescripcion,
+        Integer cantidad,
+        String precio1,
+        String precio2,
+        String precio3,
+        String precio4,
+        String precio5,
+        BigDecimal precioVendido,
+        BigDecimal precioCompra,
+        String obs
+) {
 
     public BigDecimal total(){
-        return precioVendido.multiply(BigDecimal.valueOf(cantidad));
+        if(isNull(precioVendido)){
+            return BigDecimal.ZERO.setScale(2);
+        }
+        return precioVendido.multiply(BigDecimal.valueOf(cantidad)).setScale(2, RoundingMode.CEILING);
     }
 }

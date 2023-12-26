@@ -58,23 +58,62 @@
                         </h3>
                     </div>
                     <div class="card-body">
-                        <form th:action="@{/pedido/detalle}" method="POST" th:object="${producto}" class="row"
+
+                        <form class="row" method="GET">
+                            <div class="form-group">
+                                <label for="codigoProducto" class="form-label">codigo</label>
+                                <input type="text" name="codigoProducto" th:value="${param.codigoProducto}" class="form-control form-control-lg">
+                            </div>
+                            <div class="form-group">
+                                <button type="submit" class="btn btn-primary form-control btn-lg" style="height: 100%;">BUSCAR</button>
+                            </div>
+                        </form>
+
+                        <form th:action="@{/pedido/detalle}" method="POST" th:object="${detalle}" class="row"
                             id="myForm">
+
+                            <input type="text" th:field="*{codigoProducto}">
+
                             <div class="form-group col-6">
-                                <label for="codigoProducto" class="form-label">Codigo Producto</label>
-                                <input autofocus autocomplete="on" th:field="*{codigoProducto}" type="text"
-                                    id="codigoProducto" class="form-control form-control-lg" required>
+                                <label for="productoDescripcion" class="form-label">productoDescripcion</label>
+                                <input autofocus autocomplete="on" th:field="*{productoDescripcion}" type="text"
+                                    id="productoDescripcion" class="form-control form-control-lg" required>
                             </div>
                             <div class="form-group col-2">
                                 <label for="cantidad" class="form-label">Cantidad</label>
                                 <input autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad"
                                     class="form-control form-control-lg" min="1" required>
                             </div>
-                            <div class="form-group col-2">
+
+                            <div class="form-check">
+                                <label for="precio1" th:text=${detalle.precio1}>x</label>
+                                <input type="radio" name="precioVendido" class="form-control" th:value="${detalle.precio1}">
+                            </div>
+                            <div class="form-check">
+                                <label for="precio1" th:text=${detalle.precio2}>x</label>
+                                <input type="radio" name="precioVendido" class="form-control" th:value="${detalle.precio2}">
+                            </div>
+                            <div class="form-check">
+                                <label for="precio1" th:text=${detalle.precio3}>x</label>
+                                <input type="radio" name="precioVendido" class="form-control" th:value="${detalle.precio3}">
+                            </div>
+                            <div class="form-check">
+                                <label for="precio1" th:text=${detalle.precio4}>x</label>
+                                <input type="radio" name="precioVendido" class="form-control" th:value="${detalle.precio4}">
+                            </div>
+                            <div class="form-check">
+                                <label for="precio1" th:text=${detalle.precio5}>x</label>
+                                <input type="radio" name="precioVendido" class="form-control" th:value="${detalle.precio5}">
+                            </div>
+
+
+                            <!-- <div class="form-group col-2">
                                 <label for="precioVendido" class="form-label">Precio Venta</label>
                                 <input autocomplete="on" th:field="*{precioVendido}" type="number" id="precioVendido"
                                     class="form-control form-control-lg" step="0.01" min="0" required>
-                            </div>
+                            </div> -->
+
+
                             <div class="form-group col-2">
                                 <button type="submit" class="btn btn-primary form-control btn-lg" id="btnVenta"
                                     style="height: 100%;">Agregar</button>

@@ -74,11 +74,14 @@ public class PedidoThymeleafController {
     @GetMapping("crearPedido")
     public ModelAndView crearPedido(
             @RequestParam(required = false) String codigoProducto,
-            @RequestParam(required = false) Integer cantidad,
-            @RequestParam(required = false) BigDecimal precio,
-            @RequestParam(required = false) String obs,
+            @ModelAttribute ProductoSolicitudTh detalle,
             HttpServletRequest request
     ) {
+
+        System.out.println(codigoProducto);
+        System.out.println(detalle);
+
+
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {
             return new ModelAndView("/pedido/pedidos-principal");
@@ -89,11 +92,24 @@ public class PedidoThymeleafController {
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
         mav.addObject("detalleFinal", InformacionPedido.of(null,"PROFORMA",-1,1));
 
-        if (codigoProducto != null) {
-            mav.addObject("producto", new ProductoSolicitudTh(null, codigoProducto, null, cantidad, precio, null, obs));
-        } else {
-            mav.addObject("producto", new ProductoSolicitudTh(null, null, null, null, BigDecimal.ZERO, null, null));
+        detalle = new ProductoSolicitudTh(null,null,null,null,null,null,null,null,null,null,null,null);
+
+        if (codigoProducto != null && !codigoProducto.isEmpty()) {
+            Producto bd = productoService.getProducto(codigoProducto, cia);
+            if(bd!=null){
+                detalle =  new ProductoSolicitudTh(
+                        bd.getId(),
+                        bd.getCodigo(),
+                        bd.getDescripcion(),
+                        detalle.cantidad(),
+                        bd.getPrecio1().toString(),bd.getPrecio2().toString(),bd.getPrecio3().toString(),bd.getPrecio4().toString(),bd.getPrecio5().toString(),
+                        detalle.precioVendido(),
+                        bd.getPreciocompra(),
+                        detalle.obs());
+            }
         }
+
+        mav.addObject("detalle",detalle);
 
         BigDecimal total = obtenerCarrito(request).stream().map(ProductoSolicitudTh::total).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
         BigDecimal subTotal = total.divide(BigDecimal.valueOf(1.15), RoundingMode.HALF_DOWN).setScale(2);
@@ -103,6 +119,7 @@ public class PedidoThymeleafController {
         mav.addObject("isv", cambioFormatoAEstandar(isv.toString()));
         return mav;
     }
+
 
     @PostMapping("/detalle")
     public ModelAndView agregarCarrito(
@@ -157,6 +174,11 @@ public class PedidoThymeleafController {
                 productoNuevo.codigoProducto(),
                 productoBD.getDescripcion(),
                 productoNuevo.cantidad(),
+                productoNuevo.precio1(),
+                productoNuevo.precio2(),
+                productoNuevo.precio3(),
+                productoNuevo.precio4(),
+                productoNuevo.precio5(),
                 productoNuevo.precioVendido(),
                 productoBD.getPreciocompra(),
                 productoNuevo.obs())
@@ -164,6 +186,7 @@ public class PedidoThymeleafController {
         guardarCarrito(carrito, request);
         return mav;
     }
+
 
     @GetMapping("detalle_borrar")
     public ModelAndView eliminarDeCarrito(
