@@ -1,12 +1,15 @@
 package com.pizzati.clientes.services;
 
+import com.pizzati.clientes.entity.dao.InformacionPedido;
+import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
+import com.pizzati.clientes.utilities.EstadosPedido;
 import com.pizzati.clientes.utilities.GuardarPedidoObject;
 import com.pizzati.clientes.utilities.Para_retrofit;
 import com.pizzati.clientes.entity.Pedido;
-import org.springframework.http.ResponseEntity;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public interface PedidoService {
@@ -17,5 +20,7 @@ public interface PedidoService {
     List<VistaEstadoPedidoDetalle> getEstadoPedidoDetalle(int idpedido, int cia);
 
 
+    List<Pedido> findAllEstado(EstadosPedido estadosPedido, int cia);
 
+    ArrayList<String> guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia);
 }
