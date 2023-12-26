@@ -8,5 +8,4 @@ import lombok.Data;
 public class LoginResponse {
     int existe;
     int id_user;
-
 }

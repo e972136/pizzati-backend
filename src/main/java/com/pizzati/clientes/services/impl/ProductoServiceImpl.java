@@ -64,9 +64,10 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public List<Producto> productosByCia(int cia) {
-        List<Producto> productos = productoRepository.findAllByCia(cia).subList(0, 2);
+        List<Producto> productos = productoRepository.findAllByCia(cia);
         return productos;
     }
+
 
     @Override
     public Producto update(int id, Producto producto) {

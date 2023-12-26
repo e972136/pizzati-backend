@@ -48,5 +48,10 @@ public class UsuarioServiceImpl implements UsuarioService, Validacion {
         return usuario.getCodUser();
     }
 
+    @Override
+    public Usuario getIdVendedor(int id) {
+        return usuarioRepository.findByCodUser(id);
+    }
+
 
 }

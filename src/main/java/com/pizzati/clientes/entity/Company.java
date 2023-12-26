@@ -18,5 +18,7 @@ public class Company {
     int id;
     String company;
     byte[] img;
+    int limitefac;
+    int limiteci;
 
 }

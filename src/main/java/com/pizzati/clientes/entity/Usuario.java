@@ -19,5 +19,6 @@ public class Usuario {
 
     String password;
     int cia;
+    int vendedorid;
 }
 

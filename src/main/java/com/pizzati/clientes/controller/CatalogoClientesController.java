@@ -28,10 +28,10 @@ public class CatalogoClientesController {
     public ResponseEntity<FileSystemResource> catalogoClientes(@PathVariable String format, @PathVariable int cia) throws JRException, FileNotFoundException {
         System.err.println("format:"+format+" cia:"+cia);
          catalogoClientesService.exportReport(format,cia);
-        String filename = "\\clientes."+format;
+        String filename = "clientes."+format;
 
         // Replace "/path/to/your/report/directory/" with the actual path
-        String filePath = "C:\\Users\\Usuario\\Desktop\\reportes" + filename;
+        String filePath = "C:\\Users\\Usuario\\Desktop\\reportes\\" + filename;
 
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();

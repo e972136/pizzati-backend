@@ -27,6 +27,7 @@ public class ProductoController {
         return ResponseEntity.ok(productoService.productosByCia(cia));
     }
 
+
     @GetMapping(value = "/{id}",produces = "application/json")
     ResponseEntity<ProductoResponse> obtenerProducto(
             @PathVariable int id

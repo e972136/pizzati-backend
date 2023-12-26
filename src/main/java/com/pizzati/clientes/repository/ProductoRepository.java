@@ -14,7 +14,6 @@ import java.util.Optional;
 
 public interface ProductoRepository extends JpaRepository<Producto,Integer> {
         List<Producto> findAllByCia(int cia);
-
         String sql="update producto set reserva=reserva+:re where cia=:cia and idproducto=:idproducto";
         @Query(value=sql,nativeQuery = true)
         @Modifying

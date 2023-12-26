@@ -4,6 +4,7 @@ import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
 import com.pizzati.clientes.repository.VistaEstadoPedidoDetalleRepository;
 import com.pizzati.clientes.repository.VistaEstadoPedidoRepository;
+import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.GuardarPedidoObject;
 import com.pizzati.clientes.utilities.Para_retrofit;
 import com.pizzati.clientes.entity.Pedido;
@@ -11,10 +12,6 @@ import com.pizzati.clientes.entity.PedidoDetalle;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.PedidoRepository;
-import com.pizzati.clientes.services.ClientesService;
-import com.pizzati.clientes.services.PedidoDetalleService;
-import com.pizzati.clientes.services.PedidoService;
-import com.pizzati.clientes.services.ProductoService;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -30,10 +27,11 @@ public class PedidoServiceImpl implements PedidoService {
     private final ProductoService productoService;
     private final PedidoDetalleService pedidoDetalleService;
     private final ClientesService clientesService;
+    private final UsuarioService usuarioService;
+    private final CompanyService companyService;
 
 
-
-    public PedidoServiceImpl(PedidoRepository pedidoRepository, VistaEstadoPedidoRepository vistaEstadoPedidoRepository, VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository, ProductoService productoService, PedidoDetalleService pedidoDetalleService, ClientesService clientesService) {
+    public PedidoServiceImpl(PedidoRepository pedidoRepository, VistaEstadoPedidoRepository vistaEstadoPedidoRepository, VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository, ProductoService productoService, PedidoDetalleService pedidoDetalleService, ClientesService clientesService, UsuarioService usuarioService, CompanyService companyService) {
         this.pedidoRepository = pedidoRepository;
         this.vistaEstadoPedidoRepository = vistaEstadoPedidoRepository;
         this.vistaEstadoPedidoDetalleRepository = vistaEstadoPedidoDetalleRepository;
@@ -41,34 +39,47 @@ public class PedidoServiceImpl implements PedidoService {
         this.pedidoDetalleService = pedidoDetalleService;
 
         this.clientesService = clientesService;
+        this.usuarioService = usuarioService;
+        this.companyService = companyService;
     }
 
     @Override
     public Integer savePedido(Pedido pedido) {
-        Pedido save=pedidoRepository.save(pedido);
+        Pedido save = pedidoRepository.save(pedido);
         return save.getId();
     }
 
     @Override
     public Integer getUltimo() {
-        if(pedidoRepository.maxvalue()==null)
-        return  1;
+        if (pedidoRepository.maxvalue() == null)
+            return 1;
         else return pedidoRepository.maxvalue();
     }
 
     @Override
     public GuardarPedidoObject guardarPedido(Para_retrofit para_retrofit) {
-        GuardarPedidoObject guardarPedidoObject=new GuardarPedidoObject();
+        GuardarPedidoObject guardarPedidoObject = new GuardarPedidoObject();
         Para_retrofit p = para_retrofit;
         Pedido pedido = p.getPedido();
-        Long clienteid=Long.parseLong(""+pedido.getIdcliente());
-        VistaClientesSaldo vcs=clientesService.obtenerclienteporid(clienteid).get();
-        if((vcs.getLimite().doubleValue()-vcs.getSaldoActual().doubleValue())<pedido.getTotal().doubleValue() && pedido.getCondicionpago()==0){
-            Double excendencia=pedido.getTotal().doubleValue()-(vcs.getLimite().doubleValue()-vcs.getSaldoActual().doubleValue());
-            guardarPedidoObject.setCadena("No se puede enviar este pedido; el límite de crédito se excedió por: "+excendencia);
+        Long clienteid = Long.parseLong("" + pedido.getIdcliente());
+        VistaClientesSaldo vcs = clientesService.obtenerclienteporid(clienteid).get();
+        List<PedidoDetalle> pedidoDetalle = p.getPedidoDetalle();
+        if (pedidoDetalle.size() > companyService.findById(pedido.getCia()).getLimiteci() && pedido.getTipo() == 0) {
+            guardarPedidoObject.setCadena("No se puede enviar este pedido; el pedido contiene mas items de los permitidos");
             return guardarPedidoObject;
         }
-        List<PedidoDetalle> pedidoDetalle = p.getPedidoDetalle();
+        if (pedidoDetalle.size() > companyService.findById(pedido.getCia()).getLimitefac() && pedido.getTipo() == 1) {
+            guardarPedidoObject.setCadena("No se puede enviar este pedido; el pedido contiene mas items de los permitidos");
+            return guardarPedidoObject;
+        }
+
+
+        if ((vcs.getLimite().doubleValue() - vcs.getSaldoActual().doubleValue()) < pedido.getTotal().doubleValue() && pedido.getCondicionpago() == 0) {
+            Double excendencia = pedido.getTotal().doubleValue() - (vcs.getLimite().doubleValue() - vcs.getSaldoActual().doubleValue());
+            guardarPedidoObject.setCadena("No se puede enviar este pedido; el límite de crédito se excedió por: " + excendencia);
+            return guardarPedidoObject;
+        }
+
         List<VistaProductosDisponibles> vistaProductosDisponibles = productoService.findAllByCia(pedido.getCia());
         List<VistaProductosDisponibles> collect = vistaProductosDisponibles.stream().filter(c -> {
             for (PedidoDetalle pd : pedidoDetalle) {
@@ -96,7 +107,7 @@ public class PedidoServiceImpl implements PedidoService {
                     }
                 }
                 if (bandera == false) {
-                    codigos += productoService.findById(pedidoDetalle.get(i).getIdproducto()).getCodigo()+", no hay existencia\n";
+                    codigos += productoService.findById(pedidoDetalle.get(i).getIdproducto()).getCodigo() + ", no hay existencia\n";
                 }
             }
             guardarPedidoObject.setCadena(codigos);
@@ -105,6 +116,8 @@ public class PedidoServiceImpl implements PedidoService {
         int ultimo = getUltimo();
 
         pedido.setNumeroorden(ultimo);
+
+        pedido.setIdvendedor(usuarioService.getIdVendedor(pedido.getIdusuario()).getCodUser());
         Integer integer = savePedido(pedido);
         for (PedidoDetalle pd : pedidoDetalle) {
             pd.setIdpedido(integer);
@@ -124,11 +137,11 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     public List<VistaEstadoPedido> getEstadoPedido(int cia, int usuario) {
-        return vistaEstadoPedidoRepository.findAllByCiaAndUsuarioOrderByFechaDesc(cia,usuario);
+        return vistaEstadoPedidoRepository.findAllByCiaAndUsuarioOrderByFechaDesc(cia, usuario);
     }
 
     @Override
     public List<VistaEstadoPedidoDetalle> getEstadoPedidoDetalle(int idpedido, int cia) {
-        return vistaEstadoPedidoDetalleRepository.findAllByIdpedidoAndCia(idpedido,cia);
+        return vistaEstadoPedidoDetalleRepository.findAllByIdpedidoAndCia(idpedido, cia);
     }
 }

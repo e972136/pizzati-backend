@@ -6,6 +6,5 @@ import java.util.List;
 
 public interface CompanyService {
     Company findById(int id);
-
     List<Company> findAll();
 }

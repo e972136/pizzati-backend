@@ -9,6 +9,5 @@ import lombok.Data;
 public class CompanyResponse {
     @JsonProperty("id_company")
     int idCompany;
-
     String company;
 }
