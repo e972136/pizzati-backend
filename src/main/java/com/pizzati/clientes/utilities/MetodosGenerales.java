@@ -1,5 +1,10 @@
 package com.pizzati.clientes.utilities;
 
+import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
+import com.pizzati.clientes.entity.dao.ValoresFactura;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 
 public class MetodosGenerales {
@@ -25,5 +30,11 @@ public class MetodosGenerales {
             }
         }
         return v;
+    }
+
+    public static ValoresFactura valoresFactura(BigDecimal total){
+        BigDecimal subTotal = total.divide(BigDecimal.valueOf(1.15), RoundingMode.HALF_DOWN).setScale(2);
+        BigDecimal isv = total.subtract(subTotal).setScale(2);
+        return new ValoresFactura(subTotal,isv,total);
     }
 }

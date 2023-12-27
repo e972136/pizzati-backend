@@ -90,28 +90,28 @@
 
                             <div class="form-check">
                                 <label for="precio1" th:text=${detalle.precio1}>x</label>
-                                <input type="radio" name="precioVendido" class="form-control"
-                                    th:value="${detalle.precio1}">
+                                <input type="radio" name="precioElegido" class="form-control"
+                                    value="1">
                             </div>
                             <div class="form-check">
                                 <label for="precio2" th:text=${detalle.precio2}>x</label>
-                                <input type="radio" name="precioVendido" class="form-control"
-                                    th:value="${detalle.precio2}">
+                                <input type="radio" name="precioElegido" class="form-control"
+                                    value="2">
                             </div>
 
                             <div th:if="${detalle.precio3!='0.00'}">
                                 <div class="form-check">
                                     <label for="precio3" th:text=${detalle.precio3}>x</label>
-                                    <input type="radio" name="precioVendido" class="form-control"
-                                        th:value="${detalle.precio3}">
+                                    <input type="radio" name="precioElegido" class="form-control"
+                                        th:value="3">
                                 </div>
                             </div>
 
                             <div th:if="${detalle.precio4!='0.00'}">
                                 <div class="form-check">
                                     <label for="precio4" th:text=${detalle.precio4}>x</label>
-                                    <input type="radio" name="precioVendido" class="form-control"
-                                        th:value="${detalle.precio4}">
+                                    <input type="radio" name="precioElegido" class="form-control"
+                                        th:value="4">
                                 </div>
                             </div>
 
@@ -119,8 +119,8 @@
                             <div th:if="${detalle.precio5!='0.00'}">
                                 <div class="form-check">
                                     <label for="precio5" th:text=${detalle.precio5}>x</label>
-                                    <input type="radio" name="precioVendido" class="form-control"
-                                        th:value="${detalle.precio5}">
+                                    <input type="radio" name="precioElegido" class="form-control"
+                                        th:value="5">
                                 </div>
                             </div>
                             

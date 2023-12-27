@@ -18,6 +18,7 @@ public record ProductoSolicitudTh(
         String precio3,
         String precio4,
         String precio5,
+        Integer precioElegido,
         BigDecimal precioVendido,
 
         BigDecimal precioCompra,

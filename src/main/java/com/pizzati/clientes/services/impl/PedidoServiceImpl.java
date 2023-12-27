@@ -4,6 +4,7 @@ import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.Vendedor;
 import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
+import com.pizzati.clientes.entity.dao.ValoresFactura;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
 import com.pizzati.clientes.repository.VistaEstadoPedidoDetalleRepository;
@@ -26,6 +27,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
 
 @Service
 public class PedidoServiceImpl implements PedidoService {
@@ -170,8 +173,7 @@ public class PedidoServiceImpl implements PedidoService {
         Vendedor vendedor = new Vendedor();
         vendedor.setId(detalleFinal.getIdVendedor());
 
-        BigDecimal subTotal = total.divide(new BigDecimal("1.15"), RoundingMode.HALF_DOWN).setScale(2, RoundingMode.DOWN);
-        BigDecimal impuesto = total.subtract(subTotal);
+        ValoresFactura v = valoresFactura(total);
 
         Pedido p = Pedido.of(
                 0,
@@ -180,8 +182,8 @@ public class PedidoServiceImpl implements PedidoService {
                 cia,
                 1,
                 detalleFinal.getIdVendedor(),
-                subTotal,
-                impuesto,
+                v.subTotal(),
+                v.isv(),
                 total,
                 new Date(),
                 LocalDateTime.now(),
@@ -189,7 +191,7 @@ public class PedidoServiceImpl implements PedidoService {
                 "",
                 Integer.parseInt(detalleFinal.getInlineCheckbox1()),
                 1,
-                1,
+                0,
                 detalleFinal.getNombreCliente()
         );
 
@@ -203,6 +205,7 @@ public class PedidoServiceImpl implements PedidoService {
                         BigDecimal.valueOf(c.cantidad()),
                         c.precioCompra(),
                         c.precioVendido(),
+                        c.precioElegido(),
                         c.precioCompra(),
                         c.total(),
                         new Date(),

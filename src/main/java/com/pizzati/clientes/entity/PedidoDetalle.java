@@ -25,6 +25,8 @@ public class PedidoDetalle {
     BigDecimal cantidad;
     BigDecimal preciounitario;
     BigDecimal preciovendido;
+    @Column(name = "precio_elegido")
+    Integer precioElegido;
     BigDecimal costo;
     BigDecimal total;
     @Column(name = "fecha_detalle")
