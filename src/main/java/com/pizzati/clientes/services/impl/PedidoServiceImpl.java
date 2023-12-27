@@ -1,26 +1,32 @@
 package com.pizzati.clientes.services.impl;
 
+import com.pizzati.clientes.entity.*;
 import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
+import com.pizzati.clientes.entity.dao.ValoresFactura;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
+import com.pizzati.clientes.repository.Obtener;
 import com.pizzati.clientes.repository.VistaEstadoPedidoDetalleRepository;
 import com.pizzati.clientes.repository.VistaEstadoPedidoRepository;
 import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.EstadosPedido;
 import com.pizzati.clientes.utilities.GuardarPedidoObject;
 import com.pizzati.clientes.utilities.Para_retrofit;
-import com.pizzati.clientes.entity.Pedido;
-import com.pizzati.clientes.entity.PedidoDetalle;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.PedidoRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
 
 @Service
 public class PedidoServiceImpl implements PedidoService {
@@ -151,11 +157,99 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     public List<Pedido> findAllEstado(EstadosPedido estadosPedido, int cia) {
-        return null;
+        return pedidoRepository.findAllByEstadoAndCiaOrderByIdDesc(estadosPedido.getVal(),cia);
     }
 
     @Override
     public ArrayList<String> guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia) {
-        return null;
+
+        ArrayList<String> error = new ArrayList<>();
+
+        int idUsuario = usuarioService.comprobacionUsuario(detalleFinal.getUsuario(),detalleFinal.getClave());
+        if(idUsuario==-1){
+            error.add("Problema autenticacion!");
+            return error;
+        }
+
+
+//        List<Usuario>respuesta =  usuarioService.comprobacionUsuarioTabla(detalleFinal.getUsuario(),detalleFinal.getClave());
+//        if(respuesta.isEmpty()){
+//            error.add("Problema autenticacion!");
+//            return error;
+//        }
+
+
+        BigDecimal total = carrito.stream().map(e -> e.total()).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
+
+        Clientes clientes = new Clientes();
+        clientes.setId(1L);
+
+        Vendedor vendedor = new Vendedor();
+        vendedor.setId(detalleFinal.getIdVendedor());
+
+        ValoresFactura v = valoresFactura(total);
+
+        Pedido p = Pedido.of(
+                0,
+                this.getUltimo(),
+                detalleFinal.getTipoCompra(),
+                cia,
+                1,
+                detalleFinal.getIdVendedor(),
+                v.subTotal(),
+                v.isv(),
+                total,
+                new Date(),
+                LocalDateTime.now(),
+                idUsuario,
+                "",
+                Integer.parseInt(detalleFinal.getInlineCheckbox1()),
+                1,
+                0,
+                detalleFinal.getNombreCliente()
+        );
+
+        Pedido save = pedidoRepository.save(p);
+
+        List<PedidoDetalle> list = carrito.stream().map(c ->
+                PedidoDetalle.of(
+                        0,
+                        save.getId(),
+                        c.idProducto(),
+                        BigDecimal.valueOf(c.cantidad()),
+                        c.precioCompra(),
+                        c.precioVendido(),
+                        c.precioElegido(),
+                        c.precioCompra(),
+                        c.total(),
+                        new Date(),
+                        idUsuario,
+                        c.obs(),
+                        1,
+                        cia
+                )
+        ).toList();
+
+        pedidoDetalleService.saveDetallePedido(list);
+
+        return new ArrayList<>();
     }
 }
+/*
+    @Column(name = "id_detalle_orden_pedido")
+    int id;
+    @Column(name = "id_orden_de_pedido")
+    int idpedido;
+    int idproducto;
+    BigDecimal cantidad;
+    BigDecimal preciounitario;
+    BigDecimal preciovendido;
+    BigDecimal costo;
+    BigDecimal total;
+    @Column(name = "fecha_detalle")
+    Date fechadetalle;
+    int idusuario;
+    String observacion;
+    int estado;
+    int cia;
+ */

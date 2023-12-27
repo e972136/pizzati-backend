@@ -91,7 +91,6 @@ public class PedidoThymeleafController {
         if (codigoProducto != null && !codigoProducto.isEmpty()) {
             Producto bd = productoService.getProducto(codigoProducto, cia);
             if (bd != null) {
-                System.out.println("Patito");
                 detalle = new ProductoSolicitudTh(
                         bd.getId(),
                         bd.getCodigo(),
@@ -265,6 +264,10 @@ public class PedidoThymeleafController {
                     .addFlashAttribute("mensaje", "Exito!")
                     .addFlashAttribute("clase", "success");
             guardarCarrito(new ArrayList<>(), request);
+        }else {
+            redirectAttrs
+                    .addFlashAttribute("mensaje", guardado.toString())
+                    .addFlashAttribute("clase", "warning");
         }
 
 
