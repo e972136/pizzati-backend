@@ -172,6 +172,7 @@ public class PedidoServiceImpl implements PedidoService {
         }
 
 
+
 //        List<Usuario>respuesta =  usuarioService.comprobacionUsuarioTabla(detalleFinal.getUsuario(),detalleFinal.getClave());
 //        if(respuesta.isEmpty()){
 //            error.add("Problema autenticacion!");
