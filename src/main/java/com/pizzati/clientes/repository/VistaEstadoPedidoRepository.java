@@ -1,6 +1,6 @@
 package com.pizzati.clientes.repository;
 
-import com.pizzati.clientes.entity.dao.vistas.VistaEstadoPedido;
+import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

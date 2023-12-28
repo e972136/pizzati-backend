@@ -8,7 +8,7 @@ import com.pizzati.clientes.entity.Marca;
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.Subcategoria;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
-import com.pizzati.clientes.entity.dao.vistas.VistaProductosDisponibles;
+import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.ProductoRepository;
 import com.pizzati.clientes.repository.VistaProductosDisponiblesRepository;
 import com.pizzati.clientes.services.ProductoService;

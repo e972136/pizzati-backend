@@ -1,7 +1,7 @@
 package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.dao.ClientesResponse;
-import com.pizzati.clientes.entity.dao.vistas.VistaClientesSaldo;
+import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.services.ClientesService;
 
 import org.springframework.web.bind.annotation.*;

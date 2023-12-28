@@ -2,7 +2,7 @@ package com.pizzati.clientes.services;
 
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
-import com.pizzati.clientes.entity.dao.vistas.VistaProductosDisponibles;
+import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 
 import java.math.BigDecimal;
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.pizzati.clientes.entity.dao.vistas;
+package com.pizzati.clientes.entity.vistas;
 
 import groovy.transform.Immutable;
 import jdk.jfr.Enabled;

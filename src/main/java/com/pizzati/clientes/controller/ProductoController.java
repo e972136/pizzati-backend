@@ -2,7 +2,7 @@ package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
-import com.pizzati.clientes.entity.dao.vistas.VistaProductosDisponibles;
+import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.services.ProductoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
