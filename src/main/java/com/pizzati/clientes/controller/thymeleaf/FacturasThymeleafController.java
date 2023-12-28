@@ -77,7 +77,7 @@ public class FacturasThymeleafController {
         ModelAndView mav = new ModelAndView("facturas-crear");
 //        mav.addObject("cia",cia);
         mav.addObject("vendedores",vendedorService.findAllByCia(cia));
-        mav.addObject("detalleFinal", InformacionPedido.of(null,"PROFORMA",-1,1));
+        mav.addObject("detalleFinal", InformacionPedido.of(null,"PROFORMA",-1,null,"",""));
 
         if(codigo!=null){
             mav.addObject("producto",ProductoDetalleRequest.of(codigo,cantidad,precio,obs));

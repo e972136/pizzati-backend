@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
+import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
 import static java.util.Objects.isNull;
 
 @CrossOrigin
@@ -74,9 +75,7 @@ public class PedidoThymeleafController {
     @GetMapping("crearPedido")
     public ModelAndView crearPedido(
             @RequestParam(required = false) String codigoProducto,
-            @RequestParam(required = false) Integer cantidad,
-            @RequestParam(required = false) BigDecimal precio,
-            @RequestParam(required = false) String obs,
+            @ModelAttribute ProductoSolicitudTh detalle,
             HttpServletRequest request
     ) {
         Integer cia = (Integer) request.getSession().getAttribute("cia");
@@ -87,26 +86,62 @@ public class PedidoThymeleafController {
         ModelAndView mav = new ModelAndView("/pedido/pedidos-crear");
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
-        mav.addObject("detalleFinal", InformacionPedido.of(null,"PROFORMA",-1,1));
+        mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 1, "", ""));
 
-        if (codigoProducto != null) {
-            mav.addObject("producto", new ProductoSolicitudTh(null, codigoProducto, null, cantidad, precio, null, obs));
+        if (codigoProducto != null && !codigoProducto.isEmpty()) {
+            Producto bd = productoService.getProducto(codigoProducto, cia);
+            if (bd != null) {
+                System.out.println("Patito");
+                detalle = new ProductoSolicitudTh(
+                        bd.getId(),
+                        bd.getCodigo(),
+                        bd.getDescripcion(),
+                        detalle.cantidad(),
+                        bd.getPrecio1().toString(), bd.getPrecio2().toString(), bd.getPrecio3().toString(), bd.getPrecio4().toString(), bd.getPrecio5().toString(),
+                        detalle.precioElegido(),
+                        detalle.precioVendido(),
+                        bd.getPreciocompra(),
+                        detalle.obs(),
+                        detalle.precioDiferente());
+            }
         } else {
-            mav.addObject("producto", new ProductoSolicitudTh(null, null, null, null, BigDecimal.ZERO, null, null));
+            detalle = new ProductoSolicitudTh(null, null, null, null, null, null, null, null, null, 0,null, null, null, null);
         }
 
+        mav.addObject("detalle", detalle);
+
         BigDecimal total = obtenerCarrito(request).stream().map(ProductoSolicitudTh::total).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
-        BigDecimal subTotal = total.divide(BigDecimal.valueOf(1.15), RoundingMode.HALF_DOWN).setScale(2);
-        BigDecimal isv = total.subtract(subTotal).setScale(2);
-        mav.addObject("totalFactura", cambioFormatoAEstandar(total.setScale(2).toString()));
-        mav.addObject("subTotal", cambioFormatoAEstandar(subTotal.toString()));
-        mav.addObject("isv", cambioFormatoAEstandar(isv.toString()));
+
+        ValoresFactura v = valoresFactura(total);
+        mav.addObject("totalFactura", cambioFormatoAEstandar(v.total().toString()));
+        mav.addObject("subTotal", cambioFormatoAEstandar(v.subTotal().toString()));
+        mav.addObject("isv", cambioFormatoAEstandar(v.isv().toString()));
         return mav;
     }
 
+    private BigDecimal obtenerPrecio(Integer precioElegido, String precioDiferente, Producto bd) {
+        if (isNull(precioElegido)) {
+            return new BigDecimal(precioDiferente);
+        }
+        if (precioElegido == 1) {
+            return bd.getPrecio1();
+        }
+        if (precioElegido == 2) {
+            return bd.getPrecio2();
+        }
+        if (precioElegido == 3) {
+            return bd.getPrecio3();
+        }
+        if (precioElegido == 4) {
+            return bd.getPrecio4();
+        }
+        return bd.getPrecio5();
+    }
+
+
     @PostMapping("/detalle")
     public ModelAndView agregarCarrito(
-            @ModelAttribute ProductoSolicitudTh productoNuevo,
+            @ModelAttribute ProductoSolicitudTh detalle,
             HttpServletRequest request,
             RedirectAttributes redirectAttrs
     ) {
@@ -116,54 +151,67 @@ public class PedidoThymeleafController {
         }
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
 
-        if (productoNuevo.cantidad() <= 0) {
-            mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar una cantidad valida", "warning", productoNuevo);
+        if (detalle.cantidad() <= 0) {
+            mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar una cantidad valida", "warning", detalle);
             return mav;
         }
 
-        if (productoNuevo.precioVendido().doubleValue() <= 0.0) {
-            mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar un precio valido!", "warning", productoNuevo);
-            return mav;
+        if (isNull(detalle.precioElegido())) {
+            if (isNull(detalle.precioDiferente()) || detalle.precioDiferente().isEmpty()) {
+                mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar un precio valido!", "warning", detalle);
+                return mav;
+            }
         }
 
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
         for (ProductoSolicitudTh act : carrito) {
-            if (act.idProducto() == productoNuevo.idProducto()) {
-                mensajeErrorDetalle(mav, redirectAttrs, "Producto ya existe en listado!", "warning", productoNuevo);
+            if (act.idProducto().equals(detalle.idProducto())) {
+                mensajeErrorDetalle(mav, redirectAttrs, "Producto ya existe en listado!", "warning", detalle);
                 return mav;
             }
         }
 
-        Producto productoBD = productoService.getProducto(productoNuevo.codigoProducto(), cia);
+        Producto productoBD = productoService.getProducto(detalle.codigoProducto(), cia);
 
         if (isNull(productoBD)) {
-            mensajeErrorDetalle(mav, redirectAttrs, "Codigo no existe!", "warning", productoNuevo);
+            mensajeErrorDetalle(mav, redirectAttrs, "Codigo no existe!", "warning", detalle);
             return mav;
         }
 
-        if (productoNuevo.cantidad() > productoBD.getExistencia()) {
-            mensajeErrorDetalle(mav, redirectAttrs, "No se tiene suficiente existencia!", "warning", productoNuevo);
+        if (detalle.cantidad() > productoBD.getExistencia()) {
+            mensajeErrorDetalle(mav, redirectAttrs, "No se tiene suficiente existencia!", "warning", detalle);
             return mav;
         }
 
-        if (productoNuevo.precioVendido().compareTo(productoBD.getPreciocompra()) < 0) {
-            mensajeErrorDetalle(mav, redirectAttrs, "Problema con el precio de venta!", "warning", productoNuevo);
+        BigDecimal precioVendido=obtenerPrecio(detalle.precioElegido(),detalle.precioDiferente(),productoBD);
+
+        if (precioVendido.compareTo(productoBD.getPreciocompra()) < 0) {
+            mensajeErrorDetalle(mav, redirectAttrs, "Problema con el precio de venta!", "warning", detalle);
             return mav;
         }
 
         carrito.add(new ProductoSolicitudTh(
                 productoBD.getId(),
-                productoNuevo.codigoProducto(),
+                detalle.codigoProducto(),
                 productoBD.getDescripcion(),
-                productoNuevo.cantidad(),
-                productoNuevo.precioVendido(),
+                detalle.cantidad(),
+                detalle.precio1(),
+                detalle.precio2(),
+                detalle.precio3(),
+                detalle.precio4(),
+                detalle.precio5(),
+                detalle.precioElegido(),
+                precioVendido,
                 productoBD.getPreciocompra(),
-                productoNuevo.obs())
+                detalle.obs(),
+                detalle.precioDiferente())
         );
+//        System.out.println(carrito);
         guardarCarrito(carrito, request);
         return mav;
     }
+
 
     @GetMapping("detalle_borrar")
     public ModelAndView eliminarDeCarrito(
@@ -185,15 +233,15 @@ public class PedidoThymeleafController {
             @ModelAttribute InformacionPedido detalleFinal,
             HttpServletRequest request,
             RedirectAttributes redirectAttrs
-    ){
+    ) {
         Integer cia = (Integer) request.getSession().getAttribute("cia");
-        if(cia == null){
+        if (cia == null) {
             return new ModelAndView("facturas-principal");
         }
 
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
 
-        if(detalleFinal.getIdVendedor()==-1){
+        if (detalleFinal.getIdVendedor() == -1) {
             redirectAttrs
                     .addFlashAttribute("mensaje", "Debe elegir un vendedor!")
                     .addFlashAttribute("clase", "warning");
@@ -202,7 +250,7 @@ public class PedidoThymeleafController {
 
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
-        if(carrito.isEmpty()){
+        if (carrito.isEmpty()) {
             redirectAttrs
                     .addFlashAttribute("mensaje", "No hay productos elegidos!")
                     .addFlashAttribute("clase", "warning");
@@ -210,14 +258,13 @@ public class PedidoThymeleafController {
         }
 
 
+        ArrayList<String> guardado = pedidoService.guardarPedido(carrito, detalleFinal, cia);
 
-        ArrayList<String> guardado = pedidoService.guardarPedido(carrito,detalleFinal,cia);
-
-        if(guardado.isEmpty()){
+        if (guardado.isEmpty()) {
             redirectAttrs
                     .addFlashAttribute("mensaje", "Exito!")
                     .addFlashAttribute("clase", "success");
-            guardarCarrito(new ArrayList<>(),request);
+            guardarCarrito(new ArrayList<>(), request);
         }
 
 
@@ -240,6 +287,7 @@ public class PedidoThymeleafController {
         redirectAttrs
                 .addFlashAttribute("mensaje", mensaje)
                 .addFlashAttribute("clase", tipoMensaje);
+
 
         mav.addObject("codigoProducto", producto.codigoProducto());
         mav.addObject("cantidad", producto.cantidad());
