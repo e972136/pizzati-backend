@@ -25,6 +25,10 @@ public class Producto {
     int unidad;
     int existencia;
     int reserva;
+
+    @Transient
+    int existenciaDisponible;
+
     int inventariominimo;
     BigDecimal preciocompra;
     int idproveedor;
@@ -77,5 +81,9 @@ public class Producto {
 
     public Producto(int id) {
         this.id = id;
+    }
+
+    public int getExistenciaDisponible(){
+        return existencia-reserva;
     }
 }

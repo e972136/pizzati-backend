@@ -95,7 +95,7 @@ public class PedidoThymeleafController {
                         bd.getId(),
                         bd.getCodigo(),
                         bd.getDescripcion(),
-                        detalle.cantidad(),
+                        bd.getExistenciaDisponible(),
                         bd.getPrecio1().toString(), bd.getPrecio2().toString(), bd.getPrecio3().toString(), bd.getPrecio4().toString(), bd.getPrecio5().toString(),
                         detalle.precioElegido(),
                         detalle.precioVendido(),
@@ -178,7 +178,7 @@ public class PedidoThymeleafController {
             return mav;
         }
 
-        if (detalle.cantidad() > productoBD.getExistencia()) {
+        if (detalle.cantidad() > productoBD.getExistenciaDisponible()) {
             mensajeErrorDetalle(mav, redirectAttrs, "No se tiene suficiente existencia!", "warning", detalle);
             return mav;
         }
