@@ -1,6 +1,6 @@
 package com.pizzati.clientes.repository;
 
-import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
+import com.pizzati.clientes.entity.dao.vistas.VistaProductosDisponibles;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

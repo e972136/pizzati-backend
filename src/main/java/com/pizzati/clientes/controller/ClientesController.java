@@ -1,15 +1,8 @@
 package com.pizzati.clientes.controller;
 
-import com.pizzati.clientes.entity.CatalogoClientes;
-import com.pizzati.clientes.entity.dao.ClientesRequest;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
-import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
-import com.pizzati.clientes.repository.CatalogoClientesRepository;
+import com.pizzati.clientes.entity.dao.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.services.ClientesService;
-
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
-import org.springframework.stereotype.Controller;
 
 import org.springframework.web.bind.annotation.*;
 

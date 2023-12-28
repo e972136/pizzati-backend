@@ -8,7 +8,7 @@ import com.pizzati.clientes.entity.Marca;
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.Subcategoria;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
-import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
+import com.pizzati.clientes.entity.dao.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.ProductoRepository;
 import com.pizzati.clientes.repository.VistaProductosDisponiblesRepository;
 import com.pizzati.clientes.services.ProductoService;
@@ -37,11 +37,11 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     public ProductoResponse findById(int id) {
         Producto productoBD = productoRepository.findById(id).orElse(null);
-        if(productoBD==null){
+        if (productoBD == null) {
             return null;
         }
         System.err.println(productoBD);
-        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,false);
+        objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         ProductoResponse productoResponse = null;
         try {
             productoResponse = objectMapper.readValue(objectMapper.writeValueAsString(productoBD), ProductoResponse.class);
@@ -68,6 +68,24 @@ public class ProductoServiceImpl implements ProductoService {
         return productos;
     }
 
+    @Override
+    public List<ProductoResponse> obtenerproductosResponse(int cia) {
+        List<Producto> obtener = productoRepository.findAllByCia(cia);
+        @SuppressWarnings("LombokBuilder") List<ProductoResponse> pr= obtener.stream().map(act -> ProductoResponse.builder()
+                .codigo(act.getCodigo())
+                .descripcion(act.getDescripcion())
+                .precio1(act.getPrecio1())
+                .precio2(act.getPrecio2())
+                .precio3(act.getPrecio3())
+                .precio4(act.getPrecio4())
+                .precio5(act.getPrecio5())
+                .existencia(act.getExistencia())
+                .reserva(act.getReserva()).build()
+        ).toList();
+
+        return pr;
+    }
+
 
     @Override
     public Producto update(int id, Producto producto) {
@@ -79,7 +97,7 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     public Integer reservarProducto(int idproducto, BigDecimal re, int cia) {
 
-         return productoRepository.reservarProducto(idproducto,re,cia);
+        return productoRepository.reservarProducto(idproducto, re, cia);
     }
 
     @Override
@@ -88,8 +106,8 @@ public class ProductoServiceImpl implements ProductoService {
     }
 
     @Override
-    public Producto getProducto(String codigo,int cia) {
+    public Producto getProducto(String codigo, int cia) {
 
-        return productoRepository.findByCodigoAndCia(codigo,cia).orElse(null);
+        return productoRepository.findByCodigoAndCia(codigo, cia).orElse(null);
     }
 }

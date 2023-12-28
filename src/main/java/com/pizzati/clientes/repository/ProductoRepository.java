@@ -2,6 +2,7 @@ package com.pizzati.clientes.repository;
 
 import com.pizzati.clientes.entity.CatalogoClientes;
 import com.pizzati.clientes.entity.Producto;
+import com.pizzati.clientes.entity.dao.ProductoResponse;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

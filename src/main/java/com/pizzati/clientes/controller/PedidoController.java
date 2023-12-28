@@ -1,11 +1,10 @@
 package com.pizzati.clientes.controller;
 
-import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
-import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
+import com.pizzati.clientes.entity.dao.vistas.VistaEstadoPedido;
+import com.pizzati.clientes.entity.dao.vistas.VistaEstadoPedidoDetalle;
 import com.pizzati.clientes.utilities.GuardarPedidoObject;
 import com.pizzati.clientes.utilities.Para_retrofit;
 import com.pizzati.clientes.services.PedidoService;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

@@ -2,8 +2,8 @@ package com.pizzati.clientes.services.impl;
 
 import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
-import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
-import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
+import com.pizzati.clientes.entity.dao.vistas.VistaEstadoPedido;
+import com.pizzati.clientes.entity.dao.vistas.VistaEstadoPedidoDetalle;
 import com.pizzati.clientes.repository.VistaEstadoPedidoDetalleRepository;
 import com.pizzati.clientes.repository.VistaEstadoPedidoRepository;
 import com.pizzati.clientes.services.*;
@@ -12,8 +12,8 @@ import com.pizzati.clientes.utilities.GuardarPedidoObject;
 import com.pizzati.clientes.utilities.Para_retrofit;
 import com.pizzati.clientes.entity.Pedido;
 import com.pizzati.clientes.entity.PedidoDetalle;
-import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
-import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
+import com.pizzati.clientes.entity.dao.vistas.VistaClientesSaldo;
+import com.pizzati.clientes.entity.dao.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.PedidoRepository;
 import org.springframework.stereotype.Service;
 

@@ -3,7 +3,7 @@ package com.pizzati.clientes.services.impl;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
-import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
+import com.pizzati.clientes.entity.dao.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.repository.ClientesRepository;
 import com.pizzati.clientes.repository.VistaClientesSaldoRepository;
 import com.pizzati.clientes.services.ClientesService;

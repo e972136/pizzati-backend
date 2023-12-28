@@ -1,6 +1,7 @@
 package com.pizzati.clientes.entity.dao;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -8,6 +9,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProductoResponse {
@@ -35,20 +37,15 @@ public class ProductoResponse {
     BigDecimal utilidad5;
     BigDecimal precio5;
     String costoenletras;
-
     String nombreMarca;
-
     String nombreCategoria;
-
     String nombreSubcategoria;
-
     String observacion;
     Date fechacreacion;
     Date ultimamodificacion;
     Date ultimacompra;
     int	idusuarioingresa;
     BigDecimal descuento;
-
     int ubicacion;
     int estado;
 }

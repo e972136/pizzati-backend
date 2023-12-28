@@ -1,4 +1,4 @@
-package com.pizzati.clientes.entity.vistas;
+package com.pizzati.clientes.entity.dao.vistas;
 
 import groovy.transform.Immutable;
 import lombok.AllArgsConstructor;

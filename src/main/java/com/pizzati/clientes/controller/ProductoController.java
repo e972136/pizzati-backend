@@ -2,7 +2,7 @@ package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
-import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
+import com.pizzati.clientes.entity.dao.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.services.ProductoService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,12 +21,17 @@ public class ProductoController {
     }
 
     @GetMapping(value="/productos/cia/{cia}",produces = "application/json")
-    ResponseEntity<List<Producto>> allProductos(
+    List<Producto> allProductos(
             @PathVariable int cia
     ){
-        return ResponseEntity.ok(productoService.productosByCia(cia));
+        return productoService.productosByCia(cia);
     }
-
+    @GetMapping("/obtenerproductos")
+    List<Producto> obtenerproductosporcia(
+            @RequestParam int cia
+    ){
+        return productoService.productosByCia(cia);
+    }
 
     @GetMapping(value = "/{id}",produces = "application/json")
     ResponseEntity<ProductoResponse> obtenerProducto(

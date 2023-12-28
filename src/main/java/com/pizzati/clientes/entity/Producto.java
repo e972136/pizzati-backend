@@ -19,7 +19,6 @@ public class Producto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idproducto")
     int id;
-
     String codigo;
     String descripcion;
     int cia;
@@ -28,10 +27,7 @@ public class Producto {
     int reserva;
     int inventariominimo;
     BigDecimal preciocompra;
-
-
     int idproveedor;
-
     BigDecimal factor;
     BigDecimal arancel;
     BigDecimal preciocompradolares;
