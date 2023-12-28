@@ -16,3 +16,4 @@
     * .addFlashAttribute("clase", "warning");
     * .addFlashAttribute("clase", "success");
     * .addFlashAttribute("clase", "info");
+* [Iconos bootstrap](https://icons.getbootstrap.com/icons/receipt/)

@@ -95,16 +95,18 @@ public class PedidoThymeleafController {
                         bd.getId(),
                         bd.getCodigo(),
                         bd.getDescripcion(),
-                        bd.getExistenciaDisponible(),
+                        0,
                         bd.getPrecio1().toString(), bd.getPrecio2().toString(), bd.getPrecio3().toString(), bd.getPrecio4().toString(), bd.getPrecio5().toString(),
                         detalle.precioElegido(),
                         detalle.precioVendido(),
                         bd.getPreciocompra(),
                         detalle.obs(),
                         detalle.precioDiferente());
+            }else{
+                detalle = new ProductoSolicitudTh(null, null, "Codigo no existe!", null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, null, null);
             }
         } else {
-            detalle = new ProductoSolicitudTh(null, null, null, null, null, null, null, null, null, 0,null, null, null, null);
+            detalle = new ProductoSolicitudTh(null, null, null, null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, null, null);
         }
 
         mav.addObject("detalle", detalle);
