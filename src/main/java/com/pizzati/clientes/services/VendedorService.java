@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface VendedorService {
     List<Vendedor> findAllByCia(int cia);
+
+    Vendedor findById(int idvendedor);
 }

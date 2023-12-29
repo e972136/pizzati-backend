@@ -2,11 +2,11 @@ package com.pizzati.clientes.services.impl;
 
 import com.pizzati.clientes.entity.*;
 import com.pizzati.clientes.entity.dao.InformacionPedido;
+import com.pizzati.clientes.entity.dao.PedidoResponse;
 import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
 import com.pizzati.clientes.entity.dao.ValoresFactura;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
-import com.pizzati.clientes.repository.Obtener;
 import com.pizzati.clientes.repository.VistaEstadoPedidoDetalleRepository;
 import com.pizzati.clientes.repository.VistaEstadoPedidoRepository;
 import com.pizzati.clientes.services.*;
@@ -19,13 +19,13 @@ import com.pizzati.clientes.repository.PedidoRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
 import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
 
 @Service
@@ -34,6 +34,8 @@ public class PedidoServiceImpl implements PedidoService {
     private final VistaEstadoPedidoRepository vistaEstadoPedidoRepository;
     private final VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository;
 
+    private final VendedorService vendedorService;
+
     private final ProductoService productoService;
     private final PedidoDetalleService pedidoDetalleService;
     private final ClientesService clientesService;
@@ -41,10 +43,11 @@ public class PedidoServiceImpl implements PedidoService {
     private final CompanyService companyService;
 
 
-    public PedidoServiceImpl(PedidoRepository pedidoRepository, VistaEstadoPedidoRepository vistaEstadoPedidoRepository, VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository, ProductoService productoService, PedidoDetalleService pedidoDetalleService, ClientesService clientesService, UsuarioService usuarioService, CompanyService companyService) {
+    public PedidoServiceImpl(PedidoRepository pedidoRepository, VistaEstadoPedidoRepository vistaEstadoPedidoRepository, VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository, VendedorService vendedorService, ProductoService productoService, PedidoDetalleService pedidoDetalleService, ClientesService clientesService, UsuarioService usuarioService, CompanyService companyService) {
         this.pedidoRepository = pedidoRepository;
         this.vistaEstadoPedidoRepository = vistaEstadoPedidoRepository;
         this.vistaEstadoPedidoDetalleRepository = vistaEstadoPedidoDetalleRepository;
+        this.vendedorService = vendedorService;
         this.productoService = productoService;
         this.pedidoDetalleService = pedidoDetalleService;
 
@@ -235,22 +238,17 @@ public class PedidoServiceImpl implements PedidoService {
 
         return new ArrayList<>();
     }
+
+    @Override
+    public PedidoResponse traerFullPedido(int id, Integer cia) {
+        Pedido pedido = pedidoRepository.findById(id).get();
+
+        Vendedor vendedor = vendedorService.findById(pedido.getIdvendedor());
+
+        List<PedidoResponse.PedidoDetalleResponse> list = pedidoDetalleService.getDetallesPorPedido(id, cia)
+                .stream()
+                .map(p -> new PedidoResponse.PedidoDetalleResponse(p.getIdproducto(), p.getCantidad(), cambioFormatoAEstandar(p.getPreciovendido().toString()), cambioFormatoAEstandar(p.getTotal().toString()))).toList();
+        return new PedidoResponse(pedido.getId(),pedido.getNumeroorden(),vendedor.getNombreVendedor(),cambioFormatoAEstandar(pedido.getSubtotal().toString()),cambioFormatoAEstandar(pedido.getIsv().toString()),cambioFormatoAEstandar(pedido.getTotal().toString()),list);
+    }
 }
-/*
-    @Column(name = "id_detalle_orden_pedido")
-    int id;
-    @Column(name = "id_orden_de_pedido")
-    int idpedido;
-    int idproducto;
-    BigDecimal cantidad;
-    BigDecimal preciounitario;
-    BigDecimal preciovendido;
-    BigDecimal costo;
-    BigDecimal total;
-    @Column(name = "fecha_detalle")
-    Date fechadetalle;
-    int idusuario;
-    String observacion;
-    int estado;
-    int cia;
- */
+
