@@ -276,6 +276,25 @@ public class PedidoThymeleafController {
         return mav;
     }
 
+
+    @GetMapping("/ver-pedido")
+    public ModelAndView verPedido(
+            @RequestParam int id,
+            HttpServletRequest request
+    ){
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("/pedido/pedidos-principal");
+        }
+
+        ModelAndView mav = new ModelAndView("/pedido/pedidos-ver");
+
+        PedidoResponse pedido = pedidoService.traerFullPedido(id,cia);
+        mav.addObject("pedido", pedido);
+
+        return mav;
+    }
+
     private ArrayList<ProductoSolicitudTh> obtenerCarrito(HttpServletRequest request) {
         ArrayList<ProductoSolicitudTh> carrito = (ArrayList<ProductoSolicitudTh>) request.getSession().getAttribute("carrito");
         if (carrito == null) {

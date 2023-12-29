@@ -20,4 +20,9 @@ public class VendedorServiceImpl implements VendedorService {
     public List<Vendedor> findAllByCia(int cia) {
         return vendedorRepository.findAllByCiaOrderByNombreVendedor(cia);
     }
+
+    @Override
+    public Vendedor findById(int idvendedor) {
+        return vendedorRepository.findById(idvendedor).orElse(null);
+    }
 }

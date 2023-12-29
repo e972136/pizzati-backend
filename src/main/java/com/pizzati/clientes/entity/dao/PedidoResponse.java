@@ -1,0 +1,9 @@
+package com.pizzati.clientes.entity.dao;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+public record PedidoResponse(int id, int numeroorden, String vendedor, String subtotal, String isv, String total, List<PedidoDetalleResponse> detalle) {
+
+    public record PedidoDetalleResponse(int idproducto,BigDecimal cantidad,String preciovendido,String total){};
+}
