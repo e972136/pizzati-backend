@@ -4,8 +4,10 @@ import com.pizzati.clientes.entity.*;
 import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaResponse;
+import com.pizzati.clientes.entity.vistas.VistaFacturasPendientes;
 import com.pizzati.clientes.repository.FacturaDetalleRepository;
 import com.pizzati.clientes.repository.FacturaRepository;
+import com.pizzati.clientes.repository.VistaFacturasPendientesRepository;
 import com.pizzati.clientes.services.FacturaService;
 import org.springframework.stereotype.Service;
 
@@ -20,10 +22,12 @@ public class FacturaServiceImpl implements FacturaService {
 
     private final FacturaRepository facturaRepository;
     private final FacturaDetalleRepository facturaDetalleRepository;
+    private final VistaFacturasPendientesRepository vistaFacturasPendientesRepository;
 
-    public FacturaServiceImpl(FacturaRepository facturaRepository, FacturaDetalleRepository facturaDetalleRepository) {
+    public FacturaServiceImpl(FacturaRepository facturaRepository, FacturaDetalleRepository facturaDetalleRepository, VistaFacturasPendientesRepository vistaFacturasPendientesRepository) {
         this.facturaRepository = facturaRepository;
         this.facturaDetalleRepository = facturaDetalleRepository;
+        this.vistaFacturasPendientesRepository = vistaFacturasPendientesRepository;
     }
 
 
@@ -48,7 +52,7 @@ public class FacturaServiceImpl implements FacturaService {
         clientes.setId(idCliente);
         List<Factura> facturas = facturaRepository.findAllByClienteOrderByFechafacturaDesc(clientes);
 
-        List<FacturaResponse> list = facturas.stream().map(f -> FacturaResponse.builder()
+        @SuppressWarnings("LombokBuilder") List<FacturaResponse> list = facturas.stream().map(f -> FacturaResponse.builder()
                         .id(f.getId())
                         .numeroFactura(f.getNumeroFactura())
 //                .idcliente(f.getCliente())
@@ -133,6 +137,15 @@ public class FacturaServiceImpl implements FacturaService {
         facturaDetalleRepository.saveAll(list);
 
         return new ArrayList<>();
+    }
+
+    @Override
+    public List<VistaFacturasPendientes> findAllByIdcliente(int idcliente) {
+        List<VistaFacturasPendientes> vistaFacturasPendientes=new ArrayList<>();
+        if(vistaFacturasPendientesRepository.findAllByIdcliente(idcliente).isEmpty())
+            return vistaFacturasPendientes;
+        else
+           return vistaFacturasPendientesRepository.findAllByIdcliente(idcliente);
     }
 
 }

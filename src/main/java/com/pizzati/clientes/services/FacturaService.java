@@ -4,6 +4,7 @@ import com.pizzati.clientes.entity.Factura;
 import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaResponse;
+import com.pizzati.clientes.entity.vistas.VistaFacturasPendientes;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,4 +23,6 @@ public interface FacturaService {
     List<FacturaDetalleResponse> findDetalleFactura(long idFactura);
 
     ArrayList<String> guardarFactura(ArrayList<FacturaDetalleResponse> carrito, InformacionPedido detalleFinal, Integer cia);
+    List<VistaFacturasPendientes> findAllByIdcliente(int idcliente);
+
 }

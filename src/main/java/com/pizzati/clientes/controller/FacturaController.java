@@ -1,6 +1,7 @@
 package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.dao.FacturaResponse;
+import com.pizzati.clientes.entity.vistas.VistaFacturasPendientes;
 import com.pizzati.clientes.services.FacturaService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +24,10 @@ public class FacturaController {
             @RequestParam Long idCliente
     ){
         return facturaService.findAllByIdClienteOrderByFechafacturaDesc(idCliente);
+    }
+    @GetMapping("/facturaspendientes")
+    List<VistaFacturasPendientes> facturaspendientes(@RequestParam int idcliente){
+        return facturaService.findAllByIdcliente(idcliente);
     }
 
 }
