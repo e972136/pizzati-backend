@@ -19,180 +19,190 @@
     <title>Crear Pedido</title>
 </head>
 
-<body>
+<body class="container">
+    <div class="col">
+        <div class="row  mb-5">
+            <!-- Menu principal -->
+            <div class="container">
+                <nav class="navbar navbar-expand-lg fixed-top navbar-dark bg-dark">
+                    <a class="navbar-brand" href="#" th:text="${session.ciaNombre}">Navbar</a>
+                    <button class="navbar-toggler" type="button" data-toggle="collapse"
+                        data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
 
-    <div class="container" style="width:1000px">
-        <div class="col">
-            <div class="row mb-5">
-                <!-- Menu principal -->
-                <div class="container mb-5">
-                    <nav class="navbar navbar-expand-lg fixed-top navbar-dark bg-dark">
-                        <a class="navbar-brand" href="#" th:text="${session.ciaNombre}">Navbar</a>
-                        <button class="navbar-toggler" type="button" data-toggle="collapse"
-                            data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-                            aria-expanded="false" aria-label="Toggle navigation">
-                            <span class="navbar-toggler-icon"></span>
-                        </button>
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                        <ul class="navbar-nav mr-auto">
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-lg m-1" th:href="@{/pedido/cia(cia=${session.cia})}">
+                                    Regresar a Lista
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                                        class="bi bi-list-columns-reverse" viewBox="0 0 16 16">
+                                        <path fill-rule="evenodd"
+                                            d="M0 .5A.5.5 0 0 1 .5 0h2a.5.5 0 0 1 0 1h-2A.5.5 0 0 1 0 .5m4 0a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1h-10A.5.5 0 0 1 4 .5m-4 2A.5.5 0 0 1 .5 2h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m-4 2A.5.5 0 0 1 .5 4h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m-4 2A.5.5 0 0 1 .5 6h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 0 1h-8a.5.5 0 0 1-.5-.5m-4 2A.5.5 0 0 1 .5 8h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 0 1h-8a.5.5 0 0 1-.5-.5m-4 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1h-10a.5.5 0 0 1-.5-.5m-4 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5m-4 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5" />
+                                    </svg>
+                                </a>
+                            </li>
 
-                        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                            <ul class="navbar-nav mr-auto">
-                                <li class="nav-item">
-                                    <a class="btn btn-primary btn-lg m-1" th:href="@{/pedido/cia(cia=${session.cia})}">
-                                        Regresar a Lista
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
-                                            class="bi bi-list-columns-reverse" viewBox="0 0 16 16">
-                                            <path fill-rule="evenodd"
-                                                d="M0 .5A.5.5 0 0 1 .5 0h2a.5.5 0 0 1 0 1h-2A.5.5 0 0 1 0 .5m4 0a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1h-10A.5.5 0 0 1 4 .5m-4 2A.5.5 0 0 1 .5 2h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m-4 2A.5.5 0 0 1 .5 4h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m-4 2A.5.5 0 0 1 .5 6h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 0 1h-8a.5.5 0 0 1-.5-.5m-4 2A.5.5 0 0 1 .5 8h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 0 1h-8a.5.5 0 0 1-.5-.5m-4 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1h-10a.5.5 0 0 1-.5-.5m-4 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5m-4 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m4 0a.5.5 0 0 1 .5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5" />
-                                        </svg>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <!-- Button trigger modal -->
-                                    <button type="button" class="btn btn-success btn-lg m-1" data-toggle="modal"
-                                        data-target="#staticBackdrop">
-                                        Aplicar Venta
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
-                                            class="bi bi-play-circle" viewBox="0 0 16 16">
-                                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
-                                            <path
-                                                d="M6.271 5.055a.5.5 0 0 1 .52.038l3.5 2.5a.5.5 0 0 1 0 .814l-3.5 2.5A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .271-.445" />
-                                        </svg>
-                                    </button>
-                                </li>                               
-                            </ul>
-                        </div>
-                    </nav>
+                            <li class="nav-item">
+                                <a class="btn btn-danger btn-lg m-1" th:href="@{/pedido/limpiar}">
+                                    Limpiar Pedido
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-basket2" viewBox="0 0 16 16">
+                                        <path d="M4 10a1 1 0 0 1 2 0v2a1 1 0 0 1-2 0zm3 0a1 1 0 0 1 2 0v2a1 1 0 0 1-2 0zm3 0a1 1 0 1 1 2 0v2a1 1 0 0 1-2 0z"/>
+                                        <path d="M5.757 1.071a.5.5 0 0 1 .172.686L3.383 6h9.234L10.07 1.757a.5.5 0 1 1 .858-.514L13.783 6H15.5a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-.623l-1.844 6.456a.75.75 0 0 1-.722.544H3.69a.75.75 0 0 1-.722-.544L1.123 8H.5a.5.5 0 0 1-.5-.5v-1A.5.5 0 0 1 .5 6h1.717L5.07 1.243a.5.5 0 0 1 .686-.172zM2.163 8l1.714 6h8.246l1.714-6H2.163z"/>
+                                      </svg>
+                                </a>
+                            </li>
 
-                </div>
+                            <li class="nav-item">
+                                <!-- Button trigger modal -->
+                                <button type="button" class="btn btn-success btn-lg m-1" data-toggle="modal"
+                                    data-target="#staticBackdrop">
+                                    Aplicar Venta
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                                        class="bi bi-play-circle" viewBox="0 0 16 16">
+                                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                                        <path
+                                            d="M6.271 5.055a.5.5 0 0 1 .52.038l3.5 2.5a.5.5 0 0 1 0 .814l-3.5 2.5A.5.5 0 0 1 6 10.5v-5a.5.5 0 0 1 .271-.445" />
+                                    </svg>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+
             </div>
+        </div>
+        <div class="row mb-3">
 
-
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    Crear Pedido
+                </h3>
+            </div>
             <div class="row">
                 <div th:classappend="'alert-' + (${clase != null} ? ${clase} : info)" th:if="${mensaje != null}"
                     th:text="${mensaje}" class="alert" style="width:100%;">
                 </div>
-                <div class="card text-center">
-                    <div class="card-header">
-                        <h3 class="card-title">
-                            Crear Pedido
+            </div>
+            <div class="card-body">
+                <form class="form-inline row" method="GET">
+                    <div class="form-group  col-sm-12 col-md-6 col-lg-6">
+                        <label for="codigoProducto" class="m-1">Codigo</label>
+                        <input autofocus autocomplete="on" type="text" name="codigoProducto"
+                            th:value="${param.codigoProducto}" class="form-control form-control-lg m-1">
+                        <button type="submit" class="btn btn-primary patito">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                                class="bi bi-search" viewBox="0 0 16 16">
+                                <path
+                                    d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="form-group  col-sm-12 col-md-6 col-lg-6">
+
+                    </div>
+                </form>
+                <form th:action="@{/pedido/detalle}" method="POST" th:object="${detalle}" class="row" id="myForm">
+
+                    <input type="text" th:field="*{codigoProducto}" hidden>
+                    <input type="text" th:field="*{idProducto}" hidden>
+
+
+                    <div class="form-group col-sm-12 col-md-4 col-lg-4">
+                        <label for="productoDescripcion" class="form-label">Descripcion</label>
+                        <input th:field="*{productoDescripcion}" type="text" id="productoDescripcion"
+                            class="form-control form-control-lg" required>
+                    </div>
+                    <div class="form-group col-sm-12 col-md-2 col-lg-2">
+                        <label for="cantidad" class="form-label">Cantidad</label>
+                        <input autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad" name="cantidad"
+                            class="form-control form-control-lg" min="1" required>
+                    </div>
+
+                    <div th:if="${detalle.precio1!='0.00'}">
+                        <div class="form-check">
+                            <label for="precio1" th:text=${detalle.precio1}>x</label>
+                            <input type="radio" name="precioElegido" class="form-control" value="1">
+                        </div>
+                    </div>
+
+                    <div th:if="${detalle.precio2!='0.00'}">
+                        <div class="form-check">
+                            <label for="precio2" th:text=${detalle.precio2}>x</label>
+                            <input type="radio" name="precioElegido" class="form-control" value="2">
+                        </div>
+                    </div>
+
+
+                    <div th:if="${detalle.precio3!='0.00'}">
+                        <div class="form-check">
+                            <label for="precio3" th:text=${detalle.precio3}>x</label>
+                            <input type="radio" name="precioElegido" class="form-control" th:value="3">
+                        </div>
+                    </div>
+
+                    <div th:if="${detalle.precio4!='0.00'}">
+                        <div class="form-check">
+                            <label for="precio4" th:text=${detalle.precio4}>x</label>
+                            <input type="radio" name="precioElegido" class="form-control" th:value="4">
+                        </div>
+                    </div>
+
+
+                    <div th:if="${detalle.precio5!='0.00'}">
+                        <div class="form-check">
+                            <label for="precio5" th:text=${detalle.precio5}>x</label>
+                            <input type="radio" name="precioElegido" class="form-control" th:value="5">
+                        </div>
+                    </div>
+
+
+                    <div class="form-group col-sm-12 col-md-2 col-lg-2">
+                        <label for="precioDiferente" class="form-label">Precio</label>
+                        <input autocomplete="on" th:field="*{precioDiferente}" type="number" id="precioDiferente"
+                            class="form-control form-control-lg" step="0.01" min="0">
+                    </div>
+
+
+                    <div class="form-group col-sm-12 col-md-1 col-lg-1">
+                        <button type="submit" class="btn btn-primary form-control btn-lg patito" id="btnVenta">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                                class="bi bi-plus-circle" viewBox="0 0 16 16">
+                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                                <path
+                                    d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="form-group col-12">
+                        <label for="obs" class="form-label">Observacion</label>
+                        <input autofocus autocomplete="on" th:field="*{obs}" type="text" id="obs"
+                            class="form-control form-control-lg">
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer">
+                <div class="row">
+                    <div class="col-sm-12 col-md-4 col-lg-4">                    
+                        <h3 class="text-danger" th:text="${'S/Total: '+subTotal}">
                         </h3>
                     </div>
-                    <div class="card-body">
-
-                        <form class="form-inline" method="GET">
-                            <div class="form-group">
-                                <label for="codigoProducto" class="m-1">Codigo</label>
-                                <input autofocus autocomplete="on" type="text" name="codigoProducto"
-                                    th:value="${param.codigoProducto}" class="form-control form-control-lg m-1">
-                            </div>
-                            <div class="form-group">
-                                <button type="submit" class="btn btn-primary patito">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
-                                        class="bi bi-search" viewBox="0 0 16 16">
-                                        <path
-                                            d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
-                                    </svg>
-                                </button>
-                            </div>
-                        </form>
-
-                        <form th:action="@{/pedido/detalle}" method="POST" th:object="${detalle}" class="row"
-                            id="myForm">
-
-                            <input type="text" th:field="*{codigoProducto}" hidden>
-                            <input type="text" th:field="*{idProducto}" hidden>
-
-
-                            <div class="form-group col-4">
-                                <label for="productoDescripcion" class="form-label">Descripcion</label>
-                                <input th:field="*{productoDescripcion}" type="text" id="productoDescripcion"
-                                    class="form-control form-control-lg" required>
-                            </div>
-                            <div class="form-group col-2">
-                                <label for="cantidad" class="form-label">Cantidad</label>
-                                <input autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad"
-                                    name="cantidad" class="form-control form-control-lg" min="1" required>
-                            </div>
-
-                            <div th:if="${detalle.precio1!='0.00'}">
-                                <div class="form-check">
-                                    <label for="precio1" th:text=${detalle.precio1}>x</label>
-                                    <input type="radio" name="precioElegido" class="form-control" value="1">
-                                </div>
-                            </div>
-
-                            <div th:if="${detalle.precio2!='0.00'}">
-                                <div class="form-check">
-                                    <label for="precio2" th:text=${detalle.precio2}>x</label>
-                                    <input type="radio" name="precioElegido" class="form-control" value="2">
-                                </div>
-                            </div>
-
-
-                            <div th:if="${detalle.precio3!='0.00'}">
-                                <div class="form-check">
-                                    <label for="precio3" th:text=${detalle.precio3}>x</label>
-                                    <input type="radio" name="precioElegido" class="form-control" th:value="3">
-                                </div>
-                            </div>
-
-                            <div th:if="${detalle.precio4!='0.00'}">
-                                <div class="form-check">
-                                    <label for="precio4" th:text=${detalle.precio4}>x</label>
-                                    <input type="radio" name="precioElegido" class="form-control" th:value="4">
-                                </div>
-                            </div>
-
-
-                            <div th:if="${detalle.precio5!='0.00'}">
-                                <div class="form-check">
-                                    <label for="precio5" th:text=${detalle.precio5}>x</label>
-                                    <input type="radio" name="precioElegido" class="form-control" th:value="5">
-                                </div>
-                            </div>
-
-
-                            <div class="form-group col-2">
-                                <label for="precioDiferente" class="form-label">Precio</label>
-                                <input autocomplete="on" th:field="*{precioDiferente}" type="number"
-                                    id="precioDiferente" class="form-control form-control-lg" step="0.01" min="0">
-                            </div>
-
-
-
-                            <!-- <div class="form-group col-2">
-                                <label for="precioVendido" class="form-label">Precio Venta</label>
-                                <input autocomplete="on" th:field="*{precioVendido}" type="number" id="precioVendido"
-                                    class="form-control form-control-lg" step="0.01" min="0" required>
-                            </div> -->
-
-
-                            <div class="form-group col-1">
-                                <button type="submit" class="btn btn-primary form-control btn-lg patito" id="btnVenta">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
-                                        class="bi bi-plus-circle" viewBox="0 0 16 16">
-                                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
-                                        <path
-                                            d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
-                                    </svg>
-                                </button>
-                            </div>
-                            <div class="form-group col-12">
-                                <label for="obs" class="form-label">Observacion</label>
-                                <input autofocus autocomplete="on" th:field="*{obs}" type="text" id="obs"
-                                    class="form-control form-control-lg">
-                            </div>
-                        </form>
+                    <div class="col-sm-12 col-md-4 col-lg-4">                    
+                        <h3 class="text-danger" th:text="${'ISV: '+isv}">
+                        </h3>                    
                     </div>
-                    <div class="card-footer">
-                        <h3 class="text-danger"
-                            th:text="${'SubTotal: '+subTotal+', ISV: '+isv+', Total: ' + totalFactura}"></h3>
+                    <div class="col-sm-12 col-md-4 col-lg-4">                    
+                        <h3 class="text-danger" th:text="${'Total: ' + totalFactura}">
+                        </h3>                    
                     </div>
-                </div>
+                </div>                
             </div>
         </div>
-
-        <div class="container-fluid">
+        <div class="container-fluid" style="overflow-x: scroll;">
 
             <table class="table table-dark table-striped">
                 <thead>
@@ -207,12 +217,12 @@
                 </thead>
                 <tbody>
                     <tr th:each="producto,iterador: ${session.carrito}">
-                        <td th:text="${producto.codigoProducto}" class="form-control-lg"></td>
-                        <td th:text="${producto.productoDescripcion}" class="form-control-lg"></td>
-                        <td th:text="${producto.cantidad}" class="form-control-lg"></td>
-                        <td th:text="${producto.precioVendido}" class="form-control-lg"></td>
-                        <td th:text="${producto.total}" class="form-control-lg"></td>
-                        <td>
+                        <td th:text="${producto.codigoProducto}" class="form-control-lg col-1"></td>
+                        <td th:text="${producto.productoDescripcion}" class="form-control-lg col-5"></td>
+                        <td th:text="${producto.cantidad}" class="form-control-lg col-1"></td>
+                        <td th:text="${producto.precioVendido}" class="form-control-lg col-2"></td>
+                        <td th:text="${producto.total}" class="form-control-lg col-2"></td>
+                        <td class="col-1">
                             <a th:href="@{/pedido/detalle_borrar(id=${iterador.index})}" class="btn btn-danger patito">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor"
                                     class="bi bi-trash3-fill" viewBox="0 0 16 16">

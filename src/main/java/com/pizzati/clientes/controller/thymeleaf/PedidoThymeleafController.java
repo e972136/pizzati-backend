@@ -120,6 +120,16 @@ public class PedidoThymeleafController {
         return mav;
     }
 
+    @GetMapping("limpiar")
+    public ModelAndView limpiarPedido(
+            HttpServletRequest request
+    ){
+        ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
+        guardarCarrito(new ArrayList<>(),request);
+        return mav;
+    }
+
+
     private BigDecimal obtenerPrecio(Integer precioElegido, String precioDiferente, Producto bd) {
         if (isNull(precioElegido)) {
             return new BigDecimal(precioDiferente);
