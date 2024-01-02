@@ -86,7 +86,7 @@ public class PedidoThymeleafController {
         ModelAndView mav = new ModelAndView("/pedido/pedidos-crear");
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
-        mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 1, "", ""));
+        mav.addObject("detalleFinal", InformacionPedido.of(null, "1", -1, 0, "", ""));
 
         if (codigoProducto != null && !codigoProducto.isEmpty()) {
             Producto bd = productoService.getProducto(codigoProducto, cia);

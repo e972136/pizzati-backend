@@ -207,7 +207,7 @@ public class PedidoServiceImpl implements PedidoService {
                 LocalDateTime.now(),
                 idUsuario,
                 "",
-                Integer.parseInt(detalleFinal.getInlineCheckbox1()),
+                Integer.parseInt(detalleFinal.getCondicionpago()),
                 1,
                 0,
                 detalleFinal.getNombreCliente()

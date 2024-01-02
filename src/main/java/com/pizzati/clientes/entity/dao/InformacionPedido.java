@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor(staticName = "of")
 public class InformacionPedido {
     private String nombreCliente;
-    private String inlineCheckbox1;
+    private String condicionpago;
     private Integer idVendedor;
     private Integer tipoCompra;
 
