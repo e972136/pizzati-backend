@@ -80,7 +80,7 @@ public class PedidoThymeleafController {
     ) {
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {
-            return new ModelAndView("/pedido/pedidos-principal");
+            return new ModelAndView("redirect:/pedido");
         }
 
         ModelAndView mav = new ModelAndView("/pedido/pedidos-crear");
@@ -158,7 +158,7 @@ public class PedidoThymeleafController {
     ) {
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {
-            return new ModelAndView("/pedido/pedidos-principal");
+            return new ModelAndView("redirect:/pedido");
         }
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
 
@@ -247,7 +247,7 @@ public class PedidoThymeleafController {
     ) {
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {
-            return new ModelAndView("facturas-principal");
+            return new ModelAndView("redirect:/pedido");
         }
 
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
@@ -294,7 +294,7 @@ public class PedidoThymeleafController {
     ){
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {
-            return new ModelAndView("/pedido/pedidos-principal");
+            return new ModelAndView("redirect:/pedido");
         }
 
         ModelAndView mav = new ModelAndView("/pedido/pedidos-ver");

@@ -35,7 +35,7 @@
                     <div class="collapse navbar-collapse" id="navbarSupportedContent">
                         <ul class="navbar-nav mr-auto">
                             <li class="nav-item">
-                                <a class="btn btn-primary btn-lg m-1" th:href="@{/pedido/cia(cia=${session.cia})}">
+                                <a class="btn btn-primary btn-lg mr-1" th:href="@{/pedido/cia(cia=${session.cia})}">
                                     Regresar a Lista
                                     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                                         class="bi bi-list-columns-reverse" viewBox="0 0 16 16">
@@ -46,7 +46,7 @@
                             </li>
 
                             <li class="nav-item">
-                                <a class="btn btn-danger btn-lg m-1" th:href="@{/pedido/limpiar}">
+                                <a class="btn btn-danger btn-lg mr-1" th:href="@{/pedido/limpiar}">
                                     Limpiar Pedido
                                     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-basket2" viewBox="0 0 16 16">
                                         <path d="M4 10a1 1 0 0 1 2 0v2a1 1 0 0 1-2 0zm3 0a1 1 0 0 1 2 0v2a1 1 0 0 1-2 0zm3 0a1 1 0 1 1 2 0v2a1 1 0 0 1-2 0z"/>
@@ -57,7 +57,7 @@
 
                             <li class="nav-item">
                                 <!-- Button trigger modal -->
-                                <button type="button" class="btn btn-success btn-lg m-1" data-toggle="modal"
+                                <button type="button" class="btn btn-success btn-lg mr-1" data-toggle="modal"
                                     data-target="#staticBackdrop">
                                     Aplicar Venta
                                     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
@@ -187,16 +187,19 @@
             </div>
             <div class="card-footer">
                 <div class="row">
-                    <div class="col-sm-12 col-md-4 col-lg-4">                    
-                        <h3 class="text-danger" th:text="${'S/Total: '+subTotal}">
+                    <div class="form-group col-sm-12 col-md-4 col-lg-4">                                
+                        <label for="obs" class="form-label">Sub-Total</label>      
+                        <h3 class="text-danger" th:text="${'L '+subTotal}">
                         </h3>
                     </div>
-                    <div class="col-sm-12 col-md-4 col-lg-4">                    
-                        <h3 class="text-danger" th:text="${'ISV: '+isv}">
+                    <div class="form-group col-sm-12 col-md-4 col-lg-4">                    
+                        <label for="obs" class="form-label">ISV</label>      
+                        <h3 class="text-danger" th:text="${'L '+isv}">
                         </h3>                    
                     </div>
-                    <div class="col-sm-12 col-md-4 col-lg-4">                    
-                        <h3 class="text-danger" th:text="${'Total: ' + totalFactura}">
+                    <div class="form-group col-sm-12 col-md-4 col-lg-4">                    
+                        <label for="obs" class="form-label">Total</label>      
+                        <h3 class="text-danger" th:text="${'L ' + totalFactura}">
                         </h3>                    
                     </div>
                 </div>                

@@ -247,8 +247,19 @@ public class PedidoServiceImpl implements PedidoService {
 
         List<PedidoResponse.PedidoDetalleResponse> list = pedidoDetalleService.getDetallesPorPedido(id, cia)
                 .stream()
-                .map(p -> new PedidoResponse.PedidoDetalleResponse(p.getIdproducto(), p.getCantidad(), cambioFormatoAEstandar(p.getPreciovendido().toString()), cambioFormatoAEstandar(p.getTotal().toString()))).toList();
-        return new PedidoResponse(pedido.getId(),pedido.getNumeroorden(),vendedor.getNombreVendedor(),cambioFormatoAEstandar(pedido.getSubtotal().toString()),cambioFormatoAEstandar(pedido.getIsv().toString()),cambioFormatoAEstandar(pedido.getTotal().toString()),list);
+                .map(p -> new PedidoResponse.
+                        PedidoDetalleResponse(p.getIdproducto(), p.getCantidad(), cambioFormatoAEstandar(p.getPreciovendido().toString()), cambioFormatoAEstandar(p.getTotal().toString())))
+                .toList();
+        return new PedidoResponse(
+                pedido.getId(),
+                pedido.getNumeroorden(),
+                pedido.getNombrereferencia(),
+                vendedor.getNombreVendedor(),
+                pedido.getFechaorden().toString(),
+                cambioFormatoAEstandar(pedido.getSubtotal().toString()),
+                cambioFormatoAEstandar(pedido.getIsv().toString()),
+                cambioFormatoAEstandar(pedido.getTotal().toString()),
+                list);
     }
 }
 

@@ -2,7 +2,6 @@ package com.pizzati.clientes.services;
 
 import com.pizzati.clientes.entity.Usuario;
 import com.pizzati.clientes.entity.dao.CompanyResponse;
-import com.pizzati.clientes.repository.Obtener;
 
 import java.util.List;
 

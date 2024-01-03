@@ -4,7 +4,6 @@ import com.pizzati.clientes.entity.Company;
 import com.pizzati.clientes.entity.Usuario;
 import com.pizzati.clientes.entity.dao.CompanyResponse;
 import com.pizzati.clientes.repository.CompanyRepository;
-import com.pizzati.clientes.repository.Obtener;
 import com.pizzati.clientes.repository.UsuarioRepository;
 import com.pizzati.clientes.services.UsuarioService;
 import com.pizzati.clientes.utilities.Validacion;
