@@ -39,7 +39,6 @@ public class Pedido {
     int condicionpago;
     int estado;
     int cotid;
-
     String nombrereferencia;
 
 }
