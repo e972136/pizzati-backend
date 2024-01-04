@@ -9,6 +9,7 @@ import com.pizzati.clientes.services.PedidoService;
 import com.pizzati.clientes.services.ProductoService;
 import com.pizzati.clientes.services.VendedorService;
 import com.pizzati.clientes.utilities.EstadosPedido;
+import com.pizzati.clientes.utilities.TipoMensaje;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -95,7 +96,7 @@ public class PedidoThymeleafController {
                         bd.getId(),
                         bd.getCodigo(),
                         bd.getDescripcion(),
-                        0,
+                        detalle.cantidad(),
                         bd.getPrecio1().toString(), bd.getPrecio2().toString(), bd.getPrecio3().toString(), bd.getPrecio4().toString(), bd.getPrecio5().toString(),
                         detalle.precioElegido(),
                         detalle.precioVendido(),
@@ -163,13 +164,13 @@ public class PedidoThymeleafController {
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
 
         if (detalle.cantidad() <= 0) {
-            mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar una cantidad valida", "warning", detalle);
+            mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar una cantidad valida", TipoMensaje.WARNING, detalle);
             return mav;
         }
 
         if (isNull(detalle.precioElegido())) {
             if (isNull(detalle.precioDiferente()) || detalle.precioDiferente().isEmpty()) {
-                mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar un precio valido!", "warning", detalle);
+                mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar un precio valido!", TipoMensaje.WARNING, detalle);
                 return mav;
             }
         }
@@ -178,7 +179,7 @@ public class PedidoThymeleafController {
 
         for (ProductoSolicitudTh act : carrito) {
             if (act.idProducto().equals(detalle.idProducto())) {
-                mensajeErrorDetalle(mav, redirectAttrs, "Producto ya existe en listado!", "warning", detalle);
+                mensajeErrorDetalle(mav, redirectAttrs, "Producto ya existe en listado!", TipoMensaje.WARNING, detalle);
                 return mav;
             }
         }
@@ -186,19 +187,19 @@ public class PedidoThymeleafController {
         Producto productoBD = productoService.getProducto(detalle.codigoProducto(), cia);
 
         if (isNull(productoBD)) {
-            mensajeErrorDetalle(mav, redirectAttrs, "Codigo no existe!", "warning", detalle);
+            mensajeErrorDetalle(mav, redirectAttrs, "Codigo no existe!", TipoMensaje.WARNING, detalle);
             return mav;
         }
 
         if (detalle.cantidad() > productoBD.getExistenciaDisponible()) {
-            mensajeErrorDetalle(mav, redirectAttrs, "No se tiene suficiente existencia!", "warning", detalle);
+            mensajeErrorDetalle(mav, redirectAttrs, "No se tiene suficiente existencia!", TipoMensaje.WARNING, detalle);
             return mav;
         }
 
         BigDecimal precioVendido=obtenerPrecio(detalle.precioElegido(),detalle.precioDiferente(),productoBD);
 
         if (precioVendido.compareTo(productoBD.getPreciocompra()) < 0) {
-            mensajeErrorDetalle(mav, redirectAttrs, "Problema con el precio de venta!", "warning", detalle);
+            mensajeErrorDetalle(mav, redirectAttrs, "Problema con el precio de venta!", TipoMensaje.WARNING, detalle);
             return mav;
         }
 
@@ -255,7 +256,7 @@ public class PedidoThymeleafController {
         if (detalleFinal.getIdVendedor() == -1) {
             redirectAttrs
                     .addFlashAttribute("mensaje", "Debe elegir un vendedor!")
-                    .addFlashAttribute("clase", "warning");
+                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
             return mav;
         }
 
@@ -264,7 +265,7 @@ public class PedidoThymeleafController {
         if (carrito.isEmpty()) {
             redirectAttrs
                     .addFlashAttribute("mensaje", "No hay productos elegidos!")
-                    .addFlashAttribute("clase", "warning");
+                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
             return mav;
         }
 
@@ -274,12 +275,12 @@ public class PedidoThymeleafController {
         if (guardado.isEmpty()) {
             redirectAttrs
                     .addFlashAttribute("mensaje", "Exito!")
-                    .addFlashAttribute("clase", "success");
+                    .addFlashAttribute("clase", TipoMensaje.SUCCESS.getData());
             guardarCarrito(new ArrayList<>(), request);
         }else {
             redirectAttrs
                     .addFlashAttribute("mensaje", guardado.toString())
-                    .addFlashAttribute("clase", "warning");
+                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
         }
 
 
@@ -317,10 +318,10 @@ public class PedidoThymeleafController {
         request.getSession().setAttribute("carrito", carrito);
     }
 
-    private void mensajeErrorDetalle(ModelAndView mav, RedirectAttributes redirectAttrs, String mensaje, String tipoMensaje, ProductoSolicitudTh producto) {
+    private void mensajeErrorDetalle(ModelAndView mav, RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje, ProductoSolicitudTh producto) {
         redirectAttrs
                 .addFlashAttribute("mensaje", mensaje)
-                .addFlashAttribute("clase", tipoMensaje);
+                .addFlashAttribute("clase", tipoMensaje.getData());
 
 
         mav.addObject("codigoProducto", producto.codigoProducto());
