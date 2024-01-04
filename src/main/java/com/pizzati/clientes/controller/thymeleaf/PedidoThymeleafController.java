@@ -254,18 +254,20 @@ public class PedidoThymeleafController {
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
 
         if (detalleFinal.getIdVendedor() == -1) {
-            redirectAttrs
-                    .addFlashAttribute("mensaje", "Debe elegir un vendedor!")
-                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
+            mensajeErrorDetalle(redirectAttrs,"Debe elegir un vendedor!",TipoMensaje.WARNING);
+//            *redirectAttrs
+//                    .addFlashAttribute("mensaje", "Debe elegir un vendedor!")
+//                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
             return mav;
         }
 
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
         if (carrito.isEmpty()) {
-            redirectAttrs
-                    .addFlashAttribute("mensaje", "No hay productos elegidos!")
-                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
+            mensajeErrorDetalle(redirectAttrs,"No hay productos elegidos!",TipoMensaje.INFO);
+//            redirectAttrs
+//                    .addFlashAttribute("mensaje", "No hay productos elegidos!")
+//                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
             return mav;
         }
 
@@ -273,14 +275,16 @@ public class PedidoThymeleafController {
         ArrayList<String> guardado = pedidoService.guardarPedido(carrito, detalleFinal, cia);
 
         if (guardado.isEmpty()) {
-            redirectAttrs
-                    .addFlashAttribute("mensaje", "Exito!")
-                    .addFlashAttribute("clase", TipoMensaje.SUCCESS.getData());
+            mensajeErrorDetalle(redirectAttrs,"Exito!",TipoMensaje.SUCCESS);
+//            redirectAttrs
+//                    .addFlashAttribute("mensaje", "Exito!")
+//                    .addFlashAttribute("clase", TipoMensaje.SUCCESS.getData());
             guardarCarrito(new ArrayList<>(), request);
         }else {
-            redirectAttrs
-                    .addFlashAttribute("mensaje", guardado.toString())
-                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
+            mensajeErrorDetalle(redirectAttrs, guardado.toString(),TipoMensaje.WARNING);
+//            redirectAttrs
+//                    .addFlashAttribute("mensaje", guardado.toString())
+//                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
         }
 
 
@@ -317,6 +321,13 @@ public class PedidoThymeleafController {
     private void guardarCarrito(ArrayList<ProductoSolicitudTh> carrito, HttpServletRequest request) {
         request.getSession().setAttribute("carrito", carrito);
     }
+
+    private void mensajeErrorDetalle(RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje) {
+        redirectAttrs
+                .addFlashAttribute("mensaje", mensaje)
+                .addFlashAttribute("clase", tipoMensaje.getData());
+    }
+
 
     private void mensajeErrorDetalle(ModelAndView mav, RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje, ProductoSolicitudTh producto) {
         redirectAttrs
