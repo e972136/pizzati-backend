@@ -1,12 +1,15 @@
 package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.Caja;
+import com.pizzati.clientes.entity.CajaTransacciones;
 import com.pizzati.clientes.services.CajaService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import com.pizzati.clientes.services.CajaTransaccionesService;
+import com.pizzati.clientes.utilities.MetodosGenerales;
+import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,9 +17,11 @@ import java.util.List;
 @RequestMapping("caja")
 public class CajaController {
     private final CajaService cajaService;
+    private final CajaTransaccionesService cajaTransaccionesService;
 
-    public CajaController(CajaService cajaService) {
+    public CajaController(CajaService cajaService, CajaTransaccionesService cajaTransaccionesService) {
         this.cajaService = cajaService;
+        this.cajaTransaccionesService = cajaTransaccionesService;
     }
     @GetMapping(value = "/getcaja",produces = "application/json")
     List<Caja> getCaja(@RequestParam int idusuario,@RequestParam int cia,@RequestParam int estado){
@@ -25,5 +30,21 @@ public class CajaController {
        else
            return cajaService.findAllByIdusuarioAndCiaAndEstado(idusuario,cia,estado);
 
+    }
+
+
+    @PostMapping("/abrircaja")
+    public int abrirCaja(@RequestBody Caja caja) {
+        caja.setFechaapertura(LocalDateTime.now());
+        int c= cajaService.abrirCaja(caja);
+        cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(1,0,caja.getValorinicial(),LocalDateTime.now(),"apertura de caja",0,caja.getCia(),c));
+        return c;
+}
+    @PostMapping("/cerrarcaja")
+    public String cerrarcaja(@RequestParam int id, @RequestParam BigDecimal valorFinal) {
+        Caja caja= cajaService.cerrarCaja(id, valorFinal);
+        BigDecimal bigDecimal= caja.getValoractual().negate();
+        cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(1,3,bigDecimal, LocalDateTime.now(),"cierre de caja",1,caja.getCia(),caja.getId()));
+        return "Lps."+ MetodosGenerales.cambioFormatoAEstandar(""+caja.getDiferencia()) ;
     }
 }

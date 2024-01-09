@@ -28,6 +28,7 @@ public class Caja {
     BigDecimal valorinicial;
     BigDecimal valoractual;
     BigDecimal valorfinal;
+    BigDecimal diferencia;
     int estado;
     int cia;
 

@@ -35,7 +35,15 @@ public class UsuarioController {
         }
         System.err.println(x);
 
-        return ResponseEntity.ok(LoginResponse.of(x,id_usuario));
+        return ResponseEntity.ok(LoginResponse.of(x,id_usuario,0));
+    }
+
+    @GetMapping("/obtener")
+    public ResponseEntity<LoginResponse> obtener(
+            @RequestParam("idusuario") int idusuario,
+            @RequestParam("cia") int cia
+    ){
+        return ResponseEntity.ok(LoginResponse.of(1,idusuario,1));
     }
 
 }
