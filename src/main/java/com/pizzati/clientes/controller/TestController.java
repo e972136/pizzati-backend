@@ -1,31 +1,26 @@
 package com.pizzati.clientes.controller;
 
-import com.pizzati.clientes.entity.Factura;
-import com.pizzati.clientes.entity.FacturaDetalle;
-import com.pizzati.clientes.entity.Kardex;
-import com.pizzati.clientes.entity.dao.FacturaResponse;
-import com.pizzati.clientes.repository.KardexRepository;
+import com.pizzati.clientes.entity.dao.TablasDAO;
+import com.pizzati.clientes.services.TablasService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 public class TestController {
 
-    private final KardexRepository repository;
+    private final TablasService tablasService;
 
-    public TestController(KardexRepository repository) {
-        this.repository = repository;
+    public TestController(TablasService tablasService) {
+        this.tablasService = tablasService;
     }
 
-
     @GetMapping(value = "/kardex")
-    public List<Kardex> obtener(
-            @RequestParam long id
+    public List<TablasDAO> obtener(
+            @RequestParam String grupo
     ){
-        return repository.findAll();
+        return tablasService.findByGrupo(grupo);
     }
 }
