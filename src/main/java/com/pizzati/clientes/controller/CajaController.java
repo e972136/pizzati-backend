@@ -49,6 +49,6 @@ public class CajaController {
     }
     @PostMapping("/salidacaja")
     public String salidacaja(@RequestParam BigDecimal monto, @RequestParam String observacion, @RequestParam int cia, @RequestParam int idcaja){
-        return cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(1,2,monto,LocalDateTime.now(),observacion,0,cia, idcaja));
+        return cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(1,2,monto.negate(),LocalDateTime.now(),observacion,0,cia, idcaja));
     }
 }
