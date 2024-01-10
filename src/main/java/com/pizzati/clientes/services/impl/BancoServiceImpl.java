@@ -16,6 +16,7 @@ public class BancoServiceImpl implements BancoService {
         this.bancoRepository = bancoRepository;
     }
 
+
     @Override
     public List<BancoResponse> findAllByCia(int cia) {
         List<Banco> banco=bancoRepository.findAllByCia(cia);
