@@ -47,4 +47,9 @@ public class CajaController {
         cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(1,3,bigDecimal, LocalDateTime.now(),"cierre de caja",1,caja.getCia(),caja.getId()));
         return "Lps."+ MetodosGenerales.cambioFormatoAEstandar(""+caja.getDiferencia()) ;
     }
+    @PostMapping("/salidacaja")
+    public String salidacaja(@RequestParam BigDecimal monto, @RequestParam String observacion, @RequestParam int cia, @RequestParam int idcaja){
+        return cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(1,2,monto,LocalDateTime.now(),observacion,0,cia, idcaja));
+
+    }
 }
