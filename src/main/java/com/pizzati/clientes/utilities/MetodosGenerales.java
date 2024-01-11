@@ -6,13 +6,15 @@ import com.pizzati.clientes.entity.dao.ValoresFactura;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
 
 public class MetodosGenerales {
     public static String cambioFormatoAEstandar(String original){
         if(original.isEmpty()) {
             return original;
         }
-        DecimalFormat formato = new DecimalFormat("#,###.##");
+        DecimalFormat formato = new DecimalFormat("#,###.##",new DecimalFormatSymbols(Locale.ENGLISH));
         String v=original;
         try {
             v = formato.format(Double.parseDouble(original));
