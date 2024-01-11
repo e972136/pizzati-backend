@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("Banco")
+@RequestMapping("banco")
 public class BancoController {
     private final BancoService bancoService;
 
