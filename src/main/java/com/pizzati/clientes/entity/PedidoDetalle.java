@@ -22,6 +22,8 @@ public class PedidoDetalle {
     @Column(name = "id_orden_de_pedido")
     int idpedido;
     int idproducto;
+    @Column(name="codigo_producto")
+    String codigoProducto;
     BigDecimal cantidad;
     BigDecimal preciounitario;
     BigDecimal preciovendido;

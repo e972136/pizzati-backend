@@ -220,6 +220,7 @@ public class PedidoServiceImpl implements PedidoService {
                         0,
                         save.getId(),
                         c.idProducto(),
+                        c.codigoProducto(),
                         BigDecimal.valueOf(c.cantidad()),
                         c.precioCompra(),
                         c.precioVendido(),
@@ -248,7 +249,7 @@ public class PedidoServiceImpl implements PedidoService {
         List<PedidoResponse.PedidoDetalleResponse> list = pedidoDetalleService.getDetallesPorPedido(id, cia)
                 .stream()
                 .map(p -> new PedidoResponse.
-                        PedidoDetalleResponse(p.getIdproducto(), p.getCantidad(), cambioFormatoAEstandar(p.getPreciovendido().toString()), cambioFormatoAEstandar(p.getTotal().toString())))
+                        PedidoDetalleResponse(p.getIdproducto(),p.getCodigoProducto(), p.getCantidad(), cambioFormatoAEstandar(p.getPreciovendido().toString()), cambioFormatoAEstandar(p.getTotal().toString())))
                 .toList();
         return new PedidoResponse(
                 pedido.getId(),
