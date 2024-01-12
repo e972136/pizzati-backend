@@ -45,8 +45,11 @@ public class PedidoThymeleafController {
     }
 
     @GetMapping()
-    public String menuPedidos() {
-        return "/pedido/pedidos-principal";
+    public ModelAndView menuPedidos() {
+        ModelAndView mav = new ModelAndView("/pedido/pedidos-principal");
+        List<Company> all = companyService.findAll();
+        mav.addObject("companies", all);
+        return mav;
     }
 
     @GetMapping("/cia")

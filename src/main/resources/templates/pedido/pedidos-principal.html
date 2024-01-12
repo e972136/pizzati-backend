@@ -15,7 +15,7 @@
     <title>Pedidos Principal</title>
 </head>
 <body>
-    <div class="container">
+<!--    <div class="container">
         <nav class="navbar navbar-expand-sm bg-light">            
             <ul class="navbar-nav">
               <li class="nav-item">
@@ -29,5 +29,19 @@
           <H1>Seleccione la compania</H1>
         <img src="pedidos.png" class="rounded mx-auto d-block" alt="..." >
     </div>    
+  -->
+    <div class="container">
+      <nav class="navbar navbar-expand-sm bg-light">            
+          <ul class="navbar-nav" >
+
+            <li th:each="option:${companies}" class="nav-item">
+              <a th:href="@{/pedido/cia/(cia=${option.id})}" class="nav-link" th:text="${option.company}"></a>
+            </li>
+
+          </ul>          
+        </nav>
+        <H1>Seleccione la compania</H1>
+      <img src="pedidos.png" class="rounded mx-auto d-block" alt="..." >
+  </div>    
 </body>
 </html>
