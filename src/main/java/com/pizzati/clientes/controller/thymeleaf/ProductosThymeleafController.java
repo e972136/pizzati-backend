@@ -2,6 +2,7 @@ package com.pizzati.clientes.controller.thymeleaf;
 
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.services.ProductoService;
+import com.pizzati.clientes.services.VendedorService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -13,7 +14,6 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.data.domain.Page;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.List;
 
 import static java.util.Objects.isNull;
 
@@ -21,9 +21,11 @@ import static java.util.Objects.isNull;
 @RequestMapping("/producto")
 public class ProductosThymeleafController {
     private final ProductoService productoService;
+    private final VendedorService vendedorService;
 
-    public ProductosThymeleafController(ProductoService productoService) {
+    public ProductosThymeleafController(ProductoService productoService, VendedorService vendedorService) {
         this.productoService = productoService;
+        this.vendedorService = vendedorService;
     }
 
     @GetMapping("/cia")
@@ -47,6 +49,20 @@ public class ProductosThymeleafController {
         }
 
         mav.addObject("productos", productos);
+        return mav;
+    }
+
+    @GetMapping("/id")
+    public ModelAndView addProducto(
+            @RequestParam String codigo,
+            HttpServletRequest request
+    ){
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/pedido");
+        }
+        ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
+        mav.addObject("codigoProducto",codigo);
         return mav;
     }
 }
