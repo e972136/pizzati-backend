@@ -12,6 +12,8 @@ import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.ProductoRepository;
 import com.pizzati.clientes.repository.VistaProductosDisponiblesRepository;
 import com.pizzati.clientes.services.ProductoService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import javax.transaction.Transactional;
@@ -109,5 +111,16 @@ public class ProductoServiceImpl implements ProductoService {
     public Producto getProducto(String codigo, int cia) {
 
         return productoRepository.findByCodigoAndCia(codigo, cia).orElse(null);
+    }
+
+    @Override
+    public Page<VistaProductosDisponibles> findAllByCia(int cia, Pageable page) {
+        return vistaProductosDisponiblesRepository.findAllByCiaOrderByDescripcion(cia,page);
+    }
+
+    @Override
+    public Page<VistaProductosDisponibles> findAllByCiaBusqueda(Integer cia, String busqueda, Pageable page) {
+
+        return vistaProductosDisponiblesRepository.findAllByCiaAndDescripcionContainingIgnoreCaseOrCiaAndCodigoContainingIgnoreCase(cia,busqueda,cia,busqueda,page);
     }
 }
