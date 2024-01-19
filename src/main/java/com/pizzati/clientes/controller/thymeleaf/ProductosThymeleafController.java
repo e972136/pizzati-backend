@@ -40,7 +40,7 @@ public class ProductosThymeleafController {
             return new ModelAndView("redirect:/pedido");
         }
 
-        ModelAndView mav = new ModelAndView("/producto/productos-listado");
+        ModelAndView mav = new ModelAndView("./producto/productos-listado");
         Page<VistaProductosDisponibles> productos;
         if(isNull(busqueda) || busqueda.isEmpty()){
             productos = productoService.findAllByCia(cia,page);

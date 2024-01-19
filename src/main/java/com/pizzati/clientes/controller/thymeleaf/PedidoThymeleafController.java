@@ -46,7 +46,7 @@ public class PedidoThymeleafController {
 
     @GetMapping()
     public ModelAndView menuPedidos() {
-        ModelAndView mav = new ModelAndView("/pedido/pedidos-principal");
+        ModelAndView mav = new ModelAndView("./pedido/pedidos-principal");
         List<Company> all = companyService.findAll();
         mav.addObject("companies", all);
         return mav;
@@ -57,7 +57,7 @@ public class PedidoThymeleafController {
             @RequestParam int cia,
             HttpServletRequest request
     ) {
-        ModelAndView mav = new ModelAndView("/pedido/pedidos-list");
+        ModelAndView mav = new ModelAndView("./pedido/pedidos-list");
         Company company = companyService.findById(cia);
         request.getSession().setAttribute("cia", cia);
         request.getSession().setAttribute("ciaNombre", company.getCompany());
@@ -87,7 +87,7 @@ public class PedidoThymeleafController {
             return new ModelAndView("redirect:/pedido");
         }
 
-        ModelAndView mav = new ModelAndView("/pedido/pedidos-crear");
+        ModelAndView mav = new ModelAndView("./pedido/pedidos-crear");
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
         mav.addObject("detalleFinal", InformacionPedido.of(null, "1", -1, 0, "", ""));
@@ -305,7 +305,7 @@ public class PedidoThymeleafController {
             return new ModelAndView("redirect:/pedido");
         }
 
-        ModelAndView mav = new ModelAndView("/pedido/pedidos-ver");
+        ModelAndView mav = new ModelAndView("./pedido/pedidos-ver");
 
         PedidoResponse pedido = pedidoService.traerFullPedido(id,cia);
         mav.addObject("pedido", pedido);

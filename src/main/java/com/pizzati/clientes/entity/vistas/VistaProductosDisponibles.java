@@ -31,4 +31,6 @@ public class VistaProductosDisponibles {
     BigDecimal precio2;
     BigDecimal precio3;
     BigDecimal preciocompra;
+    @Column(name = "costo_letras")
+    String costoLetras;
 }

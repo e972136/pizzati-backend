@@ -16,4 +16,8 @@
     * .addFlashAttribute("clase", "warning");
     * .addFlashAttribute("clase", "success");
     * .addFlashAttribute("clase", "info");
+## Otras Referencias
 * [Iconos bootstrap](https://icons.getbootstrap.com/icons/receipt/)
+* [Dependencia maven de Bootstrap](https://stackoverflow.com/questions/58203687/bootstrap-4-styles-not-loaded-using-spring-boot-with-thymeleaf)
+* [Agregar webjar](https://www.baeldung.com/maven-webjars)
+* [Thymeleaf baeldung](https://www.baeldung.com/thymeleaf-in-spring-mvc)
