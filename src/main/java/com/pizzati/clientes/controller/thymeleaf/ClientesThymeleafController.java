@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.ui.Model;
+import org.springframework.web.servlet.ModelAndView;
+
 @Controller
 @RequestMapping("/cliente")
 public class ClientesThymeleafController {
@@ -23,29 +25,38 @@ public class ClientesThymeleafController {
 
 
     @GetMapping()
-    public String inicio(
+    public ModelAndView inicio(
     )
     {
-        return "principal";
+        ModelAndView mav = new ModelAndView("./cliente/principal");
+        return mav;
     }
 
     @GetMapping("/cia/{cia}")
-    public String listarClientes(
+    public ModelAndView listarClientes(
             @PathVariable int cia,
-            @PageableDefault(size = 10,sort = "nombre",direction = Sort.Direction.ASC) Pageable page,
-            Model model
+            @PageableDefault(size = 10,sort = "nombre",direction = Sort.Direction.ASC) Pageable page
+//            ,Model model
     ){
+        ModelAndView mav = new ModelAndView("./cliente/clientes-list");
+
+
         Page<ClientesResponse> allByCia = clientesservice.findAllByCia(cia,page);
-        model.addAttribute("clientes",allByCia);
-        model.addAttribute("cia",cia);
-        return "clientes";
+//        model.addAttribute("clientes",allByCia);
+//        model.addAttribute("cia",cia);
+        mav.addObject("clientes",allByCia);
+        mav.addObject("cia",cia);
+        return mav;
     }
 
     @GetMapping("/editar/{id}")
-    public String editarClienteFormulario(@PathVariable Long id, Model modelo){
-
-        modelo.addAttribute("cliente", clientesservice.findById(id).orElse(null));
-        return "clientesEditar";
+    public ModelAndView editarClienteFormulario(@PathVariable Long id
+//            , Model modelo
+    ){
+        ModelAndView mav = new ModelAndView("./cliente/clientesEditar");
+        mav.addObject("cliente",clientesservice.findById(id).orElse(null));
+//        modelo.addAttribute("cliente", clientesservice.findById(id).orElse(null));
+        return mav;
     }
 
 //    @PostMapping("/editar/{id}")
