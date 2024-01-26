@@ -8,17 +8,26 @@ import com.pizzati.clientes.entity.Marca;
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.Subcategoria;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
+import com.pizzati.clientes.entity.dao.ReporteCatalogoProducto;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.ProductoRepository;
 import com.pizzati.clientes.repository.VistaProductosDisponiblesRepository;
 import com.pizzati.clientes.services.ProductoService;
+import net.sf.jasperreports.engine.*;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ResourceUtils;
 
 import javax.transaction.Transactional;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -122,5 +131,31 @@ public class ProductoServiceImpl implements ProductoService {
     public Page<VistaProductosDisponibles> findAllByCiaBusqueda(Integer cia, String busqueda, Pageable page) {
 
         return vistaProductosDisponiblesRepository.findAllByCiaAndDescripcionContainingIgnoreCaseOrCiaAndCodigoContainingIgnoreCase(cia,busqueda,cia,busqueda,page);
+    }
+
+    @Override
+    public void generarReporte(String format) throws FileNotFoundException, JRException {
+        List<ReporteCatalogoProducto> list = productoRepository.findAll().stream().map(s -> new ReporteCatalogoProducto(s.getId(), s.getCodigo(), s.getDescripcion())).toList();
+        System.out.println("tiene "+list.size());
+        String path="C:\\patito\\";
+
+        File file = ResourceUtils.getFile("classpath:reportesencillo.jrxml");
+
+        JasperReport jr= JasperCompileManager.compileReport(file.getAbsolutePath());
+        JRBeanCollectionDataSource ds= new JRBeanCollectionDataSource(list);
+        Map<String,Object> p=new HashMap<>();
+//        byte[] logo =companyRepository.findById(cia).get().getImg();
+//        p.put("img", new ByteArrayInputStream(logo));
+
+        JasperPrint jasperPrint= JasperFillManager.fillReport(jr, p, ds);
+
+        if(format.equalsIgnoreCase("html")){
+            JasperExportManager.exportReportToHtmlFile(jasperPrint,path+"\\clientes.html");
+        }
+        if(format.equalsIgnoreCase("pdf")){
+            JasperExportManager.exportReportToPdfFile(jasperPrint,path+"\\clientes.pdf");
+        }
+
+
     }
 }

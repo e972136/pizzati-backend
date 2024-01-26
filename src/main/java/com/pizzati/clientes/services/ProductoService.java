@@ -3,9 +3,11 @@ package com.pizzati.clientes.services;
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
+import net.sf.jasperreports.engine.JRException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.io.FileNotFoundException;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -24,4 +26,6 @@ public interface ProductoService {
     Page<VistaProductosDisponibles> findAllByCia(int cia, Pageable page);
 
     Page<VistaProductosDisponibles> findAllByCiaBusqueda(Integer cia, String busqueda, Pageable page);
+
+    void generarReporte(String format)throws FileNotFoundException, JRException;
 }

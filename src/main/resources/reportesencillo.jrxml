@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="null" language="groovy" pageWidth="612" pageHeight="792" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="60e17cdf-fe93-4c04-a0cc-af1cc0b8d29a">
+
+
+<!--	<property name="ireport.zoom" value="1.0"/>-->
+<!--	<property name="ireport.x" value="0"/>-->
+<!--	<property name="ireport.y" value="0"/>-->
+<!--	<queryString language="SQL">-->
+<!--		<![CDATA[select idProducto, codigo, descripcion from producto]]>-->
+<!--	</queryString>-->
+
+
+	<field name="idProducto" class="java.lang.Integer">
+<!--		<fieldDescription><![CDATA[]]></fieldDescription>-->
+	</field>
+	<field name="codigo" class="java.lang.String">
+<!--		<fieldDescription><![CDATA[]]></fieldDescription>-->
+	</field>
+	<field name="descripcion" class="java.lang.String">
+<!--		<fieldDescription><![CDATA[]]></fieldDescription>-->
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="6" splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="4" splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="0" width="100" height="20" uuid="750caa38-8bba-43e0-8b0f-4140d2ac366d"/>
+				<text><![CDATA[idProducto]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="160" y="0" width="100" height="20" uuid="61110bab-4686-4d32-8f41-72e698281092"/>
+				<text><![CDATA[codigo]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="337" y="0" width="100" height="20" uuid="7829fc52-b263-4843-bf5d-bbf0854267cd"/>
+				<text><![CDATA[descripcion]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="22" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="100" height="20" uuid="1865f0eb-3e8d-4930-9366-c9d6824b60a0"/>
+				<textFieldExpression><![CDATA[$F{idProducto}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="160" y="0" width="100" height="20" uuid="8a107222-878a-4dd2-a251-edc66cc376dd"/>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="337" y="0" width="100" height="20" uuid="b1de077c-8cee-4118-86a1-8c841c348efd"/>
+				<textFieldExpression><![CDATA[$F{descripcion}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="45" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="54" splitType="Stretch"/>
+	</pageFooter>
+	<summary>
+		<band height="42" splitType="Stretch"/>
+	</summary>
+</jasperReport>
