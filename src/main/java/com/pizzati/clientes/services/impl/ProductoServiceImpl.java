@@ -3,13 +3,13 @@ package com.pizzati.clientes.services.impl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.pizzati.clientes.entity.Categoria;
-import com.pizzati.clientes.entity.Marca;
-import com.pizzati.clientes.entity.Producto;
-import com.pizzati.clientes.entity.Subcategoria;
+import com.pizzati.clientes.entity.*;
+import com.pizzati.clientes.entity.dao.AjusteEntradaInventarioDAO;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
 import com.pizzati.clientes.entity.dao.ReporteCatalogoProducto;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
+import com.pizzati.clientes.repository.AjusteInventarioDetalleRepository;
+import com.pizzati.clientes.repository.AjusteInventarioRepository;
 import com.pizzati.clientes.repository.ProductoRepository;
 import com.pizzati.clientes.repository.VistaProductosDisponiblesRepository;
 import com.pizzati.clientes.services.ProductoService;
@@ -21,7 +21,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.ResourceUtils;
 
 import javax.transaction.Transactional;
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.math.BigDecimal;
@@ -38,11 +37,14 @@ public class ProductoServiceImpl implements ProductoService {
 
     private final ProductoRepository productoRepository;
     private final VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository;
+    private final AjusteInventarioRepository ajusteInventarioRepository;
+    private final AjusteInventarioDetalleRepository ajusteInventarioDetalleRepository;
 
-
-    public ProductoServiceImpl(ProductoRepository productoRepository, VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository) {
+    public ProductoServiceImpl(ProductoRepository productoRepository, VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository, AjusteInventarioRepository ajusteInventarioRepository, AjusteInventarioDetalleRepository ajusteInventarioDetalleRepository) {
         this.productoRepository = productoRepository;
         this.vistaProductosDisponiblesRepository = vistaProductosDisponiblesRepository;
+        this.ajusteInventarioRepository = ajusteInventarioRepository;
+        this.ajusteInventarioDetalleRepository = ajusteInventarioDetalleRepository;
     }
 
     @Override
@@ -157,5 +159,40 @@ public class ProductoServiceImpl implements ProductoService {
         }
 
 
+    }
+
+    @Override
+    public List<AjusteEntradaInventarioDAO> findAllajusteEntradaInventario() {
+
+        List<AjusteEntradaInventarioDAO> respuesta = ajusteInventarioRepository.findAll()
+                .stream()
+                .map(a -> {
+                    List<AjusteEntradaInventarioDAO.AjusteEntradaInventarioDetalleDAO> list = ajusteInventarioDetalleRepository.findAllByajusteid(a.getId()).stream().map(d ->
+                            new AjusteEntradaInventarioDAO.AjusteEntradaInventarioDetalleDAO(
+                                    d.getId(),
+                                    d.getIdProducto(),
+                                    d.getCantidad(),
+                                    d.getCreatedAt(),
+                                    d.getCosto(),
+                                    d.getP1(),
+                                    d.getCia(),
+                                    d.getEstado()
+
+                            )).toList();
+                    return new AjusteEntradaInventarioDAO(
+                            a.getId(),
+                            a.getNDocumento(),
+                            a.getTipo(),
+                            a.getCreatedAt(),
+                            a.getTotalCosto(),
+                            a.getCia(),
+                            a.getUsuarioid(),
+                            a.getEstado(),
+                            a.getObservacion(),
+                            list
+                    );
+                }).toList();
+
+        return respuesta;
     }
 }

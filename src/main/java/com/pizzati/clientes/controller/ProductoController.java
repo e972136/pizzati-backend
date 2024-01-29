@@ -1,6 +1,7 @@
 package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.Producto;
+import com.pizzati.clientes.entity.dao.AjusteEntradaInventarioDAO;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.services.ProductoService;
@@ -74,6 +75,11 @@ public class ProductoController {
                 .contentLength(file.length())
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(new FileSystemResource(file));
+    }
+
+    @GetMapping("/ajuste-inventario")
+    public ResponseEntity<List<AjusteEntradaInventarioDAO>> consultaAjusteEntradaInventario(){
+        return ResponseEntity.ok(productoService.findAllajusteEntradaInventario());
     }
 
 }
