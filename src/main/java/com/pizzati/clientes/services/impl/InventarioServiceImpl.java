@@ -1,7 +1,5 @@
 package com.pizzati.clientes.services.impl;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.pizzati.clientes.entity.AjusteInventario;
 import com.pizzati.clientes.entity.AjusteInventarioDetalle;
 import com.pizzati.clientes.entity.Kardex;
@@ -199,14 +197,14 @@ public class InventarioServiceImpl implements InventarioService {
                                 ajusteEntradaInventarioRequest.usuarioid(),
                                 1)
                 );
-                Integer i = productoRepository.ingresarProducto(p.getCantidad()*tipoDocumento.c, p.getIdProducto());
+                productoRepository.ingresarProducto(p.getCantidad()*tipoDocumento.c, p.getIdProducto());
             }catch (Exception e){
                 System.out.println(e.getMessage());
             }
         });
 
         kardexRepository.saveAll(kardexAIngresar);
-        Gson gson = new GsonBuilder().create();
+
 
 
         List<AjusteEntradaInventarioDAO.AjusteEntradaInventarioDetalleDAO> list1 = ajusteInventarioDetalles.stream().map(d ->
