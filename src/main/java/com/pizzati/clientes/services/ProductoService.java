@@ -30,5 +30,5 @@ public interface ProductoService {
 
     void generarReporte(String format)throws FileNotFoundException, JRException;
 
-    List<AjusteEntradaInventarioDAO> findAllajusteEntradaInventario();
+
 }

@@ -77,9 +77,6 @@ public class ProductoController {
                 .body(new FileSystemResource(file));
     }
 
-    @GetMapping("/ajuste-inventario")
-    public ResponseEntity<List<AjusteEntradaInventarioDAO>> consultaAjusteEntradaInventario(){
-        return ResponseEntity.ok(productoService.findAllajusteEntradaInventario());
-    }
+
 
 }

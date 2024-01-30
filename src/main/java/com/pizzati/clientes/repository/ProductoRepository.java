@@ -23,4 +23,11 @@ public interface ProductoRepository extends JpaRepository<Producto,Integer> {
         Optional<Producto> findByCodigo(String codigo);
 
         Optional<Producto> findByCodigoAndCia(String codigo, int cia);
+
+
+        @Query(value = "UPDATE producto SET existencia = existencia + :cantidad where idproducto = :idProducto",
+        nativeQuery = true)
+        @Modifying
+        Integer ingresarProducto(int cantidad,int idProducto);
+
 }
