@@ -20,7 +20,7 @@ public class BancoServiceImpl implements BancoService {
     @Override
     public List<BancoResponse> findAllByCia(int cia) {
         List<Banco> banco=bancoRepository.findAllByCia(cia);
-        return banco.stream().map(banco1 -> BancoResponse.of(banco1.getId(),banco1.toString())).toList();
+        return banco.stream().map(banco1 -> BancoResponse.of(banco1.getId(),banco1.getNombre())).toList();
 
     }
 }

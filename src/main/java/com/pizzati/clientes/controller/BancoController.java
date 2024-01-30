@@ -20,7 +20,6 @@ public class BancoController {
     @GetMapping("/getbancos")
     public List<BancoResponse> getBanco(int cia){
         return bancoService.findAllByCia(cia);
-
     }
 
 }
