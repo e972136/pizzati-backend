@@ -160,7 +160,7 @@ public class PedidoServiceImpl implements PedidoService {
 
     @Override
     public List<Pedido> findAllEstado(EstadosPedido estadosPedido, int cia) {
-        return pedidoRepository.findAllByEstadoAndCiaOrderByIdDesc(estadosPedido.getVal(),cia);
+        return pedidoRepository.findAllByEstadoAndCiaOrderByIdDesc(estadosPedido.getVal(), cia);
     }
 
     @Override
