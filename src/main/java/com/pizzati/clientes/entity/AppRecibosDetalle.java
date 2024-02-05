@@ -4,10 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -18,6 +15,7 @@ import java.util.Date;
 @AllArgsConstructor
 public class AppRecibosDetalle {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column
     int id;
     int idapprecibo;
