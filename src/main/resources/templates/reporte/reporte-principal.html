@@ -17,9 +17,43 @@
 
     <title>Reportes</title>
 </head>
-<body class="container">
+<body class="container-fluid">
 
-<table class="table table-striped">
+<div class="container">
+    <H1>Seleccione la compania</H1>
+    <nav class="navbar navbar-expand-sm bg-light">
+        <ul class="navbar-nav">
+            <li>
+                <a class="nav-link btn btn-primary btn-lg m-1" th:href="@{/reporte-venta}">TODAS</a>
+            </li>
+            <li th:each="option:${companies}" class="nav-item">
+                <a th:href="@{/reporte-venta/(cia=${option.id})}" class="nav-link btn btn-primary btn-lg m-1" th:text="${option.company}"></a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<table class="mt-3">
+    <thead>
+    <tr>
+        <th >U / V</th>
+        <th>Venta Total</th>
+    </tr>
+
+    </thead>
+    <tbody>
+    <tr th:each="ob:${dibujos}">
+        <td  th:text="${ob.cantidad}" class="form-control-lg col-1"></td>
+        <td class="col-11">
+            <svg width="1100px" height="51px" xmlns="http://www.w3.org/2000/svg" th:utext="${ob.svg}"></svg>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+
+
+<table class="table table-striped mt-3">
     <thead>
     <tr>
         <th>Codigo</th>
@@ -29,31 +63,14 @@
     </thead>
     <tbody>
     <tr th:each="ob:${list}">
-        <td th:text="${ob.codigo}" class="form-control-lg"></td>
-        <td th:text="${ob.descripcion}" class="form-control-lg"></td>
-        <td th:text="${ob.unidadesVendidas}" class="form-control-lg"></td>
+        <td th:text="${ob.codigo}" class="form-control-lg col-2" ></td>
+        <td th:text="${ob.descripcion}" class="form-control-lg col-9"></td>
+        <td th:text="${ob.unidadesVendidas}" class="form-control-lg col-1"></td>
     </tr>
     </tbody>
 </table>
 
 
-<table>
-    <thead>
-    <tr>
-        <th >U / V</th>
-        <th>Venta Total</th>
-    </tr>
-
-    </thead>
-    <tbody>
-        <tr th:each="ob:${dibujos}">
-            <td  th:text="${ob.cantidad}" class="form-control-lg col-1"></td>
-            <td class="col-11">
-                <svg width="1100px" height="55px" xmlns="http://www.w3.org/2000/svg" th:utext="${ob.svg}"></svg>
-            </td>
-        </tr>
-    </tbody>
-</table>
 
 
 </body>
