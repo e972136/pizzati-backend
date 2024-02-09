@@ -2,6 +2,7 @@ package com.pizzati.clientes.controller.thymeleaf;
 
 import com.pizzati.clientes.entity.dao.ClientesRequest;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
+import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
 import com.pizzati.clientes.services.ClientesService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
@@ -12,6 +13,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.ModelAndView;
+
+import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.List;
+
+import static java.util.Objects.isNull;
 
 @Controller
 @RequestMapping("/cliente")
@@ -59,6 +66,32 @@ public class ClientesThymeleafController {
         return mav;
     }
 
+    @GetMapping("/venta-credito")
+    public ModelAndView ventaCredito(
+            @PageableDefault(size = 10,sort = "id",direction  = Sort.Direction.DESC) Pageable page,
+            @RequestParam(required = false) String busqueda,
+            HttpServletRequest request
+    ){
+
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/pedido");
+        }
+
+        ModelAndView mav = new ModelAndView("./cliente/clientes-venta-credito");
+
+        Page<ClientesResponse> clientes = null;
+        if(isNull(busqueda) || busqueda.isEmpty() ){
+            clientes = clientesservice.findAllByCia(cia,page);
+        }else{
+            clientes = clientesservice.findAllByCia(cia,busqueda,page);
+        }
+
+        mav.addObject("clientes",clientes);
+
+        return mav;
+    }
+
 //    @PostMapping("/editar/{id}")
 //    public String editarClienteAccion(@PathVariable Long id,@ModelAttribute("cliente") ClientesRequest cliente){
 //        System.out.println(cliente);
@@ -88,4 +121,16 @@ public class ClientesThymeleafController {
 //        return "redirect:/"+cia;
 //    }
 
+    private ArrayList<ProductoSolicitudTh> obtenerCarrito(HttpServletRequest request) {
+        ArrayList<ProductoSolicitudTh> carrito = (ArrayList<ProductoSolicitudTh>) request.getSession().getAttribute("carrito");
+        if (carrito == null) {
+            carrito = new ArrayList<>();
+        }
+        return carrito;
+    }
+
+    private void guardarCarrito(ArrayList<ProductoSolicitudTh> carrito, HttpServletRequest request) {
+
+        request.getSession().setAttribute("carrito", carrito);
+    }
 }
