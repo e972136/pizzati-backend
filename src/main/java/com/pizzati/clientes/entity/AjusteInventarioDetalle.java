@@ -39,4 +39,6 @@ public class AjusteInventarioDetalle {
     int cia;
 
     int estado;
+
+    String obs;
 }

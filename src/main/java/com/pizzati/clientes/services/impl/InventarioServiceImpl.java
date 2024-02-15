@@ -169,7 +169,8 @@ public class InventarioServiceImpl implements InventarioService {
                         e.costo(),
                         e.p1(),
                 finalAjusteInventario.getCia(),
-                        1
+                        1,
+                e.obs()
                 )
         ).toList();
 

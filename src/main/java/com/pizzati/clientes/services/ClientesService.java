@@ -19,5 +19,9 @@ public interface ClientesService {
     List<VistaClientesSaldo> findAllByCiaOrderByNombre(int cia);
     Optional<VistaClientesSaldo> obtenerclienteporid(Long id);
 
-    Page<ClientesResponse> findAllByCia(Integer cia, String busqueda, Pageable page);
+//    Page<ClientesResponse> findAllByCia(Integer cia, String busqueda, Pageable page);
+
+    Page<ClientesResponse> findClientesCreditoByCia(Integer cia, Pageable page);
+
+    Page<ClientesResponse> findClientesCreditoByCiaAndBusqueda(Integer cia, String busqueda, Pageable page);
 }

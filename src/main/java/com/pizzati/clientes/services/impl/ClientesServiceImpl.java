@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -74,9 +75,41 @@ public class ClientesServiceImpl implements ClientesService {
         return map;
     }
 
+//    @Override
+//    public Page<ClientesResponse> findAllByCia(Integer cia, String busqueda, Pageable page) {
+//        Page<Clientes> allByCia = clientesRepository.findAllByCiaAndIdentidadContainingAndLimiteGreaterThanOrCiaAndNombreContainingAndLimiteGreaterThan(cia,busqueda, BigDecimal.ONE,cia,busqueda, BigDecimal.ONE,page);
+//        Page<ClientesResponse> map = allByCia.map(act -> ClientesResponse.builder()
+//                .cia(act.getCia())
+//                .identidad(act.getIdentidad())
+//                .saldo(act.getSaldo())
+//                .limite(act.getLimite())
+//                .nombre(act.getNombre())
+//                .rtn(act.getRtn())
+//                .id(act.getId())
+//                .usuarioingreso(99).build()
+//        );
+//        return map;
+//    }
+
     @Override
-    public Page<ClientesResponse> findAllByCia(Integer cia, String busqueda, Pageable page) {
-        Page<Clientes> allByCia = clientesRepository.findAllByCiaAndIdentidadContainingOrCiaAndNombreContaining(cia,busqueda,cia,busqueda,page);
+    public Page<ClientesResponse> findClientesCreditoByCia(Integer cia, Pageable page) {
+        Page<Clientes> allByCia = clientesRepository.findAllByCiaAndLimiteGreaterThan(cia,BigDecimal.ONE, page);
+        Page<ClientesResponse> map = allByCia.map(act -> ClientesResponse.builder()
+                .cia(act.getCia())
+                .identidad(act.getIdentidad())
+                .saldo(act.getSaldo())
+                .limite(act.getLimite())
+                .nombre(act.getNombre())
+                .rtn(act.getRtn())
+                .id(act.getId())
+                .usuarioingreso(99).build()
+        );
+        return map;
+    }
+
+    @Override
+    public Page<ClientesResponse> findClientesCreditoByCiaAndBusqueda(Integer cia, String busqueda, Pageable page) {
+        Page<Clientes> allByCia = clientesRepository.findAllByCiaAndIdentidadContainingAndLimiteGreaterThanOrCiaAndNombreContainingAndLimiteGreaterThan(cia,busqueda, BigDecimal.ONE,cia,busqueda, BigDecimal.ONE,page);
         Page<ClientesResponse> map = allByCia.map(act -> ClientesResponse.builder()
                 .cia(act.getCia())
                 .identidad(act.getIdentidad())

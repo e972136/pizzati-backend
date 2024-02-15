@@ -82,9 +82,9 @@ public class ClientesThymeleafController {
 
         Page<ClientesResponse> clientes = null;
         if(isNull(busqueda) || busqueda.isEmpty() ){
-            clientes = clientesservice.findAllByCia(cia,page);
+            clientes = clientesservice.findClientesCreditoByCia(cia,page);
         }else{
-            clientes = clientesservice.findAllByCia(cia,busqueda,page);
+            clientes = clientesservice.findClientesCreditoByCiaAndBusqueda(cia,busqueda,page);
         }
 
         mav.addObject("clientes",clientes);

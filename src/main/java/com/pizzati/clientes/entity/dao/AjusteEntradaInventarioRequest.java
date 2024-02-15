@@ -15,6 +15,7 @@ public record AjusteEntradaInventarioRequest(
             int idProducto,
             int cantidad,
             BigDecimal costo,
-            BigDecimal p1
+            BigDecimal p1,
+            String obs
     ){}
 }
