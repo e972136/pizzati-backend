@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <!--        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"-->
+    <!--            integrity="sha384-TX8t27EcRE3e/ihU7zmQxVncDAy5uIKz4rEkgIXeMed4M0jlfIDPvg6uqKI2xXr2" crossorigin="anonymous">-->
+
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <!--        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"-->
+    <!--            integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"-->
+    <!--            crossorigin="anonymous"></script>-->
+
+
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <!--        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"-->
+    <!--            integrity="sha384-ho+j7jyWK8fNQe+A12Hb8AhRq26LrZ/JpcUGGOn+Y7RsweNrtN/tE3MoK7ZeZDyx"-->
+    <!--            crossorigin="anonymous"></script>-->
+
+    <!--css particular -->
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css" />
+
+    <link th:href="@{/style.css}" rel="stylesheet" />
+
+    <title>Venta Al Credito</title>
+</head>
+<body class="container-fluid">
+
+    <div class="container">
+        <nav class="navbar navbar-expand-sm bg-light">
+            <!-- Links -->
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                  <a class="nav-link" th:href="@{/pedido/crearPedido}">Inicio</a>
+                  
+                </li>
+               
+              </ul>
+          
+          </nav>
+    </div>
+
+    <form action="" method="get" autocomplete="off">
+        <div class="input-group mb-3">
+            <button class="btn btn-primary" type="submit" id="button-addon1">
+                <i class="fa fa-search"></i>
+            </button>
+            <input type="text" name="busqueda" class="form-control" placeholder="Buscar por IDENTIDAD o NOMBRE"
+                th:value="${param.busqueda}">
+        </div>
+    </form>
+
+    <table class="table table-dark">
+        <thead>
+            <tr>
+                <th>
+                    Identidad
+                </th>
+                <th>
+                    Nombre
+                </th>
+                <th>
+                    Saldo
+                </th>
+                <th>
+                    Limite
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="cliente: ${clientes}">
+                <td th:text="${cliente.identidad}"></td>
+                <td th:text="${cliente.nombre}"></td>
+                <td th:text="${cliente.saldo}"></td>
+                <td th:text="${cliente.limite}"></td>
+            </tr>
+        </tbody>
+    </table>
+
+
+        <!--                componente paginacion, no olvidar poner el bean en el principal-->
+        <div class="row">
+            <div class="col-sm-6">
+                <!--                        activar para mostrar total de registros-->
+                <!--                        <div sd:pagination-summary=""></div>-->
+            </div>
+            <div class="col-sm-6">
+                <nav class="pull-right">
+                    <ul class="pagination" sd:pagination="full">
+    
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        <!--        fin paginacion-->
+
+</body>
+</html>

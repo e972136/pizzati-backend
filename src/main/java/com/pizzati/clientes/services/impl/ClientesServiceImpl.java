@@ -63,6 +63,9 @@ public class ClientesServiceImpl implements ClientesService {
         Page<Clientes> allByCia = clientesRepository.findAllByCia(cia, page);
         Page<ClientesResponse> map = allByCia.map(act -> ClientesResponse.builder()
                 .cia(act.getCia())
+                .identidad(act.getIdentidad())
+                .saldo(act.getSaldo())
+                .limite(act.getLimite())
                 .nombre(act.getNombre())
                 .rtn(act.getRtn())
                 .id(act.getId())
@@ -71,6 +74,21 @@ public class ClientesServiceImpl implements ClientesService {
         return map;
     }
 
+    @Override
+    public Page<ClientesResponse> findAllByCia(Integer cia, String busqueda, Pageable page) {
+        Page<Clientes> allByCia = clientesRepository.findAllByCiaAndIdentidadContainingOrCiaAndNombreContaining(cia,busqueda,cia,busqueda,page);
+        Page<ClientesResponse> map = allByCia.map(act -> ClientesResponse.builder()
+                .cia(act.getCia())
+                .identidad(act.getIdentidad())
+                .saldo(act.getSaldo())
+                .limite(act.getLimite())
+                .nombre(act.getNombre())
+                .rtn(act.getRtn())
+                .id(act.getId())
+                .usuarioingreso(99).build()
+        );
+        return map;
+    }
 
 //    @Override
 //    public ClientesResponse findById(Long id) {
