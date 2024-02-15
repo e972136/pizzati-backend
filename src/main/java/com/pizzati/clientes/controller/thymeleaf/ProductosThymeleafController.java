@@ -35,7 +35,6 @@ public class ProductosThymeleafController {
             HttpServletRequest request
     ){
         Integer cia = (Integer) request.getSession().getAttribute("cia");
-
         if (isNull(cia)) {
             return new ModelAndView("redirect:/pedido");
         }

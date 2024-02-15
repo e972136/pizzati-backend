@@ -3,6 +3,7 @@ package com.pizzati.clientes.services.impl;
 import com.pizzati.clientes.entity.Cheque;
 import com.pizzati.clientes.entity.Cuenta;
 import com.pizzati.clientes.entity.dao.ChequeResponse;
+import com.pizzati.clientes.repository.ChequeRepository;
 import com.pizzati.clientes.repository.CuentaRepositery;
 import com.pizzati.clientes.services.ChequeService;
 import org.springframework.stereotype.Service;

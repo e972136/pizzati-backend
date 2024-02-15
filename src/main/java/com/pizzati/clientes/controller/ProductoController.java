@@ -1,12 +1,17 @@
 package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.Producto;
-import com.pizzati.clientes.entity.dao.AjusteEntradaInventarioDAO;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
+import com.pizzati.clientes.entity.vistas.VistaProductos;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.services.ProductoService;
+import com.pizzati.clientes.services.VistaProductosService;
 import net.sf.jasperreports.engine.JRException;
 import org.springframework.core.io.FileSystemResource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -17,14 +22,19 @@ import java.io.FileNotFoundException;
 import java.math.BigDecimal;
 import java.util.List;
 
+import static java.util.Objects.isNull;
+
 @RestController
 @RequestMapping("/producto")
 public class ProductoController {
 
     private final ProductoService productoService;
+    private final VistaProductosService vistaProductosService;
 
-    public ProductoController(ProductoService productoService) {
+    public ProductoController(ProductoService productoService, VistaProductosService vistaProductosService) {
         this.productoService = productoService;
+
+        this.vistaProductosService = vistaProductosService;
     }
 
     @GetMapping(value="/productos/cia/{cia}",produces = "application/json")
@@ -53,6 +63,33 @@ public class ProductoController {
     ){
         return productoService.findAllByCia(cia);
     }
+
+    @GetMapping(value = "/vistaproducto/producto", produces = "application/json")
+    Page<VistaProductos> getVistaProductos(
+            @PageableDefault(size = 15,sort = "id",direction  = Sort.Direction.DESC) Pageable page,
+            @RequestParam("cia") int cia
+    ){
+
+        return vistaProductosService.findAllByCia(cia, page);
+    }
+    @GetMapping(value = "/vistaproducto/productobuscar", produces = "application/json")
+    Page<VistaProductos> getVistaProductosBuscar(
+            @PageableDefault(size = 15,sort = "id",direction  = Sort.Direction.DESC) Pageable page,
+            @RequestParam("cia") int cia,
+            @RequestParam("busqueda") String busqueda
+    ){
+        System.out.println("entra");
+        if(isNull(busqueda) || busqueda.isEmpty()){
+            System.err.println("qty"+vistaProductosService.findAllByCiaBusqueda(cia,busqueda,page).getTotalElements());
+
+            return vistaProductosService.findAllByCia(cia,page);
+        }else{
+            System.err.println("qty"+vistaProductosService.findAllByCiaBusqueda(cia,busqueda,page).getTotalElements());
+
+        return vistaProductosService.findAllByCiaBusqueda(cia,busqueda,page);
+        }
+    }
+
     @PutMapping("/reservarproducto")
     Integer reservarProducto(@RequestParam("idproducto") int idproducto, @RequestParam("re") BigDecimal re, @RequestParam("cia") int cia){
         return productoService.reservarProducto(idproducto,re,cia);

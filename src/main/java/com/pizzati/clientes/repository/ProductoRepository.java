@@ -11,8 +11,6 @@ import javax.transaction.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-
-
 public interface ProductoRepository extends JpaRepository<Producto,Integer> {
         List<Producto> findAllByCia(int cia);
         String sql="update producto set reserva=reserva+:re where cia=:cia and idproducto=:idproducto";

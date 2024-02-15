@@ -6,9 +6,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pizzati.clientes.entity.*;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
 import com.pizzati.clientes.entity.dao.ReporteCatalogoProducto;
+import com.pizzati.clientes.entity.vistas.VistaProductos;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.ProductoRepository;
 import com.pizzati.clientes.repository.VistaProductosDisponiblesRepository;
+import com.pizzati.clientes.repository.VistaProductosRepository;
 import com.pizzati.clientes.services.ProductoService;
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
@@ -34,10 +36,12 @@ public class ProductoServiceImpl implements ProductoService {
 
     private final ProductoRepository productoRepository;
     private final VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository;
+    private final VistaProductosRepository vistaProductosRepository;
 
-    public ProductoServiceImpl(ProductoRepository productoRepository, VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository) {
+    public ProductoServiceImpl(ProductoRepository productoRepository, VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository, VistaProductosRepository vistaProductosRepository) {
         this.productoRepository = productoRepository;
         this.vistaProductosDisponiblesRepository = vistaProductosDisponiblesRepository;
+        this.vistaProductosRepository = vistaProductosRepository;
     }
 
 
@@ -112,6 +116,7 @@ public class ProductoServiceImpl implements ProductoService {
         return vistaProductosDisponiblesRepository.findAllByCia(cia);
     }
 
+
     @Override
     public Producto getProducto(String codigo, int cia) {
 
@@ -125,7 +130,6 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public Page<VistaProductosDisponibles> findAllByCiaBusqueda(Integer cia, String busqueda, Pageable page) {
-
         return vistaProductosDisponiblesRepository.findAllByCiaAndDescripcionContainingIgnoreCaseOrCiaAndCodigoContainingIgnoreCase(cia,busqueda,cia,busqueda,page);
     }
 

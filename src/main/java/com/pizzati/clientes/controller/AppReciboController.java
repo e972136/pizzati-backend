@@ -14,11 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("apprecibo")
 public class AppReciboController {
     private final AppRecibosService appRecibosService;
-
     public AppReciboController(AppRecibosService appRecibosService) {
         this.appRecibosService = appRecibosService;
     }
-
     @PostMapping("/guardarrecibo")
     public GuardarReciboObject guardarRecibo(@RequestBody ReciboRetrofit reciboRetrofit) {
         return appRecibosService.procesar(reciboRetrofit);

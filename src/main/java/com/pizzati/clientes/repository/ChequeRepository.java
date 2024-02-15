@@ -1,4 +1,4 @@
-package com.pizzati.clientes.services.impl;
+package com.pizzati.clientes.repository;
 
 import com.pizzati.clientes.entity.Cheque;
 import org.springframework.data.jpa.repository.JpaRepository;

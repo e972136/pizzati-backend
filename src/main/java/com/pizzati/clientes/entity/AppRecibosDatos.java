@@ -3,6 +3,7 @@ package com.pizzati.clientes.entity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
@@ -25,7 +26,9 @@ public class AppRecibosDatos {
     String observacion;
     int estado;
     int cia;
-    Date fechadocumento;
-    Date fechasistema;
+    BigDecimal monto;
 
+    String fechadocumento;
+
+    String fechasistema;
 }

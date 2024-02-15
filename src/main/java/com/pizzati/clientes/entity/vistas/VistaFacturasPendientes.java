@@ -25,6 +25,6 @@ public class VistaFacturasPendientes {
     BigDecimal saldo;
     int idcliente;
     int tipo;
-    Date fechafactura;
+    String fechafactura;
     int cia;
 }
