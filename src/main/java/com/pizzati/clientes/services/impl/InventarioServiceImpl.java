@@ -188,7 +188,7 @@ public class InventarioServiceImpl implements InventarioService {
                         new Kardex(
                                 null,
                                 LocalDateTime.now(),
-                                finalSiguiente,
+                                finalAjusteInventario.getId(),
                                 tipoDocumento.v,
                                 BigDecimal.valueOf(producto.getExistencia()),
                                 BigDecimal.valueOf(p.getCantidad()*tipoDocumento.c),
