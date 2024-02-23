@@ -1,7 +1,6 @@
 package com.pizzati.clientes.controller;
 
-import com.pizzati.clientes.repository.CatalogoClientesRepository;
-import com.pizzati.clientes.services.CatalogoClientesService;
+import com.pizzati.clientes.services.*;
 import net.sf.jasperreports.engine.JRException;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
@@ -13,15 +12,24 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.sql.SQLException;
 
 @RestController
 
 public class CatalogoClientesController {
     private final CatalogoClientesService catalogoClientesService;
-
-    public CatalogoClientesController(CatalogoClientesService catalogoClientesService) {
+    private final ReporteDeVentasService reporteDeVentasService;
+    private final UsuarioService usuarioService;
+    private final FacturasPorVencerService facturasPorVencerService;
+    private final CobrosService cobrosService;
+    public CatalogoClientesController(CatalogoClientesService catalogoClientesService, ReporteDeVentasService reporteDeVentasService, UsuarioService usuarioService, FacturasPorVencerService facturasPorVencerService, CobrosService cobrosService) {
 
         this.catalogoClientesService = catalogoClientesService;
+        this.reporteDeVentasService = reporteDeVentasService;
+        this.usuarioService = usuarioService;
+        this.facturasPorVencerService = facturasPorVencerService;
+        this.cobrosService = cobrosService;
     }
 
     @GetMapping("clientes/catalogoclientes/{format}/{cia}")
@@ -45,6 +53,65 @@ public class CatalogoClientesController {
                 .body(new FileSystemResource(file));
 
 
+    }
+
+    @GetMapping("reportes/ventas/{format}/{cia}/{idvendedor}/{fi}/{ff}/{gi}/{gf}")
+    public ResponseEntity<FileSystemResource> reporteVentas(@PathVariable String format, @PathVariable int cia, @PathVariable int idvendedor, @PathVariable String fi, @PathVariable String ff, @PathVariable String gi, @PathVariable String gf) throws JRException, FileNotFoundException {
+        System.err.println("format:"+format+" cia:"+cia+" vendedor:"+idvendedor+" fi:"+fi+" ff:"+ff+" gi:"+gi+" gf:"+gf);
+        idvendedor=usuarioService.getIdVendedor(idvendedor).getVendedorid();
+        reporteDeVentasService.exportReport(format,cia,idvendedor,fi,ff,gi,gf);
+        String filename = "ventas."+format;
+
+
+        String filePath = "C:\\Users\\Usuario\\Desktop\\reportes\\" + filename;
+
+        File file = new File(filePath);
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename);
+        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(file.length())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new FileSystemResource(file));
+
+
+    }
+    @GetMapping("reportes/facturasxvencer/{format}/{cia}/{idvendedor}")
+    public ResponseEntity<FileSystemResource> facturasxvencer(@PathVariable String format, @PathVariable int cia, @PathVariable int idvendedor) throws JRException, FileNotFoundException {
+        idvendedor=usuarioService.getIdVendedor(idvendedor).getVendedorid();
+        facturasPorVencerService.exportReport(format,cia,idvendedor);
+        String filename = "facturasxvencer."+format;
+
+
+        String filePath = "C:\\Users\\Usuario\\Desktop\\reportes\\" + filename;
+
+        File file = new File(filePath);
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename);
+        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(file.length())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new FileSystemResource(file));
+    }
+    @GetMapping("reportes/cobros/{fi}/{ff}/{idvendedor}")
+    public ResponseEntity<byte[]> generateReport(@PathVariable String fi, @PathVariable String ff, @PathVariable int idvendedor) {
+        try {
+            byte[] reportBytes = cobrosService.generateReport(fi,ff,idvendedor);
+            return ResponseEntity.ok()
+                    .header("Content-Disposition", "attachment; filename=report.pdf")
+                    .body(reportBytes);
+        } catch (JRException e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().build();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
 }

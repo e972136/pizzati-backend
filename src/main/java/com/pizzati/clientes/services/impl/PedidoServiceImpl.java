@@ -19,6 +19,7 @@ import com.pizzati.clientes.repository.PedidoRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -126,19 +127,47 @@ public class PedidoServiceImpl implements PedidoService {
             guardarPedidoObject.setCadena(codigos);
             return guardarPedidoObject;
         }
+        if(collect.size() == pedidoDetalle.size()){
+            System.out.println("entro a igual lista");
+            boolean banderaentra=false;
+            String codigos = "No hay existencia suficiente de los siguientes códigos\n";
+            for (int i = 0; i < pedidoDetalle.size(); i++) {
+                boolean bandera = false;
+                for (int j = 0; j < collect.size(); j++) {
+                    if (pedidoDetalle.get(i).getIdproducto() == collect.get(j).getId()) {
+                        bandera = true;
+                        if (pedidoDetalle.get(i).getCantidad().doubleValue() > collect.get(j).getExistenciatotal()) {
+                            codigos += collect.get(j).getCodigo() + ", solo hay: " + collect.get(j).getExistenciatotal() + "\n";
+                            banderaentra=true;
+                        }
+                    }
+                }
+                if (bandera == false) {
+                    codigos += productoService.findById(pedidoDetalle.get(i).getIdproducto()).getCodigo() + ", no hay existencia\n";
+                    banderaentra=true;
+                }
+            }
+            if(banderaentra){
+            guardarPedidoObject.setCadena(codigos);
+            return guardarPedidoObject;
+            }
+        }
         int ultimo = getUltimo();
-
+        pedido.setFechaorden(new Date());
         pedido.setNumeroorden(ultimo);
-
-        pedido.setIdvendedor(usuarioService.getIdVendedor(pedido.getIdusuario()).getCodUser());
+        pedido.setFechaingreso(LocalDateTime.now());
+        pedido.setIdvendedor(usuarioService.getIdVendedor(pedido.getIdusuario()).getVendedorid());
+        System.out.println(pedido.getIdvendedor());
         Integer integer = savePedido(pedido);
         for (PedidoDetalle pd : pedidoDetalle) {
             pd.setIdpedido(integer);
             pd.setFechadetalle(new Date());
         }
-        pedidoDetalleService.saveDetallePedido(pedidoDetalle);
-        for (PedidoDetalle pd : pedidoDetalle) {
-            productoService.reservarProducto(pd.getIdproducto(), pd.getCantidad(), pd.getCia());
+        List<Integer> presponse=pedidoDetalleService.saveDetallePedido(pedidoDetalle);
+        for (Integer pr : presponse
+             ) {
+            System.out.println(pr);
+
         }
         String x = "ok";
         guardarPedidoObject.setCadena(x);
@@ -168,12 +197,11 @@ public class PedidoServiceImpl implements PedidoService {
 
         ArrayList<String> error = new ArrayList<>();
 
-        int idUsuario = usuarioService.comprobacionUsuario(detalleFinal.getUsuario(),detalleFinal.getClave());
-        if(idUsuario==-1){
+        int idUsuario = usuarioService.comprobacionUsuario(detalleFinal.getUsuario(), detalleFinal.getClave());
+        if (idUsuario == -1) {
             error.add("Problema autenticacion!");
             return error;
         }
-
 
 
 //        List<Usuario>respuesta =  usuarioService.comprobacionUsuarioTabla(detalleFinal.getUsuario(),detalleFinal.getClave());
@@ -249,7 +277,7 @@ public class PedidoServiceImpl implements PedidoService {
         List<PedidoResponse.PedidoDetalleResponse> list = pedidoDetalleService.getDetallesPorPedido(id, cia)
                 .stream()
                 .map(p -> new PedidoResponse.
-                        PedidoDetalleResponse(p.getIdproducto(),p.getCodigoProducto(), p.getCantidad(), cambioFormatoAEstandar(p.getPreciovendido().toString()), cambioFormatoAEstandar(p.getTotal().toString())))
+                        PedidoDetalleResponse(p.getIdproducto(), p.getCodigoProducto(), p.getCantidad(), cambioFormatoAEstandar(p.getPreciovendido().toString()), cambioFormatoAEstandar(p.getTotal().toString())))
                 .toList();
         return new PedidoResponse(
                 pedido.getId(),

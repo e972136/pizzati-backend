@@ -7,16 +7,15 @@ import com.pizzati.clientes.repository.AppRecibosRepository;
 import com.pizzati.clientes.services.AppRecibosDatosService;
 import com.pizzati.clientes.services.AppRecibosDetalleService;
 import com.pizzati.clientes.services.AppRecibosService;
+import com.pizzati.clientes.services.UsuarioService;
 import com.pizzati.clientes.utilities.GuardarReciboObject;
 import com.pizzati.clientes.utilities.ReciboRetrofit;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -24,11 +23,13 @@ public class AppRecibosServiceImpl implements AppRecibosService {
     private final AppRecibosRepository appRecibosRepository;
     private final AppRecibosDetalleService appRecibosDetalleService;
     private final AppRecibosDatosService appRecibosDatosService;
+    private final UsuarioService usuarioService ;
 
-    public AppRecibosServiceImpl(AppRecibosRepository appRecibosRepository, AppRecibosDetalleService appRecibosDetalleService, AppRecibosDatosService appRecibosDatosService) {
+    public AppRecibosServiceImpl(AppRecibosRepository appRecibosRepository, AppRecibosDetalleService appRecibosDetalleService, AppRecibosDatosService appRecibosDatosService, UsuarioService usuarioService) {
         this.appRecibosRepository = appRecibosRepository;
         this.appRecibosDetalleService = appRecibosDetalleService;
         this.appRecibosDatosService = appRecibosDatosService;
+        this.usuarioService = usuarioService;
     }
     @Override
     public int guardar(AppRecibos appRecibos) {
@@ -39,6 +40,7 @@ public class AppRecibosServiceImpl implements AppRecibosService {
     @Override
     public GuardarReciboObject procesar(ReciboRetrofit reciboRetrofit) {
         GuardarReciboObject dev=new GuardarReciboObject();
+
         Date fecha = new Date();
 
         SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd");
@@ -61,22 +63,27 @@ public class AppRecibosServiceImpl implements AppRecibosService {
 
 
           appRecibos.setFechasistema(fechaFormateada1);
-        if(verificarSiExiste(appRecibos.getNrecibo(),appRecibos.getCia()).isEmpty()){
+        if(verificarSiExiste(appRecibos.getNrecibo(),appRecibos.getCia(),appRecibos.getTipo()).isEmpty()){
+            appRecibos.setIdvendedor(usuarioService.getIdVendedor(appRecibos.getIdvendedor()).getVendedorid());
+            appRecibos.setId(0);
              idr=guardar(appRecibos);
 
         }else{
             dev.setV1(0);
-            dev.setV2("Numero de recibo ya utilizado");
+            dev.setV2("Numero de documento ya utilizado");
             return dev;
         }
 
-
         for (AppRecibosDetalle c: appRecibosDetalle
              ) {
+            c.setId(0);
+            c.setIdapprecibo(0);
             c.setIdapprecibo(idr);
             c.setFechasistema(fechaFormateada1);
         }
         for(AppRecibosDatos c: appRecibosDatos){
+            c.setId(0);
+            c.setIdrecibo(0);
             c.setIdrecibo(idr);
             c.setFechasistema(fechaFormateada1);
         }
@@ -91,7 +98,7 @@ public class AppRecibosServiceImpl implements AppRecibosService {
 
     }
     @Override
-    public Optional<AppRecibos> verificarSiExiste(int nrecibo, int cia) {
-      return appRecibosRepository.findFirstByNreciboAndCia(nrecibo, cia);
+    public Optional<AppRecibos> verificarSiExiste(int nrecibo, int cia,int tipo) {
+      return appRecibosRepository.findFirstByNreciboAndCiaAndTipo(nrecibo, cia,tipo);
     }
 }

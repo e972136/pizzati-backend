@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="null" language="groovy" pageWidth="612" pageHeight="792" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c8cd2efc-4495-40cf-8d53-fd72ea50c6a8">
+	<parameter name="img" class="java.io.InputStream"/>
+	<parameter name="fi" class="java.lang.String"/>
+	<parameter name="ff" class="java.lang.String"/>
+	<parameter name="company" class="java.lang.String"/>
+
+
+	<field name="id" class="java.lang.Integer"/>
+	<field name="nfactura" class="java.lang.String"/>
+	<field name="total" class="java.math.BigDecimal">
+	</field>
+	<field name="fecha" class="java.sql.Date"/>
+	<field name="cliente" class="java.lang.String"/>
+	<field name="idgira" class="java.lang.Integer"/>
+	<field name="nombregira" class="java.lang.String"/>
+	<field name="idvendedor" class="java.lang.Integer">
+
+	</field>
+
+	<variable name="total_1" class="java.math.BigDecimal" resetType="Group" resetGroup="idgira" calculation="Sum">
+		<variableExpression><![CDATA[$F{total}]]></variableExpression>
+	</variable>
+	<variable name="total_2" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{total}]]></variableExpression>
+	</variable>
+
+	<group name="idgira">
+		<groupExpression><![CDATA[$F{idgira}]]></groupExpression>
+		<groupHeader>
+			<band height="21">
+				<textField>
+					<reportElement x="1" y="0" width="100" height="20" uuid="cf34198c-a131-4803-aa2f-afeb6343fab4"/>
+					<textElement>
+						<font isBold="true" isUnderline="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{nombregira}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="23">
+				<textField pattern="#,##0.00">
+					<reportElement x="458" y="1" width="113" height="20" uuid="11043c8b-6647-46aa-8eeb-150c83e6e47c"/>
+					<textElement textAlignment="Center"/>
+					<textFieldExpression><![CDATA[$V{total_1}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement x="367" y="1" width="91" height="20" forecolor="#000000" uuid="3cca22c4-122b-46e8-b01d-53788a15730e"/>
+					<textElement textAlignment="Center">
+						<font isBold="true"/>
+					</textElement>
+					<text><![CDATA[TOTAL GIRA:]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="107" splitType="Stretch">
+			<rectangle radius="10">
+				<reportElement x="1" y="2" width="570" height="104" uuid="51571799-19f9-4953-845c-3ecd43500e5b"/>
+			</rectangle>
+			<textField>
+				<reportElement x="501" y="81" width="60" height="20" uuid="dcff6898-b87e-42e5-8539-d3aea1c06d9f"/>
+				<textFieldExpression><![CDATA[$P{ff}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement x="1" y="54" width="468" height="27" backcolor="#0E1E6C" uuid="d875a2be-d4af-4951-9f31-a5527b34c54e"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="395" y="81" width="28" height="20" forecolor="#000000" uuid="2204c296-8810-4237-ba05-09e4d79741f1"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[DEL:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="423" y="81" width="61" height="20" uuid="6c804585-c7db-4586-ae9c-b2e8e0c4fdb5"/>
+				<textFieldExpression><![CDATA[$P{fi}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="484" y="81" width="17" height="20" forecolor="#000000" uuid="d7a7685b-dd2f-42cd-9dea-5cb33584ce65"/>
+				<text><![CDATA[AL:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="11" y="57" width="299" height="20" forecolor="#FFFFFF" uuid="0ca3740d-c0b8-4ed6-905a-2542900d2b4e"/>
+				<textElement>
+					<font fontName="SansSerif" size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{company}]]></textFieldExpression>
+			</textField>
+			<image>
+				<reportElement x="492" y="13" width="69" height="43" uuid="ad30e8d0-917d-4f1c-baef-5c117817b80a"/>
+				<imageExpression><![CDATA[$P{img}]]></imageExpression>
+
+			</image>
+			<staticText>
+				<reportElement x="11" y="13" width="481" height="40" uuid="c20d8751-3597-4fdc-a68b-689a1ef46c15"/>
+				<textElement>
+					<font fontName="Serif" size="23"/>
+				</textElement>
+				<text><![CDATA[RESUMEN DE VENTAS POR FECHA]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="11" splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="21" splitType="Stretch">
+			<staticText>
+				<reportElement x="1" y="0" width="112" height="20" uuid="6210dbfb-2942-437b-82af-d8154f73d154"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[N° FACTURA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="114" y="0" width="68" height="20" uuid="4bc2fc79-bbcf-461b-9eec-2a4e4489236d"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[FECHA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="182" y="0" width="276" height="20" uuid="3cf71678-17e2-461b-9745-badb623a8aee"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[CLIENTE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="458" y="0" width="113" height="20" uuid="0e0f3fc3-a237-4681-8ddb-f12f43bf69a8"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[TOTAL]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="21" splitType="Stretch">
+			<textField>
+				<reportElement x="1" y="0" width="112" height="20" uuid="cf1f0289-0d10-4ead-bb6a-c2a77f162e48"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{nfactura}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="114" y="0" width="68" height="20" uuid="e4cc5c38-6fbb-4be0-8eda-f4703ae6b574"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{fecha}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="182" y="0" width="276" height="20" uuid="cf85ad4e-0e7c-4b70-a7d1-59391952ae33"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{cliente}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement x="458" y="0" width="113" height="20" uuid="0d22b127-7818-4995-99e8-4c5bfd229ec7"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$F{total}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<summary>
+		<band height="20" splitType="Stretch">
+			<textField pattern="#,##0.00">
+				<reportElement x="458" y="0" width="113" height="20" uuid="65413c2d-6242-4198-8868-9e76ab0f4ea4"/>
+				<textElement textAlignment="Center"/>
+				<textFieldExpression><![CDATA[$V{total_2}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="367" y="0" width="91" height="20" forecolor="#000000" uuid="8ad08997-9ca8-4a86-9838-47ab5e6e1874"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL GLOBAL:]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>

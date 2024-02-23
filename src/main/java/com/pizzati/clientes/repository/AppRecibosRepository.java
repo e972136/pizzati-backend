@@ -7,6 +7,6 @@ import java.util.Optional;
 
 public interface AppRecibosRepository extends JpaRepository<AppRecibos,Integer> {
 
-    Optional<AppRecibos> findFirstByNreciboAndCia(Integer id, int cia);
+    Optional<AppRecibos> findFirstByNreciboAndCiaAndTipo(Integer id, int cia,int tipo);
 
 }

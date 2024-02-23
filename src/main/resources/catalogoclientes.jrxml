@@ -2,23 +2,6 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="null" language="groovy" pageWidth="612" pageHeight="792" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="304b0198-46d3-4968-9eb8-7934b9938f29">
 	<parameter name="img" class="java.io.InputStream"/>
 
-	<!--	<property name="ireport.zoom" value="1.464100000000004"/>-->
-<!--	<property name="ireport.x" value="0"/>-->
-<!--	<property name="ireport.y" value="0"/>-->
-<!--	<parameter name="img" class="java.lang.String">-->
-<!--	</parameter>-->
-<!--	<parameter name="com" class="java.lang.Integer">-->
-<!--		<defaultValueExpression><![CDATA[]]></defaultValueExpression>-->
-<!--	</parameter>-->
-<!--	<parameter name="estado1" class="java.lang.String">-->
-<!--		<defaultValueExpression><![CDATA[]]></defaultValueExpression>-->
-<!--	</parameter>-->
-<!--	<parameter name="estado2" class="java.lang.String">-->
-<!--		<defaultValueExpression><![CDATA[]]></defaultValueExpression>-->
-<!--	</parameter>-->
-<!--	<queryString>-->
-<!--		<![CDATA[select c.rtn, c.nombre, c.direccion, c.numerotelefono, co.company, co.img, d.departamento from cliente c inner join departamento d on c.departamento=d.id_departamento inner join company co on co.id_company=c.cia where c.cia=$P!{com} and (c.estado=$P{estado1} or c.estado=$P{estado2})]]>-->
-<!--	</queryString>-->
 	<field name="rtn" class="java.lang.String">
 	</field>
 	<field name="nombre" class="java.lang.String">
@@ -32,7 +15,6 @@
 
 	<field name="depto" class="java.lang.String">
 	</field>
-<!--	<variable name="variable1" class="java.lang.String"/>-->
 	<background>
 		<band splitType="Stretch"/>
 	</background>

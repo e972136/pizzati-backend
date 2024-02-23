@@ -21,7 +21,11 @@ public class PedidoDetalleServiceImpl implements PedidoDetalleService {
     }
 
     @Override
-    public List<Integer> saveDetallePedido(List<PedidoDetalle> pedidoDetalle) {
+    public List<Integer>saveDetallePedido(List<PedidoDetalle> pedidoDetalle) {
+        for (PedidoDetalle p:pedidoDetalle
+             ) {
+            p.setId(0);
+        }
         List<PedidoDetalle> save=pedidoDetalleRepository.saveAll(pedidoDetalle);
         pedidoDetalle.forEach(p->productoService.reservarProducto(p.getIdproducto(),p.getCantidad(),p.getCia()));
         return save.stream().map(x->x.getId()).toList();
