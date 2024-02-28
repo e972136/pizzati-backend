@@ -7,5 +7,8 @@ import java.sql.SQLException;
 import java.util.Map;
 
 public interface CobrosService {
-    public byte[] generateReport(String fi, String ff, int idvendedor) throws JRException, IOException, SQLException;
+    public String generateReport(String fi, String ff, int idvendedor,int cia) throws JRException, IOException, SQLException;
+    public String generateOrder(int pedido, int us, int cia) throws JRException, IOException, SQLException;
+
+
 }

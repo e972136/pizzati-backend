@@ -97,21 +97,42 @@ public class CatalogoClientesController {
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(new FileSystemResource(file));
     }
-    @GetMapping("reportes/cobros/{fi}/{ff}/{idvendedor}")
-    public ResponseEntity<byte[]> generateReport(@PathVariable String fi, @PathVariable String ff, @PathVariable int idvendedor) {
-        try {
-            byte[] reportBytes = cobrosService.generateReport(fi,ff,idvendedor);
-            return ResponseEntity.ok()
-                    .header("Content-Disposition", "attachment; filename=report.pdf")
-                    .body(reportBytes);
-        } catch (JRException e) {
-            e.printStackTrace();
-            return ResponseEntity.badRequest().build();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
+    @GetMapping("reportes/cobros/{fi}/{ff}/{idvendedor}/{cia}")
+    public ResponseEntity<FileSystemResource> generateReport(@PathVariable String fi, @PathVariable String ff, @PathVariable int idvendedor, @PathVariable int cia) throws JRException, SQLException, IOException {
 
+        idvendedor = usuarioService.getIdVendedor(idvendedor).getVendedorid();
+        cobrosService.generateReport(fi, ff, idvendedor, cia);
+        String filename = "cobros.pdf";
+        String filePath = "C:\\Users\\Usuario\\Desktop\\reportes\\" + filename;
+
+        File file = new File(filePath);
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename);
+        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(file.length())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new FileSystemResource(file));
+
+    }
+    @GetMapping("reportes/orden/{pedido}/{us}/{cia}")
+    public ResponseEntity<FileSystemResource> generateOrder(@PathVariable int pedido, @PathVariable int us, @PathVariable int cia) throws JRException, SQLException, IOException {
+
+
+        cobrosService.generateOrder(pedido,us,cia) ;
+        String filename = "orden.pdf";
+        String filePath = "C:\\Users\\Usuario\\Desktop\\reportes\\" + filename;
+
+        File file = new File(filePath);
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename);
+        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(file.length())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new FileSystemResource(file));
+
+    }
 }

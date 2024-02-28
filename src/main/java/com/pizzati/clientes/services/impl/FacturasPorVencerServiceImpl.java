@@ -33,7 +33,6 @@ public class FacturasPorVencerServiceImpl implements FacturasPorVencerService {
         File file = ResourceUtils.getFile("classpath:facturasxvencer.jrxml");
         JasperReport jr= JasperCompileManager.compileReport(file.getAbsolutePath());
         JRBeanCollectionDataSource ds= new JRBeanCollectionDataSource(facturasPorVencer);
-
         Map<String,Object> p=new HashMap<>();
         byte[] logo =companyRepository.findById(cia).get().getImg();
         p.put("img", new ByteArrayInputStream(logo));
