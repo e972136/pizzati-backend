@@ -246,6 +246,7 @@ public class PedidoThymeleafController {
     @PostMapping("/detalle-final")
     public ModelAndView guardarCarrito(
             @ModelAttribute InformacionPedido detalleFinal,
+            @RequestParam(required = false, defaultValue = "0") int idCliente,
             HttpServletRequest request,
             RedirectAttributes redirectAttrs
     ) {
@@ -253,6 +254,8 @@ public class PedidoThymeleafController {
         if (cia == null) {
             return new ModelAndView("redirect:/pedido");
         }
+
+        System.out.println("idCliente->"+idCliente);
 
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
 

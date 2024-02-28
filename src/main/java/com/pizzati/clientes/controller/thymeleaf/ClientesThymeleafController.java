@@ -2,6 +2,7 @@ package com.pizzati.clientes.controller.thymeleaf;
 
 import com.pizzati.clientes.entity.dao.ClientesRequest;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
+import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
 import com.pizzati.clientes.services.ClientesService;
 import org.springframework.data.domain.Page;
@@ -88,6 +89,7 @@ public class ClientesThymeleafController {
         }
 
         mav.addObject("clientes",clientes);
+        mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 0, "", ""));
 
         return mav;
     }
