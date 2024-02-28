@@ -255,7 +255,7 @@ public class PedidoThymeleafController {
             return new ModelAndView("redirect:/pedido");
         }
 
-        System.out.println("idCliente->"+idCliente);
+
 
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
 
@@ -264,6 +264,12 @@ public class PedidoThymeleafController {
 //            *redirectAttrs
 //                    .addFlashAttribute("mensaje", "Debe elegir un vendedor!")
 //                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
+            return mav;
+        }
+
+        System.out.println("idCliente->"+idCliente);
+        if(idCliente!=0){
+            System.out.println("patito");
             return mav;
         }
 

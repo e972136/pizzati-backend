@@ -1,23 +1,20 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
-import com.pizzati.clientes.entity.dao.ClientesRequest;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
 import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
 import com.pizzati.clientes.services.ClientesService;
+import com.pizzati.clientes.services.VendedorService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.ui.Model;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
-import java.util.List;
 
 import static java.util.Objects.isNull;
 
@@ -26,9 +23,11 @@ import static java.util.Objects.isNull;
 public class ClientesThymeleafController {
 
     private final ClientesService clientesservice;
+    private final VendedorService vendedorService;
 
-    public ClientesThymeleafController(ClientesService clientesservice) {
+    public ClientesThymeleafController(ClientesService clientesservice, VendedorService vendedorService) {
         this.clientesservice = clientesservice;
+        this.vendedorService = vendedorService;
     }
 
 
@@ -88,6 +87,7 @@ public class ClientesThymeleafController {
             clientes = clientesservice.findClientesCreditoByCiaAndBusqueda(cia,busqueda,page);
         }
 
+        mav.addObject("vendedores", vendedorService.findAllByCia(cia));
         mav.addObject("clientes",clientes);
         mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 0, "", ""));
 

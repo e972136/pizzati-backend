@@ -36,7 +36,7 @@
             <!-- Links -->
             <ul class="navbar-nav">
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/pedido/crearPedido}">Inicio</a>
+                    <a class="nav-link" th:href="@{/pedido/crearPedido}" id="e_inicio">Inicio</a>
 
                 </li>
 
@@ -85,7 +85,7 @@
 
                     <!-- Button trigger modal -->
                     <button type="button" class="btn btn-info btn-lg" data-toggle="modal" data-target="#staticBackdrop"                                           
-                        th:data-stuff="*{cliente.id}" id="patito">
+                        th:value="*{cliente.id}" id="patito">
                         Aplicar
                         <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                             class="bi bi-plus-circle" viewBox="0 0 16 16">
@@ -122,7 +122,7 @@
     <div class="modal fade" id="staticBackdrop" data-backdrop="static" data-keyboard="false" tabindex="-1"
         aria-labelledby="staticBackdropLabel" aria-hidden="true">
 
-        <form th:action="@{/pedido/detalle-final(idCliente=1)}" method="post" th:object="${detalleFinal}">
+        <form th:action="@{/pedido/detalle-final(idCliente=${session.vars})}" method="post" th:object="${detalleFinal}" id="experimento">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -241,13 +241,10 @@
 
     <script type="text/javascript">
         $("#patito").click(function () {
-            var button = $(event.relatedTarget);
-            console.log(button);
-
-            var vars = button.data('stuff');
-            console.log("patito");
-            
-            console.log(vars);
+            var button = document.getElementById("patito");
+            var experimento = document.getElementById("experimento");
+            var vars = button.value;
+            experimento.action = "/pedido/detalle-final?idCliente="+vars;            
 
         }); 
     </script>
