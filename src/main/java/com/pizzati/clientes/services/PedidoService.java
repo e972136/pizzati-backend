@@ -23,7 +23,7 @@ public interface PedidoService {
 
     List<Pedido> findAllEstado(EstadosPedido estadosPedido, int cia);
 
-    ArrayList<String> guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia);
+    ArrayList<String> guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia, int idCliente);
 
     PedidoResponse traerFullPedido(int id, Integer cia);
 }

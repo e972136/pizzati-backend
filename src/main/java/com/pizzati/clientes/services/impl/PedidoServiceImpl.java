@@ -1,10 +1,7 @@
 package com.pizzati.clientes.services.impl;
 
 import com.pizzati.clientes.entity.*;
-import com.pizzati.clientes.entity.dao.InformacionPedido;
-import com.pizzati.clientes.entity.dao.PedidoResponse;
-import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
-import com.pizzati.clientes.entity.dao.ValoresFactura;
+import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
 import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
 import com.pizzati.clientes.repository.VistaEstadoPedidoDetalleRepository;
@@ -24,6 +21,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
@@ -193,7 +191,7 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     @Override
-    public ArrayList<String> guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia) {
+    public ArrayList<String> guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia, int idCliente) {
 
         ArrayList<String> error = new ArrayList<>();
 
@@ -213,8 +211,23 @@ public class PedidoServiceImpl implements PedidoService {
 
         BigDecimal total = carrito.stream().map(e -> e.total()).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
 
-        Clientes clientes = new Clientes();
-        clientes.setId(1L);
+
+
+        if(idCliente==0){
+            idCliente = 1;
+        }else{
+            //validar disponibilidad de plata
+            Optional<Clientes> byId = clientesService.findClienteById((long) idCliente);
+            if(byId.isEmpty()){
+                error.add("Cliente no se encuentra!");
+                return error;
+            }
+            if(byId.get().getEstado()==0){
+                error.add("Cliente no puede facturar!");
+                return error;
+            }
+        }
+
 
         Vendedor vendedor = new Vendedor();
         vendedor.setId(detalleFinal.getIdVendedor());
@@ -226,7 +239,7 @@ public class PedidoServiceImpl implements PedidoService {
                 this.getUltimo(),
                 detalleFinal.getTipoCompra(),
                 cia,
-                1,
+                idCliente,
                 detalleFinal.getIdVendedor(),
                 v.subTotal(),
                 v.isv(),

@@ -268,10 +268,6 @@ public class PedidoThymeleafController {
         }
 
         System.out.println("idCliente->"+idCliente);
-        if(idCliente!=0){
-            System.out.println("patito");
-            return mav;
-        }
 
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
@@ -284,7 +280,7 @@ public class PedidoThymeleafController {
         }
 
 
-        ArrayList<String> guardado = pedidoService.guardarPedido(carrito, detalleFinal, cia);
+        ArrayList<String> guardado = pedidoService.guardarPedido(carrito, detalleFinal, cia,idCliente);
 
         if (guardado.isEmpty()) {
             mensajeErrorDetalle(redirectAttrs,"Exito!",TipoMensaje.SUCCESS);

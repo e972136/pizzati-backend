@@ -60,6 +60,11 @@ public class ClientesServiceImpl implements ClientesService {
     }
 
     @Override
+    public Optional<Clientes> findClienteById(Long id) {
+        return clientesRepository.findById(id);
+    }
+
+    @Override
     public Page<ClientesResponse> findAllByCia(int cia, Pageable page) {
         Page<Clientes> allByCia = clientesRepository.findAllByCia(cia, page);
         Page<ClientesResponse> map = allByCia.map(act -> ClientesResponse.builder()
