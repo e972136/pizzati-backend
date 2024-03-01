@@ -71,17 +71,22 @@
                     Limite
                 </th>
                 <th>
+                    Estado
+                </th>                
+                <th>
                     Aplicar
                 </th>
             </tr>
         </thead>
         <tbody>
-            <tr th:each="cliente: ${clientes}">
+            <tr th:each="cliente: ${clientes}" th:style="${#strings.equals(#strings.toString(cliente.estado), '1')?'background-color:black' : 'background-color:red'}">
+                
                 <td th:text="${cliente.identidad}" class="col-2"></td>
                 <td th:text="${cliente.nombre}" class="col-4"></td>
                 <td th:text="${cliente.saldo}" class="col-2"></td>
-                <td th:text="${cliente.limite}" class="col-2"></td>
-                <td class="col-2">
+                <td th:text="${cliente.limite}" class="col-1"></td>
+                <td th:text="${cliente.estado}" class="col-1"></td>
+                <td class="col-2" th:if="${cliente.estado==1}">
 
                     <!-- Button trigger modal -->
                     <button type="button" class="btn btn-info btn-lg" data-toggle="modal" data-target="#staticBackdrop"                                           

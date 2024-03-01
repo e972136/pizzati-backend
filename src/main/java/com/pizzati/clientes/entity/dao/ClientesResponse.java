@@ -32,6 +32,8 @@ public class ClientesResponse {
     int usuarioingreso;
     BigDecimal saldo;
 
+    int estado;
+
     public static ClientesResponse fromEntity(Clientes clientes){
         ObjectMapper mapper = new ObjectMapper();
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,false);
