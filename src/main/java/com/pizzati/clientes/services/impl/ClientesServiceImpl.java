@@ -75,6 +75,7 @@ public class ClientesServiceImpl implements ClientesService {
                 .nombre(act.getNombre())
                 .rtn(act.getRtn())
                 .id(act.getId())
+                .estado(act.getEstado())
                 .usuarioingreso(99).build()
         );
         return map;
@@ -107,6 +108,7 @@ public class ClientesServiceImpl implements ClientesService {
                 .nombre(act.getNombre())
                 .rtn(act.getRtn())
                 .id(act.getId())
+                .estado((act.getEstado()))
                 .usuarioingreso(99).build()
         );
         return map;
@@ -123,6 +125,7 @@ public class ClientesServiceImpl implements ClientesService {
                 .nombre(act.getNombre())
                 .rtn(act.getRtn())
                 .id(act.getId())
+                .estado(act.getEstado())
                 .usuarioingreso(99).build()
         );
         return map;
