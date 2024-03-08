@@ -93,7 +93,17 @@ public class PedidoThymeleafController {
         mav.addObject("detalleFinal", InformacionPedido.of(null, "1", -1, 0, "", ""));
 
         if (codigoProducto != null && !codigoProducto.isEmpty()) {
-            Producto bd = productoService.getProducto(codigoProducto, cia);
+
+            Producto bd = null;
+
+            if(codigoProducto.contains(";")){
+                String[] split = codigoProducto.split(";");
+                codigoProducto = split[1];
+                bd = productoService.getProducto(codigoProducto);
+            }else{
+                bd = productoService.getProducto(codigoProducto, cia);
+            }
+
             if (bd != null) {
                 detalle = new ProductoSolicitudTh(
                         bd.getId(),
@@ -107,7 +117,7 @@ public class PedidoThymeleafController {
                         detalle.obs(),
                         detalle.precioDiferente());
             }else{
-                detalle = new ProductoSolicitudTh(null, null, "Codigo no existe!", null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, null, null);
+                detalle = new ProductoSolicitudTh(null, null, "Codigo no se encuentra, usar listado!", null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, null, null);
             }
         } else {
             detalle = new ProductoSolicitudTh(null, null, null, null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, null, null);
@@ -187,7 +197,8 @@ public class PedidoThymeleafController {
             }
         }
 
-        Producto productoBD = productoService.getProducto(detalle.codigoProducto(), cia);
+//        Producto productoBD = productoService.getProducto(detalle.codigoProducto(), cia);
+        Producto productoBD = productoService.getProducto(detalle.idProducto()+"");
 
         if (isNull(productoBD)) {
             mensajeErrorDetalle(mav, redirectAttrs, "Codigo no existe!", TipoMensaje.WARNING, detalle);

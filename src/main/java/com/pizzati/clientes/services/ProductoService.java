@@ -31,4 +31,5 @@ public interface ProductoService {
     void generarReporte(String format)throws FileNotFoundException, JRException;
 
 
+    Producto getProducto(String codigoProducto);
 }

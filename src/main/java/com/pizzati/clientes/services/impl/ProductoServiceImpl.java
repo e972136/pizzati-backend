@@ -119,8 +119,11 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public Producto getProducto(String codigo, int cia) {
-
-        return productoRepository.findByCodigoAndCia(codigo, cia).orElse(null);
+        try{
+            return productoRepository.findByCodigoAndCia(codigo, cia).orElse(null);
+        }catch (Exception e){
+            return null;
+        }
     }
 
     @Override
@@ -157,6 +160,11 @@ public class ProductoServiceImpl implements ProductoService {
         }
 
 
+    }
+
+    @Override
+    public Producto getProducto(String codigoProducto) {
+        return productoRepository.findById(Integer.valueOf(codigoProducto)).get();
     }
 
 }
