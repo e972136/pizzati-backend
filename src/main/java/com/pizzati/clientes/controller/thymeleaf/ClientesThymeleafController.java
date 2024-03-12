@@ -3,6 +3,7 @@ package com.pizzati.clientes.controller.thymeleaf;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
 import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
+import com.pizzati.clientes.entity.dao.ValoresFactura;
 import com.pizzati.clientes.services.ClientesService;
 import com.pizzati.clientes.services.VendedorService;
 import org.springframework.data.domain.Page;
@@ -14,8 +15,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletRequest;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 
+import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
+import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
 import static java.util.Objects.isNull;
 
 @Controller
@@ -80,6 +84,10 @@ public class ClientesThymeleafController {
 
         ModelAndView mav = new ModelAndView("./cliente/clientes-venta-credito");
 
+        BigDecimal total = obtenerCarrito(request).stream().map(ProductoSolicitudTh::total).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
+        ValoresFactura v = valoresFactura(total);
+
+
         Page<ClientesResponse> clientes = null;
         if(isNull(busqueda) || busqueda.isEmpty() ){
             clientes = clientesservice.findClientesCreditoByCia(cia,page);
@@ -90,6 +98,10 @@ public class ClientesThymeleafController {
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
         mav.addObject("clientes",clientes);
         mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 0, "", ""));
+        mav.addObject("total", total);
+        mav.addObject("totalFactura", cambioFormatoAEstandar(v.total().toString()));
+        mav.addObject("subTotal", cambioFormatoAEstandar(v.subTotal().toString()));
+        mav.addObject("isv", cambioFormatoAEstandar(v.isv().toString()));
 
         return mav;
     }

@@ -37,11 +37,8 @@
             <ul class="navbar-nav">
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/pedido/crearPedido}" id="e_inicio">Inicio</a>
-
                 </li>
-
             </ul>
-
         </nav>
     </div>
 
@@ -55,6 +52,26 @@
         </div>
     </form>
 
+    <div class="card-footer">
+        <div class="row">
+            <div class="form-group col-sm-12 col-md-4 col-lg-4">
+                <label for="obs" class="form-label">Sub-Total</label>
+                <h3 class="text-danger" th:text="${'L '+subTotal}">
+                </h3>
+            </div>
+            <div class="form-group col-sm-12 col-md-4 col-lg-4">
+                <label for="obs" class="form-label">ISV</label>
+                <h3 class="text-danger" th:text="${'L '+isv}">
+                </h3>
+            </div>
+            <div class="form-group col-sm-12 col-md-4 col-lg-4">
+                <label for="obs" class="form-label">Total</label>
+                <h3 class="text-danger" th:text="${'L ' + totalFactura}">
+                </h3>
+            </div>
+        </div>
+    </div>
+
     <table class="table table-dark">
         <thead>
             <tr>
@@ -65,11 +82,17 @@
                     Nombre
                 </th>
                 <th>
-                    Saldo
-                </th>
-                <th>
                     Limite
                 </th>
+                
+                <th>
+                    Saldo
+                </th>
+
+                <th>
+                    Disponible
+                </th>
+
                 <th>
                     Estado
                 </th>                
@@ -83,10 +106,11 @@
                 
                 <td th:text="${cliente.identidad}" class="col-2"></td>
                 <td th:text="${cliente.nombre}" class="col-4"></td>
-                <td th:text="${cliente.saldo}" class="col-2"></td>
-                <td th:text="${cliente.limite}" class="col-1"></td>
-                <td th:text="${cliente.estado}" class="col-1"></td>
-                <td class="col-2" th:if="${cliente.estado==1}">
+                <td th:text="${cliente.limite}" class="col-1"></td>                
+                <td th:text="${cliente.saldo}" class="col-1"></td>
+                <td th:text="${cliente.limite - (cliente.saldo + total)}" class="col-1"></td>
+                <td th:text="${cliente.estado}" class="col-1"></td>                
+                <td class="col-2" th:if="${cliente.estado==1 && (cliente.limite - (cliente.saldo + total))>0}">
 
                     <!-- Button trigger modal -->
                     <button type="button" class="btn btn-info btn-lg" data-toggle="modal" data-target="#staticBackdrop"                                           
