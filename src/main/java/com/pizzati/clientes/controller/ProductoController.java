@@ -61,7 +61,7 @@ public class ProductoController {
     List<VistaProductosDisponibles> getVistaProductosDisponiblesResponseEntity(
             @RequestParam("cia") int cia
     ){
-        return productoService.findAllByCia(cia);
+        return productoService.findAllByCia(cia).stream().filter(x->x.getExistenciatotal()>0).toList();
     }
 
     @GetMapping(value = "/vistaproducto/producto", produces = "application/json")

@@ -64,7 +64,7 @@
                 <td th:text="${ob.descripcion}" class="form-control-lg col-5"></td>
                 <td th:text="${ob.existenciatotal}" class="form-control-lg col-1"></td>       
                 <td th:text="${ob.costoLetras}" class="form-control-lg col-1"></td>       
-                <td class="col-1">
+                <td class="col-1" th:if="${ob.existenciatotal>0}">
                     <a th:href="@{/producto/id(codigo=${ob.codigo+';'+ob.id})}" class="btn btn-info btn-lg patito">
                         <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                         class="bi bi-plus-circle" viewBox="0 0 16 16">
