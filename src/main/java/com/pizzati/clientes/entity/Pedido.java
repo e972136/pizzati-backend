@@ -40,5 +40,6 @@ public class Pedido {
     int estado;
     int cotid;
     String nombrereferencia;
+    byte[] firma;
 
 }

@@ -1,6 +1,7 @@
 package com.pizzati.clientes.services.impl;
 
 import com.pizzati.clientes.repository.CompanyRepository;
+import com.pizzati.clientes.repository.PedidoRepository;
 import com.pizzati.clientes.services.CobrosService;
 import net.sf.jasperreports.engine.*;
 import org.springframework.stereotype.Service;
@@ -19,16 +20,18 @@ public class CobrosServiceImpl implements CobrosService {
 
     private DataSource dataSource;
     private  final CompanyRepository companyRepository;
+    private final PedidoRepository pedidoRepository;
 
-    public CobrosServiceImpl(DataSource dataSource, CompanyRepository companyRepository) {
+    public CobrosServiceImpl(DataSource dataSource, CompanyRepository companyRepository, PedidoRepository pedidoRepository) {
         this.dataSource = dataSource;
         this.companyRepository = companyRepository;
+        this.pedidoRepository = pedidoRepository;
     }
 
 
     @Override
     public String generateReport(String fi, String ff, int idvendedor,int cia) throws JRException, IOException, SQLException {
-        String path="C:\\Users\\Usuario\\Desktop\\reportes";
+        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
         File file = ResourceUtils.getFile("classpath:reportedecobros.jrxml");
         Map<String,Object> p=new HashMap<>();
         p.put("fi", ""+fi);
@@ -46,13 +49,14 @@ public class CobrosServiceImpl implements CobrosService {
 
     @Override
     public String generateOrder(int pedido, int us, int cia) throws JRException, IOException, SQLException {
-        String path="C:\\Users\\Usuario\\Desktop\\reportes";
+        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
         File file = ResourceUtils.getFile("classpath:orden_pedido_contometro.jrxml");
         Map<String,Object> p=new HashMap<>();
         p.put("pedido", ""+pedido);
         p.put("cia", ""+cia);
         p.put("us", us);
         p.put("company", companyRepository.findById(cia).get().getCompany());
+        p.put("img",new ByteArrayInputStream(pedidoRepository.findById(pedido).get().getFirma()));
         System.err.println(p);
         JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
         JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, dataSource.getConnection());

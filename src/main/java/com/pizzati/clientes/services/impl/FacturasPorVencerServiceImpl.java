@@ -29,7 +29,7 @@ public class FacturasPorVencerServiceImpl implements FacturasPorVencerService {
     public String exportReport(String reportFormat, int cia, int idvendedor) throws FileNotFoundException, JRException {
         List<FacturasPorVencer> facturasPorVencer = facturasPorVencerRepository.FacturasPorVencer(cia,idvendedor);
 
-        String path="C:\\Users\\Usuario\\Desktop\\reportes";
+        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
         File file = ResourceUtils.getFile("classpath:facturasxvencer.jrxml");
         JasperReport jr= JasperCompileManager.compileReport(file.getAbsolutePath());
         JRBeanCollectionDataSource ds= new JRBeanCollectionDataSource(facturasPorVencer);

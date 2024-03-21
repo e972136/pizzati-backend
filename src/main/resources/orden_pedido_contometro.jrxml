@@ -12,6 +12,9 @@
 	<parameter name="cia" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
+	<parameter name="img" class="java.io.InputStream">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
 	<parameter name="company" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -206,7 +209,7 @@
 		</band>
 	</detail>
 	<summary>
-		<band height="24">
+		<band height="87">
 			<staticText>
 				<reportElement x="0" y="0" width="186" height="12" uuid="edee8c41-2000-45ca-ab73-d811a2519c6b"/>
 				<textElement textAlignment="Center">
@@ -221,6 +224,20 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{TOTAL}]]></textFieldExpression>
 			</textField>
+			<line>
+				<reportElement x="24" y="74" width="137" height="1" uuid="130f0a26-cf07-44f4-bdcc-6f27935826c4"/>
+			</line>
+			<staticText>
+				<reportElement x="0" y="75" width="186" height="12" uuid="e60eda21-2564-47a8-a345-a5db47abf127"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[FIRMA DEL CLIENTE]]></text>
+			</staticText>
+			<image scaleImage="FillFrame">
+				<reportElement x="24" y="25" width="137" height="48" uuid="2f02f7bd-253b-40e2-ac40-acda12030eb5"/>
+				<imageExpression><![CDATA[$P{img}]]></imageExpression>
+			</image>
 		</band>
 	</summary>
 </jasperReport>

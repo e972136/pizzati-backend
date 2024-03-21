@@ -39,7 +39,7 @@ public class CatalogoClientesController {
         String filename = "clientes."+format;
 
         // Replace "/path/to/your/report/directory/" with the actual path
-        String filePath = "C:\\Users\\Usuario\\Desktop\\reportes\\" + filename;
+        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
 
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();
@@ -63,7 +63,7 @@ public class CatalogoClientesController {
         String filename = "ventas."+format;
 
 
-        String filePath = "C:\\Users\\Usuario\\Desktop\\reportes\\" + filename;
+        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
 
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();
@@ -85,7 +85,7 @@ public class CatalogoClientesController {
         String filename = "facturasxvencer."+format;
 
 
-        String filePath = "C:\\Users\\Usuario\\Desktop\\reportes\\" + filename;
+        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
 
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();
@@ -103,8 +103,8 @@ public class CatalogoClientesController {
         idvendedor = usuarioService.getIdVendedor(idvendedor).getVendedorid();
         cobrosService.generateReport(fi, ff, idvendedor, cia);
         String filename = "cobros.pdf";
-        String filePath = "C:\\Users\\Usuario\\Desktop\\reportes\\" + filename;
-
+        String directoryPath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\";
+        String filePath = directoryPath + filename;
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename);
@@ -122,7 +122,7 @@ public class CatalogoClientesController {
 
         cobrosService.generateOrder(pedido,us,cia) ;
         String filename = "orden.pdf";
-        String filePath = "C:\\Users\\Usuario\\Desktop\\reportes\\" + filename;
+        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
 
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();

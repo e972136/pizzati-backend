@@ -251,7 +251,7 @@ public class PedidoServiceImpl implements PedidoService {
                 Integer.parseInt(detalleFinal.getCondicionpago()),
                 1,
                 0,
-                detalleFinal.getNombreCliente()
+                detalleFinal.getNombreCliente(),null
         );
 
         Pedido save = pedidoRepository.save(p);

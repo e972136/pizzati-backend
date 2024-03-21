@@ -32,7 +32,7 @@ public class ReporteDeVentasServiceImpl implements ReporteDeVentasService {
     @Override
     public String exportReport(String reportFormat, int cia, int idvendedor, String fi, String ff, String gi, String gf) throws FileNotFoundException, JRException {
         List<Reporte_Ventas> reporte_ventas = reporteDeVentasRepository.ReporteVentas(cia,idvendedor,fi,ff,gi,gf);
-       String path="C:\\Users\\Usuario\\Desktop\\reportes";
+       String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
         File file = ResourceUtils.getFile("classpath:reporte_de_ventas_general_app.jrxml");
         JasperReport jr= JasperCompileManager.compileReport(file.getAbsolutePath());
         JRBeanCollectionDataSource ds= new JRBeanCollectionDataSource(reporte_ventas);
