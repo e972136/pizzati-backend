@@ -63,9 +63,9 @@ public class UsuarioServiceImpl implements UsuarioService, Validacion {
     }
 
     @Override
-    public int comprobacionUsuario(String usuario, String clave) {
+    public int comprobacionUsuario(String usuario, String clave, int cia) {
         clave=hashPassword(clave);
-        return usuarioRepository.comprobacion_usuario(usuario,clave);
+        return usuarioRepository.comprobacion_usuario(usuario,clave, cia);
     }
 
     @Override

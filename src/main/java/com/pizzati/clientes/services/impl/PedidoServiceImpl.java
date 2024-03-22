@@ -194,7 +194,7 @@ public class PedidoServiceImpl implements PedidoService {
 
         ArrayList<String> error = new ArrayList<>();
 
-        int idUsuario = usuarioService.comprobacionUsuario(detalleFinal.getUsuario(), detalleFinal.getClave());
+        int idUsuario = usuarioService.comprobacionUsuario(detalleFinal.getUsuario(), detalleFinal.getClave(),cia);
         if (idUsuario == -1) {
             error.add("Problema autenticacion!");
             return new DatosGuardado(0,0,0,error);
