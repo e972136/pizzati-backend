@@ -118,6 +118,7 @@ public class CatalogoClientesController {
     }
     @GetMapping("reportes/orden/{pedido}/{us}/{cia}")
 
+
     public ResponseEntity<FileSystemResource> generateOrder(@PathVariable int pedido, @PathVariable int us, @PathVariable int cia) throws JRException, SQLException, IOException {
 
 

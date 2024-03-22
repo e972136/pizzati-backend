@@ -14,6 +14,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario,Integer> {
     int comprobacion(String usuario,String password,int cia);
 
 
+
     Usuario findByUser(String user);
     Usuario findByCodUser(int id);
 

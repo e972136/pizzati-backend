@@ -33,6 +33,7 @@ public class UsuarioServiceImpl implements UsuarioService, Validacion {
         List<Company> all = companyRepository.findAllByOrderById();
         List<CompanyResponse> collect = all.stream().map(company -> CompanyResponse.of(company.getId(), company.getCompany())).toList();
         return collect;
+
     }
 
 

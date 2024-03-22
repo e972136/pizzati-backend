@@ -13,6 +13,7 @@ public interface UsuarioService {
     int validacion_usuario(String usuario, String password,int cia);
 
 
+
     int getIdUser(String user);
     Usuario getIdVendedor(int id);
 
