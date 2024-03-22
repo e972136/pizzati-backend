@@ -16,7 +16,6 @@ import com.pizzati.clientes.repository.PedidoRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -191,14 +190,14 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     @Override
-    public ArrayList<String> guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia, int idCliente) {
+    public DatosGuardado guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia, int idCliente) {
 
         ArrayList<String> error = new ArrayList<>();
 
         int idUsuario = usuarioService.comprobacionUsuario(detalleFinal.getUsuario(), detalleFinal.getClave());
         if (idUsuario == -1) {
             error.add("Problema autenticacion!");
-            return error;
+            return new DatosGuardado(0,0,0,error);
         }
 
 
@@ -220,11 +219,11 @@ public class PedidoServiceImpl implements PedidoService {
             Optional<Clientes> byId = clientesService.findClienteById((long) idCliente);
             if(byId.isEmpty()){
                 error.add("Cliente no se encuentra!");
-                return error;
+                return new DatosGuardado(0,0,0,error);
             }
             if(byId.get().getEstado()==0){
                 error.add("Cliente no puede facturar!");
-                return error;
+                return new DatosGuardado(0,0,0,error);
             }
         }
 
@@ -278,7 +277,9 @@ public class PedidoServiceImpl implements PedidoService {
 
         pedidoDetalleService.saveDetallePedido(list);
 
-        return new ArrayList<>();
+
+        return new DatosGuardado(save.getId(),1,cia,new ArrayList<>());
+        //return new ArrayList<>();
     }
 
     @Override

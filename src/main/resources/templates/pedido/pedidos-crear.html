@@ -126,9 +126,11 @@
                 <!--                Mensaje-->
                 <div th:classappend="'alert-' + (${clase != null} ? ${clase} : info)" th:if="${mensaje != null}"
                     class="alert" style="width:50%;">
-                    <strong th:text="${mensaje}">Success!</strong>
-                    <a href="#" class="close" data-dismiss="alert" aria-label="close">×</a>
+                    <strong th:text="${mensaje}">Success!</strong> 
+                    <a th:href="${url}" target="_blank">Imprimir</a> 
+                     <a href="#" class="close" data-dismiss="alert" aria-label="close">×</a>                    
                 </div>
+
                 <!--                formulario de busqueda-->
                 <form class="form-inline row" method="GET">
                     <div class="form-group  col-sm-12 col-md-6 col-lg-6">
