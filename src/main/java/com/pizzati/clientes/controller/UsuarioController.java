@@ -27,6 +27,7 @@ public class UsuarioController {
             @RequestParam("user") String user,
             @RequestParam("password") String password,
             @RequestParam("cia") int cia
+
     ){
         System.out.println("hola");
         int x=service.validacion_usuario(user,password,cia);

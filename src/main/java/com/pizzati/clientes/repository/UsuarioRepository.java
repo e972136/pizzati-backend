@@ -13,6 +13,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario,Integer> {
     @Procedure
     int comprobacion(String usuario,String password,int cia);
 
+
     Usuario findByUser(String user);
     Usuario findByCodUser(int id);
 
