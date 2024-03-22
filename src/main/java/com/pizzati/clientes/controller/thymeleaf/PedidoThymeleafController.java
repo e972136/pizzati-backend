@@ -10,19 +10,16 @@ import com.pizzati.clientes.services.ProductoService;
 import com.pizzati.clientes.services.VendedorService;
 import com.pizzati.clientes.utilities.EstadosPedido;
 import com.pizzati.clientes.utilities.TipoMensaje;
+import org.apache.logging.log4j.message.StringFormattedMessage;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.net.URL;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -85,6 +82,8 @@ public class PedidoThymeleafController {
     public ModelAndView crearPedido(
             @RequestParam(required = false) String codigoProducto,
             @ModelAttribute ProductoSolicitudTh detalle,
+            @RequestParam(required = false)  String url,
+//            @ModelAttribute String url,
             HttpServletRequest request
     ) {
         Integer cia = (Integer) request.getSession().getAttribute("cia");
@@ -92,7 +91,14 @@ public class PedidoThymeleafController {
             return new ModelAndView("redirect:/pedido");
         }
 
+        System.out.println("Que pedo->"+url);
+
         ModelAndView mav = new ModelAndView("./pedido/pedidos-crear");
+
+        if(url !=null){
+            mav.addObject("url", url);
+        }
+
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
         mav.addObject("detalleFinal", InformacionPedido.of(null, "1", -1, 0, "", ""));
@@ -272,7 +278,7 @@ public class PedidoThymeleafController {
         }
 
 
-        ///necesito que me descargue un archivo mediante una url primero
+
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
 
         if (detalleFinal.getIdVendedor() == -1) {
@@ -296,15 +302,17 @@ public class PedidoThymeleafController {
         }
 
 
-        ArrayList<String> guardado = pedidoService.guardarPedido(carrito, detalleFinal, cia,idCliente);
+        DatosGuardado guardado = pedidoService.guardarPedido(carrito, detalleFinal, cia,idCliente);
 
-        if (guardado.isEmpty()) {
+
+        if (guardado.errores().isEmpty()) {
+            String format = MessageFormat.format("/reportes/orden/{0}/{1}/{2}", guardado.pedido(), guardado.usuario(), guardado.cia());
+            mav.addObject("url",format);
             mensajeErrorDetalle(redirectAttrs,"Exito!",TipoMensaje.SUCCESS);
 //            redirectAttrs
 //                    .addFlashAttribute("mensaje", "Exito!")
 //                    .addFlashAttribute("clase", TipoMensaje.SUCCESS.getData());
             guardarCarrito(new ArrayList<>(), request);
-
         }else {
             mensajeErrorDetalle(redirectAttrs, guardado.toString(),TipoMensaje.WARNING);
 //            redirectAttrs
@@ -312,21 +320,22 @@ public class PedidoThymeleafController {
 //                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
         }
 
-
         return mav;
     }
 
-    private void descargarArchivo(String urlArchivo, String rutaDestino) throws IOException {
-        URL url = new URL(urlArchivo);
-        try (InputStream inputStream = url.openStream();
-             OutputStream outputStream = new FileOutputStream(rutaDestino)) {
-            byte[] buffer = new byte[4096];
-            int bytesRead;
-            while ((bytesRead = inputStream.read(buffer)) != -1) {
-                outputStream.write(buffer, 0, bytesRead);
-            }
-        }
+    @GetMapping("/reportes/orden/{a}/{b}/{c}")
+    public ModelAndView imprimirPedido(
+            @PathVariable int a,
+            @PathVariable int b,
+            @PathVariable int c
+
+    ){
+        return new ModelAndView("redirect:/reportes/orden/"+a+"/"+b+"/"+c);
     }
+
+
+
+
     @GetMapping("/ver-pedido")
     public ModelAndView verPedido(
             @RequestParam int id,

@@ -1,5 +1,6 @@
 package com.pizzati.clientes.services;
 
+import com.pizzati.clientes.entity.dao.DatosGuardado;
 import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.PedidoResponse;
 import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
@@ -23,7 +24,7 @@ public interface PedidoService {
 
     List<Pedido> findAllEstado(EstadosPedido estadosPedido, int cia);
 
-    ArrayList<String> guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia, int idCliente);
+    DatosGuardado guardarPedido(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia, int idCliente);
 
     PedidoResponse traerFullPedido(int id, Integer cia);
 }
