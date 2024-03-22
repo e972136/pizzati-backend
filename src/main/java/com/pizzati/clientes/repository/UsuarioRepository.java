@@ -11,7 +11,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario,Integer> {
   //  @Query(value = "call comprobacion(:in_usuario, :in_password, :out_response); SELECT :out_response;",nativeQuery = true)
    //int respuesta(String in_usuario, String in_password, Integer out_response);
     @Procedure
-    int comprobacion(String usuario,String password);
+    int comprobacion(String usuario,String password,int cia);
 
     Usuario findByUser(String user);
     Usuario findByCodUser(int id);

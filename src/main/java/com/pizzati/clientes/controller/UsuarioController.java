@@ -25,10 +25,11 @@ public class UsuarioController {
     @GetMapping("/login")
     public ResponseEntity<LoginResponse> validar(
             @RequestParam("user") String user,
-            @RequestParam("password") String password
+            @RequestParam("password") String password,
+            @RequestParam("cia") int cia
     ){
         System.out.println("hola");
-        int x=service.validacion_usuario(user,password);
+        int x=service.validacion_usuario(user,password,cia);
         int id_usuario=0;
         if(x!=0){
             id_usuario=service.getIdUser(user);

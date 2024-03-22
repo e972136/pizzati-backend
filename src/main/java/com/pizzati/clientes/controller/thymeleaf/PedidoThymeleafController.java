@@ -16,8 +16,13 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -267,7 +272,7 @@ public class PedidoThymeleafController {
         }
 
 
-
+        ///necesito que me descargue un archivo mediante una url primero
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
 
         if (detalleFinal.getIdVendedor() == -1) {
@@ -299,6 +304,7 @@ public class PedidoThymeleafController {
 //                    .addFlashAttribute("mensaje", "Exito!")
 //                    .addFlashAttribute("clase", TipoMensaje.SUCCESS.getData());
             guardarCarrito(new ArrayList<>(), request);
+
         }else {
             mensajeErrorDetalle(redirectAttrs, guardado.toString(),TipoMensaje.WARNING);
 //            redirectAttrs
@@ -310,7 +316,17 @@ public class PedidoThymeleafController {
         return mav;
     }
 
-
+    private void descargarArchivo(String urlArchivo, String rutaDestino) throws IOException {
+        URL url = new URL(urlArchivo);
+        try (InputStream inputStream = url.openStream();
+             OutputStream outputStream = new FileOutputStream(rutaDestino)) {
+            byte[] buffer = new byte[4096];
+            int bytesRead;
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, bytesRead);
+            }
+        }
+    }
     @GetMapping("/ver-pedido")
     public ModelAndView verPedido(
             @RequestParam int id,
