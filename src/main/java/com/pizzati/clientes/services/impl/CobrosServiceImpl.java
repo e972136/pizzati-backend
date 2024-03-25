@@ -56,6 +56,9 @@ public class CobrosServiceImpl implements CobrosService {
         p.put("cia", ""+cia);
         p.put("us", us);
         p.put("company", companyRepository.findById(cia).get().getCompany());
+        if(pedidoRepository.findById(pedido).get().getFirma()==null)
+            p.put("img",null);
+        else
         p.put("img",new ByteArrayInputStream(pedidoRepository.findById(pedido).get().getFirma()));
         System.err.println(p);
         JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());

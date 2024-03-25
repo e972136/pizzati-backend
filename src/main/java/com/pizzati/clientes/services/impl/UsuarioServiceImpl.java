@@ -52,6 +52,12 @@ public class UsuarioServiceImpl implements UsuarioService, Validacion {
     }
 
     @Override
+    public int getIdUserByCia(String user, int cia) {
+        Usuario usuario = usuarioRepository.findByUserAndCia(user,cia);
+        return usuario.getCodUser();
+    }
+
+    @Override
     public Usuario getIdVendedor(int id) {
         return usuarioRepository.findByCodUser(id);
     }

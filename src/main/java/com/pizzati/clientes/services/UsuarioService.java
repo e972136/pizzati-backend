@@ -15,6 +15,7 @@ public interface UsuarioService {
 
 
     int getIdUser(String user);
+    int getIdUserByCia(String user, int cia);
     Usuario getIdVendedor(int id);
 
     int comprobacionUsuario(String usuario, String clave);

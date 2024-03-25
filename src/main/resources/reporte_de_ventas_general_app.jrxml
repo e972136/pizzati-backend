@@ -12,7 +12,7 @@
 	</field>
 	<field name="fecha" class="java.sql.Date"/>
 	<field name="cliente" class="java.lang.String"/>
-	<field name="idgira" class="java.lang.Integer"/>
+	<field name="idgira" class="java.lang.String"/>
 	<field name="nombregira" class="java.lang.String"/>
 	<field name="idvendedor" class="java.lang.Integer">
 
