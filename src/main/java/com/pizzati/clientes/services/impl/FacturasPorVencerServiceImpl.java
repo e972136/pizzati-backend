@@ -6,6 +6,7 @@ import com.pizzati.clientes.repository.FacturasPorVencerRepository;
 import com.pizzati.clientes.services.FacturasPorVencerService;
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ResourceUtils;
 
@@ -20,6 +21,9 @@ public class FacturasPorVencerServiceImpl implements FacturasPorVencerService {
     private final CompanyRepository companyRepository;
     private final FacturasPorVencerRepository facturasPorVencerRepository ;
 
+    @Value("${report.path}")
+    private String reportPath;
+
     public FacturasPorVencerServiceImpl(CompanyRepository companyRepository, FacturasPorVencerRepository facturasPorVencerRepository) {
         this.companyRepository = companyRepository;
         this.facturasPorVencerRepository = facturasPorVencerRepository;
@@ -29,7 +33,8 @@ public class FacturasPorVencerServiceImpl implements FacturasPorVencerService {
     public String exportReport(String reportFormat, int cia, int idvendedor) throws FileNotFoundException, JRException {
         List<FacturasPorVencer> facturasPorVencer = facturasPorVencerRepository.FacturasPorVencer(cia,idvendedor);
 
-        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
+//        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
+        String path=reportPath;
         File file = ResourceUtils.getFile("classpath:facturasxvencer.jrxml");
         JasperReport jr= JasperCompileManager.compileReport(file.getAbsolutePath());
         JRBeanCollectionDataSource ds= new JRBeanCollectionDataSource(facturasPorVencer);
@@ -40,10 +45,10 @@ public class FacturasPorVencerServiceImpl implements FacturasPorVencerService {
         System.out.println(p);
         JasperPrint jasperPrint= JasperFillManager.fillReport(jr, p,ds);
         if(reportFormat.equalsIgnoreCase("html")){
-            JasperExportManager.exportReportToHtmlFile(jasperPrint,path+"\\facturasxvencer.html");
+            JasperExportManager.exportReportToHtmlFile(jasperPrint,path+"facturasxvencer.html");
         }
         if(reportFormat.equalsIgnoreCase("pdf")){
-            JasperExportManager.exportReportToPdfFile(jasperPrint,path+"\\facturasxvencer.pdf");
+            JasperExportManager.exportReportToPdfFile(jasperPrint,path+"facturasxvencer.pdf");
         }
 
 

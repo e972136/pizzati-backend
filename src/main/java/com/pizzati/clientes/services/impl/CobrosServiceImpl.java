@@ -4,6 +4,7 @@ import com.pizzati.clientes.repository.CompanyRepository;
 import com.pizzati.clientes.repository.PedidoRepository;
 import com.pizzati.clientes.services.CobrosService;
 import net.sf.jasperreports.engine.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ResourceUtils;
 
@@ -28,10 +29,14 @@ public class CobrosServiceImpl implements CobrosService {
         this.pedidoRepository = pedidoRepository;
     }
 
+    @Value("${report.path}")
+    private String reportPath;
 
     @Override
     public String generateReport(String fi, String ff, int idvendedor,int cia) throws JRException, IOException, SQLException {
-        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
+        System.err.println(reportPath);
+//        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
+        String path=reportPath;
         File file = ResourceUtils.getFile("classpath:reportedecobros.jrxml");
         Map<String,Object> p=new HashMap<>();
         p.put("fi", ""+fi);
@@ -43,13 +48,16 @@ public class CobrosServiceImpl implements CobrosService {
         System.err.println(p);
         JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
         JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, dataSource.getConnection());
-        JasperExportManager.exportReportToPdfFile(jasperPrint,path+"\\cobros.pdf");
+        JasperExportManager.exportReportToPdfFile(jasperPrint,path+"cobros.pdf");
         return "exito";
     }
 
     @Override
     public String generateOrder(int pedido, int us, int cia) throws JRException, IOException, SQLException {
-        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
+        System.err.println(reportPath);
+//        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
+//        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
+        String path=reportPath;
         File file = ResourceUtils.getFile("classpath:orden_pedido_contometro.jrxml");
         Map<String,Object> p=new HashMap<>();
         p.put("pedido", ""+pedido);
@@ -63,7 +71,7 @@ public class CobrosServiceImpl implements CobrosService {
         System.err.println(p);
         JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
         JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, dataSource.getConnection());
-        JasperExportManager.exportReportToPdfFile(jasperPrint,path+"\\orden.pdf");
+        JasperExportManager.exportReportToPdfFile(jasperPrint,path+"orden.pdf");
         return "exito";
     }
 }

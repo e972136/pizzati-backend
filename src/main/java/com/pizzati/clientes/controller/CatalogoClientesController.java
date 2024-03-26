@@ -2,6 +2,7 @@ package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.services.*;
 import net.sf.jasperreports.engine.JRException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -39,7 +40,8 @@ public class CatalogoClientesController {
         String filename = "clientes."+format;
 
         // Replace "/path/to/your/report/directory/" with the actual path
-        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
+//        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
+        String filePath = reportPath + filename;
 
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();
@@ -63,7 +65,8 @@ public class CatalogoClientesController {
         String filename = "ventas."+format;
 
 
-        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
+//        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
+        String filePath = reportPath + filename;
 
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();
@@ -85,7 +88,8 @@ public class CatalogoClientesController {
         String filename = "facturasxvencer."+format;
 
 
-        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
+//        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
+        String filePath = reportPath + filename;
 
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();
@@ -103,7 +107,8 @@ public class CatalogoClientesController {
         idvendedor = usuarioService.getIdVendedor(idvendedor).getVendedorid();
         cobrosService.generateReport(fi, ff, idvendedor, cia);
         String filename = "cobros.pdf";
-        String directoryPath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\";
+//        String directoryPath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\";
+        String directoryPath = reportPath;
         String filePath = directoryPath + filename;
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();
@@ -116,15 +121,19 @@ public class CatalogoClientesController {
                 .body(new FileSystemResource(file));
 
     }
+
+
+    @Value("${report.path}")
+    private String reportPath;
+
     @GetMapping("reportes/orden/{pedido}/{us}/{cia}")
-
-
     public ResponseEntity<FileSystemResource> generateOrder(@PathVariable int pedido, @PathVariable int us, @PathVariable int cia) throws JRException, SQLException, IOException {
-
+        System.err.println(reportPath);
 
         cobrosService.generateOrder(pedido,us,cia) ;
         String filename = "orden.pdf";
-        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
+//        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
+        String filePath = reportPath + filename;
 
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();
