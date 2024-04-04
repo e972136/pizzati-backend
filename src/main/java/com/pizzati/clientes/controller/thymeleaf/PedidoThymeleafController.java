@@ -91,8 +91,6 @@ public class PedidoThymeleafController {
             return new ModelAndView("redirect:/pedido");
         }
 
-        System.out.println("Que pedo->"+url);
-
         ModelAndView mav = new ModelAndView("./pedido/pedidos-crear");
 
         if(url !=null){
