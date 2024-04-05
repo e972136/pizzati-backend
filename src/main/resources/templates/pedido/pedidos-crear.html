@@ -404,8 +404,8 @@
 
                         <div class="form-group">
                             <label for="vendedor">Vendedor</label>
-                            <select th:field="*{idVendedor}" class="form-control" name="" id="vendedor">
-                                <option value="-1">Seleccione un vendedor</option>
+                            <select th:field="*{idVendedor}" class="form-control" name="" id="vendedor" th:required="true">
+                                <option value="">Seleccione un vendedor</option>
                                 vendedores
                                 <option th:each="option : ${vendedores}" th:value="${option.id}"
                                     th:text="${option.nombreVendedor}"></option>
@@ -523,8 +523,8 @@
 
                         <div class="form-group">
                             <label for="vendedor">Vendedor</label>
-                            <select th:field="*{idVendedor}" class="form-control" name="" id="vendedor">
-                                <option value="-1">Seleccione un vendedor</option>
+                            <select th:field="*{idVendedor}" class="form-control" name="" id="vendedor" th:required="true">
+                                <option value="" >Seleccione un vendedor</option>
                                 vendedores
                                 <option th:each="option : ${vendedores}" th:value="${option.id}"
                                     th:text="${option.nombreVendedor}"></option>
