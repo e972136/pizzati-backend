@@ -6,6 +6,7 @@ import com.pizzati.clientes.services.VendedorService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,7 +31,12 @@ public class ProductosThymeleafController {
 
     @GetMapping("/cia")
     public ModelAndView getAllProductos(
-            @PageableDefault(size = 15,sort = "id",direction  = Sort.Direction.DESC) Pageable page,
+//            @PageableDefault(size = 15,sort = "existencia_total",direction  = Sort.Direction.DESC) Pageable page,
+            @PageableDefault(size = 15)
+            @SortDefault.SortDefaults({
+                    @SortDefault(sort = "existe", direction = Sort.Direction.DESC),
+                    @SortDefault(sort = "descripcion", direction = Sort.Direction.ASC)
+            }) Pageable page,
             @RequestParam(required = false) String busqueda,
             HttpServletRequest request
     ){

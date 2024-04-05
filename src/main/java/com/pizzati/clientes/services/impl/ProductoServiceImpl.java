@@ -128,12 +128,30 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public Page<VistaProductosDisponibles> findAllByCia(int cia, Pageable page) {
-        return vistaProductosDisponiblesRepository.findAllByCiaOrderByDescripcion(cia,page);
+//        return vistaProductosDisponiblesRepository.findAllByCiaOrderByDescripcion(cia,page);
+        return vistaProductosDisponiblesRepository.searchByCiaAndBusqueda(cia,page);
     }
 
     @Override
     public Page<VistaProductosDisponibles> findAllByCiaBusqueda(Integer cia, String busqueda, Pageable page) {
-        return vistaProductosDisponiblesRepository.findAllByCiaAndDescripcionContainingIgnoreCaseOrCiaAndCodigoContainingIgnoreCase(cia,busqueda,cia,busqueda,page);
+        String[] busquedaIndividual = busqueda.split(" ");
+        for(String s : busquedaIndividual){
+            System.out.println("s->"+s);
+        }
+        switch (busquedaIndividual.length){
+            case 1:
+//                return vistaProductosDisponiblesRepository.findAllByCiaAndDescripcionContainingIgnoreCaseOrCiaAndCodigoContainingIgnoreCase(cia,busqueda,cia,busqueda,page);
+                return vistaProductosDisponiblesRepository.searchByCiaAndBusqueda(cia,busqueda,page);
+            case 2:
+                return vistaProductosDisponiblesRepository.searchByCiaAndBusqueda1AndBusqueda2(cia,busquedaIndividual[0],busquedaIndividual[1],page);
+            case 3:
+                return vistaProductosDisponiblesRepository.searchByCiaAndBusqueda1AndBusqueda2AndBusqueda3(cia,busquedaIndividual[0],busquedaIndividual[1],busquedaIndividual[2],page);
+            case 4:
+                return vistaProductosDisponiblesRepository.searchByCiaAndBusqueda1AndBusqueda2AndBusqueda3AndBusqueda4(cia,busquedaIndividual[0],busquedaIndividual[1],busquedaIndividual[2],busquedaIndividual[3],page);
+            default:
+//                return vistaProductosDisponiblesRepository.findAllByCiaAndDescripcionContainingIgnoreCaseOrCiaAndCodigoContainingIgnoreCase(cia,busqueda,cia,busqueda,page);
+                return vistaProductosDisponiblesRepository.searchByCiaAndBusqueda(cia,busqueda,page);
+        }
     }
 
     @Override
