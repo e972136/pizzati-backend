@@ -15,7 +15,4 @@ public interface FacturasPorVencerRepository extends JpaRepository<FacturasPorVe
             "INNER JOIN vendedor v ON v.id_vendedor = f.idvendedor " +
             "WHERE (c.diaslimite - DATEDIFF(NOW(), f.fechafactura)) <= co.alertavencimiento AND f.cia = ?1 AND f.idvendedor = ?2", nativeQuery = true)
     List<FacturasPorVencer> FacturasPorVencer(int cia, int idvendedor);
-
-
-
 }

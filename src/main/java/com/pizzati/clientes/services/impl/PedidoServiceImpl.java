@@ -13,6 +13,9 @@ import com.pizzati.clientes.utilities.Para_retrofit;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.PedidoRepository;
+import com.zaxxer.hikari.HikariDataSource;
+import com.zaxxer.hikari.HikariPoolMXBean;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -31,6 +34,7 @@ public class PedidoServiceImpl implements PedidoService {
     private final PedidoRepository pedidoRepository;
     private final VistaEstadoPedidoRepository vistaEstadoPedidoRepository;
     private final VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository;
+    private final JdbcTemplate jdbcTemplate;
 
     private final VendedorService vendedorService;
 
@@ -41,10 +45,11 @@ public class PedidoServiceImpl implements PedidoService {
     private final CompanyService companyService;
 
 
-    public PedidoServiceImpl(PedidoRepository pedidoRepository, VistaEstadoPedidoRepository vistaEstadoPedidoRepository, VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository, VendedorService vendedorService, ProductoService productoService, PedidoDetalleService pedidoDetalleService, ClientesService clientesService, UsuarioService usuarioService, CompanyService companyService) {
+    public PedidoServiceImpl(PedidoRepository pedidoRepository, VistaEstadoPedidoRepository vistaEstadoPedidoRepository, VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository, JdbcTemplate jdbcTemplate, VendedorService vendedorService, ProductoService productoService, PedidoDetalleService pedidoDetalleService, ClientesService clientesService, UsuarioService usuarioService, CompanyService companyService) {
         this.pedidoRepository = pedidoRepository;
         this.vistaEstadoPedidoRepository = vistaEstadoPedidoRepository;
         this.vistaEstadoPedidoDetalleRepository = vistaEstadoPedidoDetalleRepository;
+        this.jdbcTemplate = jdbcTemplate;
         this.vendedorService = vendedorService;
         this.productoService = productoService;
         this.pedidoDetalleService = pedidoDetalleService;
@@ -170,6 +175,10 @@ public class PedidoServiceImpl implements PedidoService {
         guardarPedidoObject.setCadena(x);
         guardarPedidoObject.setNumeropedido(ultimo);
         guardarPedidoObject.setIdpedido(integer);
+        HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
+        HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
+        int conexionesActivas = poolMXBean.getActiveConnections();
+        System.err.println(conexionesActivas);
         return guardarPedidoObject;
 
     }

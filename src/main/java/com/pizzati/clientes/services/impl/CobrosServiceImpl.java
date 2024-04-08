@@ -3,8 +3,11 @@ package com.pizzati.clientes.services.impl;
 import com.pizzati.clientes.repository.CompanyRepository;
 import com.pizzati.clientes.repository.PedidoRepository;
 import com.pizzati.clientes.services.CobrosService;
+import com.zaxxer.hikari.HikariDataSource;
+import com.zaxxer.hikari.HikariPoolMXBean;
 import net.sf.jasperreports.engine.*;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ResourceUtils;
 
@@ -12,18 +15,18 @@ import javax.sql.DataSource;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
-
 @Service
 public class CobrosServiceImpl implements CobrosService {
-
+    private final JdbcTemplate jdbcTemplate;
     private DataSource dataSource;
     private  final CompanyRepository companyRepository;
     private final PedidoRepository pedidoRepository;
-
-    public CobrosServiceImpl(DataSource dataSource, CompanyRepository companyRepository, PedidoRepository pedidoRepository) {
+    public CobrosServiceImpl(JdbcTemplate jdbcTemplate, DataSource dataSource, CompanyRepository companyRepository, PedidoRepository pedidoRepository) {
+        this.jdbcTemplate = jdbcTemplate;
         this.dataSource = dataSource;
         this.companyRepository = companyRepository;
         this.pedidoRepository = pedidoRepository;
@@ -70,8 +73,17 @@ public class CobrosServiceImpl implements CobrosService {
         p.put("img",new ByteArrayInputStream(pedidoRepository.findById(pedido).get().getFirma()));
         System.err.println(p);
         JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
-        JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, dataSource.getConnection());
-        JasperExportManager.exportReportToPdfFile(jasperPrint,path+"orden.pdf");
+        try (Connection connection = dataSource.getConnection()) {
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, connection);
+            JasperExportManager.exportReportToPdfFile(jasperPrint, path + "orden.pdf");
+            HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
+            HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
+            int conexionesActivas = poolMXBean.getActiveConnections();
+            System.err.println(conexionesActivas);
+        } catch (Exception e) {
+            e.printStackTrace();
+            // Manejar la excepción según sea necesario
+        }
         return "exito";
     }
 }
