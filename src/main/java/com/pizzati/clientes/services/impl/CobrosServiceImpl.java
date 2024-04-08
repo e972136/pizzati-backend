@@ -50,8 +50,17 @@ public class CobrosServiceImpl implements CobrosService {
         p.put("company", companyRepository.findById(cia).get().getCompany());
         System.err.println(p);
         JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
-        JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, dataSource.getConnection());
+        try (Connection connection = dataSource.getConnection()) {
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, connection);
         JasperExportManager.exportReportToPdfFile(jasperPrint,path+"cobros.pdf");
+            HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
+            HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
+            int conexionesActivas = poolMXBean.getActiveConnections();
+            System.err.println(conexionesActivas);
+        } catch (Exception e) {
+            e.printStackTrace();
+            // Manejar la excepción según sea necesario
+        }
         return "exito";
     }
 
