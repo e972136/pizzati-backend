@@ -133,7 +133,7 @@
 
                 <!--                formulario de busqueda-->
                 <form class="form-inline row" method="GET">
-                    <div class="form-group  col-sm-12 col-md-6 col-lg-6">
+                    <div class="form-group  col-sm-12 col-md-12 col-lg-12">
                         <label for="codigoProducto" class="m-1">Codigo</label>
                         <input autofocus autocomplete="on" type="text" name="codigoProducto"
                             th:value="${param.codigoProducto}" class="form-control form-control-lg m-1">
@@ -156,11 +156,6 @@
                         </a>
                     </div>
 
-
-
-                    <div class="form-group  col-sm-12 col-md-6 col-lg-6">
-
-                    </div>
                 </form>
                 <form th:action="@{/pedido/detalle}" method="POST" th:object="${detalle}" class="row" id="myForm">
 
