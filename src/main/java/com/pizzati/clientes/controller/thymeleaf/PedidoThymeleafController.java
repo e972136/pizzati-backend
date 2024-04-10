@@ -185,6 +185,11 @@ public class PedidoThymeleafController {
         }
         ModelAndView mav = new ModelAndView("redirect:/pedido/crearPedido");
 
+        if(isNull(detalle.idProducto())){
+            mensajeErrorDetalle(mav, redirectAttrs, "Debe elegir un producto", TipoMensaje.WARNING, detalle);
+            return mav;
+        }
+
         if (detalle.cantidad() <= 0) {
             mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar una cantidad valida", TipoMensaje.WARNING, detalle);
             return mav;

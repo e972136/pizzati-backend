@@ -127,7 +127,7 @@
                 <div th:classappend="'alert-' + (${clase != null} ? ${clase} : info)" th:if="${mensaje != null}"
                     class="alert" style="width:50%;">
                     <strong th:text="${mensaje}">Success!</strong> 
-                    <a th:href="${url}" target="_blank">Imprimir</a> 
+                    <a th:href="${url}" target="_blank" th:if="${url != null}">Click para imprimir</a>
                      <a href="#" class="close" data-dismiss="alert" aria-label="close">×</a>                    
                 </div>
 
@@ -137,7 +137,7 @@
                         <label for="codigoProducto" class="m-1">Codigo</label>
                         <input autofocus autocomplete="on" type="text" name="codigoProducto"
                             th:value="${param.codigoProducto}" class="form-control form-control-lg m-1">
-                        <button type="submit" class="btn btn-primary patito">
+                        <button type="submit" class="btn btn-primary btn-lg patito-ancho">
                             <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                                 class="bi bi-search" viewBox="0 0 16 16">
                                 <path
@@ -168,7 +168,7 @@
                     <input type="text" th:field="*{idProducto}" hidden>
 
 
-                    <div class="form-group col-sm-12 col-md-4 col-lg-4">
+                    <div class="form-group col-sm-12 col-md-12 col-lg-12">
                         <label for="productoDescripcion" class="form-label">Descripcion</label>
                         <input th:field="*{productoDescripcion}" type="text" id="productoDescripcion" readonly
                             class="form-control form-control-lg" required>
@@ -224,9 +224,10 @@
                     </div>
 
 
-                    <div class="form-group col-sm-12 col-md-1 col-lg-1">
-                        <button type="submit" class="btn btn-primary form-control btn-lg patito" id="btnVenta">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+
+                    <div class="form-group col-sm-12 col-md-2 col-lg-2">
+                        <button type="submit" class="btn btn-primary form-control btn-lg patito-ancho" id="btnVenta">
+                            Agregar <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                                 class="bi bi-plus-circle" viewBox="0 0 16 16">
                                 <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
                                 <path
@@ -235,13 +236,13 @@
                         </button>
                     </div>
 
-                    <div class="form-group col-8">
-                        <label for="obs" class="form-label">Observacion</label>
-                        <input autofocus autocomplete="on" th:field="*{obs}" type="text" id="obs"
-                            class="form-control form-control-lg">
-                    </div>
+<!--                    <div class="form-group col-2">-->
+<!--                        <label for="obs" class="form-label">Observacion</label>-->
+<!--                        <input autofocus autocomplete="on" th:field="*{obs}" type="text" id="obs"-->
+<!--                            class="form-control form-control-lg">-->
+<!--                    </div>-->
 
-                    <div class="dropdown form-group col-4">
+                    <div class="dropdown form-group col-sm-12 col-md-2 col-lg-2">
                         <button class="btn btn-success dropdown-toggle patito-ancho btn-lg" type="button"
                             id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             Aplicar Venta
