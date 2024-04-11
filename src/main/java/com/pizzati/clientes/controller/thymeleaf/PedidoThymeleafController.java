@@ -155,7 +155,7 @@ public class PedidoThymeleafController {
 
     private BigDecimal obtenerPrecio(Integer precioElegido, String precioDiferente, Producto bd) {
 
-        if(!isNull(precioDiferente)){
+        if(!isNull(precioDiferente) && !precioDiferente.isEmpty()){
             return new BigDecimal(precioDiferente);
         }
 
