@@ -15,7 +15,7 @@ public interface ReporteDeVentasRepository extends JpaRepository<Reporte_Ventas,
             "from factura f\n" +
             "inner join clientes c on c.idcliente =f.idcliente\n" +
             "inner join gira g on g.id_gira = c.gira\n" +
-            "inner join vendedor v on v.id_vendedor=g.id_vendedor and f.idvendedor=v.id_vendedor"+
+            "inner join vendedor v on f.idvendedor=v.id_vendedor"+
             " WHERE f.cia = ?1 AND f.idvendedor = ?2 AND f.fechafactura BETWEEN ?3 AND ?4 AND c.gira BETWEEN ?5 AND ?6 AND f.estado != 0 ORDER BY g.id_gira;";
 
     @Query(value = sql, nativeQuery = true)

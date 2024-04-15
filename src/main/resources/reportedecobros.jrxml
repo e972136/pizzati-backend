@@ -13,9 +13,9 @@
 			<rightPen lineWidth="0.75"/>
 		</box>
 	</style>
-<!--	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">-->
-<!--		<defaultValueExpression><![CDATA["C:\\Users\\Usuario\\Documents\\NetBeansProjects\\ControlSoftware\\src\\main\\resources\\"]]></defaultValueExpression>-->
-<!--	</parameter>-->
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["classpath:"]]></defaultValueExpression>
+	</parameter>
 	<parameter name="fi" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -205,14 +205,14 @@ group by g.id_gira, r.id, f.idfactura
 		</groupHeader>
 		<groupFooter>
 			<band height="30">
-<!--				<subreport>-->
-<!--					<reportElement isPrintRepeatedValues="false" x="0" y="0" width="752" height="28" printWhenGroupChanges="reciboid" uuid="67593242-a674-446f-9c13-80fcf3bc20a4"/>-->
-<!--					<subreportParameter name="idrecibo">-->
-<!--						<subreportParameterExpression><![CDATA[$F{reciboid}]]></subreportParameterExpression>-->
-<!--					</subreportParameter>-->
-<!--					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>-->
-<!--					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "reportedecobros1_subreport1.jasper"]]></subreportExpression>-->
-<!--				</subreport>-->
+				<subreport>
+					<reportElement isPrintRepeatedValues="false" x="0" y="0" width="752" height="28" printWhenGroupChanges="reciboid" uuid="67593242-a674-446f-9c13-80fcf3bc20a4"/>
+					<subreportParameter name="idrecibo">
+						<subreportParameterExpression><![CDATA[$F{reciboid}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "reportedecobros1_subreport1.jasper"]]></subreportExpression>
+				</subreport>
 			</band>
 		</groupFooter>
 	</group>
