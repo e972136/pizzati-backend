@@ -58,6 +58,7 @@ public class FacturaServiceImpl implements FacturaService {
 //                .idcliente(f.getCliente())
                         .total(f.getTotal())
                         .saldo(f.getSaldo())
+                        .estado(f.getEstado())
                         .fechafactura(f.getFechafactura())
                         .build()
         ).toList();
