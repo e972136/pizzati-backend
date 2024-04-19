@@ -135,8 +135,14 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     public Page<VistaProductosDisponibles> findAllByCiaBusqueda(Integer cia, String busqueda, Pageable page) {
         String[] busquedaIndividual = busqueda.split(" ");
+        for(int i=0;i<busquedaIndividual.length;i++)
+        {
+            busquedaIndividual[i]=busquedaIndividual[i].trim();
+        }
+        System.out.println(busquedaIndividual.length);
         for(String s : busquedaIndividual){
-            System.out.println("s->"+s);
+
+            System.out.println("s->"+s+"<-");
         }
         switch (busquedaIndividual.length){
             case 1:

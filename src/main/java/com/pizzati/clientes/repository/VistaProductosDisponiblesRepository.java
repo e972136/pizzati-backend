@@ -19,10 +19,10 @@ public interface VistaProductosDisponiblesRepository extends JpaRepository<Vista
 
     Page<VistaProductosDisponibles> findAllByCiaAndDescripcionContainingIgnoreCaseOrCiaAndCodigoContainingIgnoreCase(Integer cia, String busqueda1, Integer integer, String busqueda2, Pageable page);
 
-    @Query(value = "SELECT * FROM productos_disponibles WHERE cia=:cia and descripcion LIKE %:s%",nativeQuery = true)
+    @Query(value = "SELECT * FROM productos_disponibles WHERE cia=:cia and (descripcion LIKE %:s% or codigo LIKE  %:s%)",nativeQuery = true)
     Page<VistaProductosDisponibles> searchByCiaAndBusqueda(Integer cia, String s, Pageable page);
 
-    @Query(value = "SELECT * FROM productos_disponibles WHERE cia=:cia and (descripcion LIKE %:s% and descripcion LIKE %:s1%)",nativeQuery = true)
+    @Query(value = "SELECT * FROM productos_disponibles WHERE cia=:cia and ((descripcion LIKE %:s% and descripcion LIKE %:s1%) or (codigo LIKE  %:s% or codigo LIKE  %:s1%))",nativeQuery = true)
     Page<VistaProductosDisponibles> searchByCiaAndBusqueda1AndBusqueda2(Integer cia, String s, String s1, Pageable page);
 
     @Query(value = "SELECT * FROM productos_disponibles m WHERE m.cia=:cia and (m.descripcion LIKE %:s% and m.descripcion LIKE %:s1% and m.descripcion LIKE %:s2%)",nativeQuery = true)
