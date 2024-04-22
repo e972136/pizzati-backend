@@ -4,21 +4,25 @@ import com.pizzati.clientes.entity.Company;
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.Vendedor;
 import com.pizzati.clientes.entity.dao.*;
-import com.pizzati.clientes.services.CompanyService;
-import com.pizzati.clientes.services.PedidoService;
-import com.pizzati.clientes.services.ProductoService;
-import com.pizzati.clientes.services.VendedorService;
+import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.EstadosPedido;
 import com.pizzati.clientes.utilities.TipoMensaje;
-import org.apache.logging.log4j.message.StringFormattedMessage;
+import net.sf.jasperreports.engine.JRException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.sql.SQLException;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +33,9 @@ import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEsta
 import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
 import static java.util.Objects.isNull;
 
+import java.io.File;
+import org.springframework.http.HttpHeaders;
+
 @CrossOrigin
 @Controller
 @RequestMapping("/pedido")
@@ -38,12 +45,15 @@ public class PedidoThymeleafController {
     private final ProductoService productoService;
     private final VendedorService vendedorService;
 
+    private final CobrosService cobrosService;
 
-    public PedidoThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService) {
+
+    public PedidoThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService, CobrosService cobrosService) {
         this.pedidoService = pedidoService;
         this.companyService = companyService;
         this.productoService = productoService;
         this.vendedorService = vendedorService;
+        this.cobrosService = cobrosService;
     }
 
     @GetMapping()
@@ -311,7 +321,7 @@ public class PedidoThymeleafController {
 
 
         if (guardado.errores().isEmpty()) {
-            String format = MessageFormat.format("/reportes/orden/{0}/{1}/{2}", guardado.pedido(), guardado.usuario(), guardado.cia());
+            String format = MessageFormat.format("/pedido/reportes/orden/{0}/{1}/{2}", guardado.pedido(), guardado.usuario(), guardado.cia());
             mav.addObject("url",format);
             mensajeErrorDetalle(redirectAttrs,"Exito!",TipoMensaje.SUCCESS);
 //            redirectAttrs
@@ -328,16 +338,33 @@ public class PedidoThymeleafController {
         return mav;
     }
 
-    @GetMapping("/reportes/orden/{a}/{b}/{c}")
-    public ModelAndView imprimirPedido(
-            @PathVariable int a,
-            @PathVariable int b,
-            @PathVariable int c
+    @Value("${report.path}")
+    private String reportPath;
 
-    ){
-        return new ModelAndView("redirect:/reportes/orden/"+a+"/"+b+"/"+c);
+    @GetMapping("/reportes/orden/{pedido}/{us}/{cia}")
+    public ResponseEntity<InputStreamResource> imprimirPedido(
+            @PathVariable int pedido,
+            @PathVariable int us,
+            @PathVariable int cia
+
+    ) throws JRException, SQLException, IOException {
+        cobrosService.generateOrder(pedido,us,cia) ;
+        String filename = "orden.pdf";
+        String filePath = reportPath + filename;
+        File file = new File(filePath);
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=" + filename);
+//        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);
+
+        InputStreamResource resource = new InputStreamResource(new FileInputStream(file));
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(file.length())
+                .contentType(MediaType.parseMediaType("application/pdf"))
+                .body(resource);
+//        return new ModelAndView("redirect:/reportes/orden/"+a+"/"+b+"/"+c);
     }
-
 
 
 
