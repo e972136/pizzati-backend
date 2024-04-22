@@ -44,7 +44,7 @@ inner join apprecibosdetalle d on d.idapprecibo = r.id
 inner join apprecibosdatos da on da.idrecibo = r.id
 inner join factura f on f.idfactura = d.idfactura
 inner join tablas t on t.idgrupo = da.tipo and t.grupo='metodos_de_pago'
-inner join banco b on b.idbanco = da.idbanco
+LEFT join banco b on b.idbanco = da.idbanco
 inner join company ci on ci.id_company=r.cia
 where r.fechasistema between $P{fi} and $P{ff} and r.idvendedor=$P{idvendedor}
 group by g.id_gira, r.id, f.idfactura
