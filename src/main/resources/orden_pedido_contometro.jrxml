@@ -121,17 +121,8 @@
 				</textElement>
 				<text><![CDATA[ORDEN DE PEDIDO]]></text>
 			</staticText>
-			<textField>
-				<reportElement x="49" y="60" width="137" height="20" uuid="f74f2b15-19e4-4045-a979-282eda3447e6"/>
-				<textFieldExpression><![CDATA[$F{TIPO}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="0" y="60" width="49" height="20" uuid="8e48b499-bae2-46d0-8d54-20d4a94ed0a5"/>
-				<textElement>
-					<font isBold="true"/>
-				</textElement>
-				<text><![CDATA[DOC:]]></text>
-			</staticText>
+
+			
 			<textField>
 				<reportElement x="0" y="175" width="186" height="20" uuid="416de230-b781-4204-ba26-f8c26503f5ef"/>
 				<textFieldExpression><![CDATA[$F{CIUDAD}+", "+$F{DEPTO}]]></textFieldExpression>
