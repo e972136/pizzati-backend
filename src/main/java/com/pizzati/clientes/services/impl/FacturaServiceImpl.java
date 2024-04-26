@@ -5,17 +5,25 @@ import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaResponse;
 import com.pizzati.clientes.entity.vistas.VistaFacturasPendientes;
+import com.pizzati.clientes.repository.CompanyRepository;
 import com.pizzati.clientes.repository.FacturaDetalleRepository;
 import com.pizzati.clientes.repository.FacturaRepository;
 import com.pizzati.clientes.repository.VistaFacturasPendientesRepository;
 import com.pizzati.clientes.services.FacturaService;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import net.sf.jasperreports.engine.*;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ResourceUtils;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 @Service
 public class FacturaServiceImpl implements FacturaService {
@@ -24,10 +32,13 @@ public class FacturaServiceImpl implements FacturaService {
     private final FacturaDetalleRepository facturaDetalleRepository;
     private final VistaFacturasPendientesRepository vistaFacturasPendientesRepository;
 
-    public FacturaServiceImpl(FacturaRepository facturaRepository, FacturaDetalleRepository facturaDetalleRepository, VistaFacturasPendientesRepository vistaFacturasPendientesRepository) {
+    private final CompanyRepository companyRepository;
+
+    public FacturaServiceImpl(FacturaRepository facturaRepository, FacturaDetalleRepository facturaDetalleRepository, VistaFacturasPendientesRepository vistaFacturasPendientesRepository, CompanyRepository companyRepository) {
         this.facturaRepository = facturaRepository;
         this.facturaDetalleRepository = facturaDetalleRepository;
         this.vistaFacturasPendientesRepository = vistaFacturasPendientesRepository;
+        this.companyRepository = companyRepository;
     }
 
 
@@ -149,4 +160,101 @@ public class FacturaServiceImpl implements FacturaService {
            return vistaFacturasPendientesRepository.findAllByIdcliente(idcliente);
     }
 
+    @Value("${report.path}")
+    private String reportPath;
+
+    @Override
+    public String exportReport(String reportFormat, long idFactura, int cia) throws FileNotFoundException, JRException {
+        Factura factura = facturaRepository.findById(idFactura).get();
+
+        List<FacturaDetalleReport> facturaDetalle = facturaDetalleRepository.findByIdFactura(idFactura).stream().map(f->new FacturaDetalleReport(
+                "crtn",
+                factura.getNumeroFactura(),
+                "XXX",
+                "XXX",
+                "RIX",
+                "RFX",
+                "CAI",
+                "FI",
+                "FF",
+                "rtncia",
+                "X",
+                "nombre",
+                "ciudad",
+                "departamento",
+                "vendedor",
+                "condicionpago",
+                factura.getCliente().getNumerotelefono(),
+                "dir",
+                factura.getIsv(),
+                factura.getSubtotal(),
+                factura.getTotal(),
+                "user",
+                "fechai",
+                "obs",
+                BigDecimal.ZERO,
+                factura.getTotal(),
+                f.getId(),
+                f.getProducto().getDescripcion(),
+                f.getPrecioVendido(),
+                f.getTotal(),
+                f.getProducto().getCodigo(),
+                f.getCantidad()
+
+        )).toList();
+
+        File file = ResourceUtils.getFile("classpath:facturaoriginal.jrxml");
+        JasperReport jr= JasperCompileManager.compileReport(file.getAbsolutePath());
+        JRBeanCollectionDataSource ds= new JRBeanCollectionDataSource(facturaDetalle);
+        Map<String,Object> p=new HashMap<>();
+
+        byte[] logo =companyRepository.findById(cia).get().getImg();
+        p.put("img", new ByteArrayInputStream(logo));
+
+        JasperPrint jasperPrint= JasperFillManager.fillReport(jr, p, ds);
+        if(reportFormat.equalsIgnoreCase("html")){
+            JasperExportManager.exportReportToHtmlFile(jasperPrint,reportPath+"factura.html");
+        }
+        if(reportFormat.equalsIgnoreCase("pdf")){
+            JasperExportManager.exportReportToPdfFile(jasperPrint,reportPath+"factura.pdf");
+        }
+        return "Patito";
+    }
+
+    @Data
+    @AllArgsConstructor
+    public class FacturaDetalleReport{
+        String crtn;
+            String numerofactura;
+            String company;
+            String direccioncia;
+        String rango_inicial;
+        String  rango_final;
+        String cai;
+        String fecha_inicial;
+        String fecha_final;
+        String rtncia;
+        String fechafactura;
+        String nombre;
+        String ciudad;
+        String departamento;
+        String vendedor;
+        String condicionpago;
+        String numerotelefono;
+        String dir;
+        BigDecimal isv;
+        BigDecimal subtotal;
+        BigDecimal total;
+        String user;
+        String fechaingreso;
+        String observacion;
+        BigDecimal descuento;
+        BigDecimal totalfinal;
+        Long idproducto;
+            String descripcion;
+            BigDecimal preciovendido;
+            BigDecimal totalp;
+            String codigo;
+            Integer cantidad;
+    }
 }

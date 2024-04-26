@@ -39,9 +39,11 @@
                     <th>Id</th>
                     <th>Numero Factura</th>
                     <th>Tipo</th>
+                    <th>condicionpago</th>
                     <th>Cliente</th>
                     <th>Vendedor</th>
                     <th>Total</th>
+                    <th>Orden</th>
                     <th>Fecha</th>
                     <th>Usuario</th>
                     <th>Ver</th>
@@ -52,9 +54,11 @@
                     <td th:text="${factura.id}" class="form-control-lg"></td>
                     <td th:text="${factura.numeroFactura}" class="form-control-lg"></td>
                     <td th:text="${factura.tipo}" class="form-control-lg"></td>
+                    <td th:text="${factura.condicionpago}" class="form-control-lg"></td>
                     <td th:text="${factura.cliente}" class="form-control-lg"></td>
                     <td th:text="${factura.vendedor}" class="form-control-lg"></td>
                     <td th:text="${factura.total}" class="form-control-lg"></td>
+                    <td th:text="${factura.ordenPedido}" class="form-control-lg"></td>
                     <td th:text="${factura.fechafactura}" class="form-control-lg"></td>
                     <td th:text="${factura.idusuario}" class="form-control-lg"></td>
                     <td>

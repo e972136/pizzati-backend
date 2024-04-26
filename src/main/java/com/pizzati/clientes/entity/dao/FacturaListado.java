@@ -10,27 +10,30 @@ import java.math.BigDecimal;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
 
-@Data
-@AllArgsConstructor(staticName = "of")
-@NoArgsConstructor
-@Builder
-public class FacturaListado {
-    Long id;
-    String numeroFactura;
-    int tipo;
-    int cia;
-    String cliente;
-    String vendedor;
-    String total;
-    String fechafactura;
-    int idusuario;
+
+public record FacturaListado(
+        Long id,
+        String numeroFactura,
+        int tipo,
+        int condicionpago,
+        int cia,
+        int ordenPedido,
+        String cliente,
+        String vendedor,
+        String total,
+        String fechafactura,
+        int idusuario
+) {
+
 
     public static FacturaListado fromEntity(Factura factura){
-        return FacturaListado.of(
+        return new FacturaListado(
                 factura.getId(),
                 factura.getNumeroFactura(),
                 factura.getTipo(),
+                factura.getCondicionpago(),
                 factura.getCia(),
+                factura.getOp(),
                 factura.getCliente().getNombre(),
                 factura.getIdVendedor().getNombreVendedor(),
                 cambioFormatoAEstandar(factura.getTotal().toString()),

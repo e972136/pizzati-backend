@@ -5,11 +5,18 @@ import com.pizzati.clientes.entity.vistas.VistaFacturasPendientes;
 import com.pizzati.clientes.entity.vistas.VistaRecibos;
 import com.pizzati.clientes.services.FacturaService;
 import com.pizzati.clientes.services.VistaReciboService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import net.sf.jasperreports.engine.JRException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.core.io.InputStreamResource;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.sql.SQLException;
 import java.util.List;
 
 @RestController
@@ -38,4 +45,28 @@ public class FacturaController {
         return vistaReciboService.findAllByCiaAndIdfactura(cia,idfactura);
     }
 
+    @Value("${report.path}")
+    private String reportPath;
+
+    @GetMapping("/original/{idFactura}/{cia}")
+    public ResponseEntity<InputStreamResource> imprimirOriginal(
+            @PathVariable long idFactura,
+            @PathVariable int cia
+    )throws JRException, SQLException, IOException {
+        facturaService.exportReport("pdf",idFactura,cia);
+
+        String filename = "factura.pdf";
+        String filePath = reportPath + filename;
+        File file = new File(filePath);
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=" + filename);
+
+        InputStreamResource resource = new InputStreamResource(new FileInputStream(file));
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(file.length())
+                .contentType(MediaType.parseMediaType("application/pdf"))
+                .body(resource);
+    }
 }

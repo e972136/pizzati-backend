@@ -38,6 +38,7 @@
         <form action="" th:object="${factura}">
             <input type="text" th:field="*{id}" class="form-control" readonly="true"/>
             <input type="text" th:field="*{tipo}" class="form-control"/>
+            <input type="text" th:field="*{cliente}" class="form-control"/>
             <input type="text" th:field="*{vendedor}" class="form-control"/>
             <input type="text" th:field="*{fechafactura}" class="form-control"/>     
             <hr/>
@@ -46,7 +47,7 @@
                     <thead>
                         <th>Descripcion producto</th>
                         <th>cantidad</th>
-                        <th>Precio Unitario</th>
+                        <th>Costo</th>
                         <th>Precio Vendido</th>
                         <th>Total</th>
                         <th>Observacion</th>
@@ -56,7 +57,7 @@
                         <tr th:each="item:${facturaDetalle}">
                             <td class="col-4" th:text="${item.productoDescripcion}"></td>
                             <td class="col-1" th:text="${item.cantidad}"></td>
-                            <td class="col-1" th:text="${item.precioUnitario}"></td>
+                            <td class="col-1" th:text="${item.costo}"></td>
                             <td class="col-1" th:text="${item.precioVendido}"></td>
                             <td class="col-2" th:text="${item.total}"></td>
                             <td class="col-2" th:text="${item.observacion}"></td>

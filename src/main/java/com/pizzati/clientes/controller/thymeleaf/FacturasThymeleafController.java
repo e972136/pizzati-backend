@@ -42,7 +42,7 @@ public class FacturasThymeleafController {
 
     @GetMapping()
     public String menuFacturas(){
-        return "facturas-principal";
+        return "factura/facturas-principal";
     }
 
 
@@ -53,7 +53,7 @@ public class FacturasThymeleafController {
     ){
         Company company = companyService.findById(cia);
 
-        ModelAndView mav = new ModelAndView("facturas-list");
+        ModelAndView mav = new ModelAndView("factura/facturas-list");
         request.getSession().setAttribute("cia",cia);
         request.getSession().setAttribute("ciaNombre",company.getCompany());
         List<FacturaListado> list = facturaService.findAllForSales(cia).stream().map(FacturaListado::fromEntity).toList();
@@ -262,10 +262,10 @@ public class FacturasThymeleafController {
     public ModelAndView verFactura(
             @RequestParam long id
     ){
-        ModelAndView mav = new ModelAndView("facturas-ver");
+        ModelAndView mav = new ModelAndView("factura/facturas-ver");
         FacturaListado factura = FacturaListado.fromEntity(facturaService.findFacturaId(id));
         List<FacturaDetalleResponse> facturaDetalle = facturaService.findDetalleFactura(id);
-        mav.addObject("cia",factura.getCia());
+        mav.addObject("cia",factura.cia());
         mav.addObject("factura",factura);
         mav.addObject("facturaDetalle",facturaDetalle);
         return mav;

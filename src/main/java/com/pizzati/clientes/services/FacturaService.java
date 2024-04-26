@@ -5,7 +5,9 @@ import com.pizzati.clientes.entity.dao.InformacionPedido;
 import com.pizzati.clientes.entity.dao.FacturaDetalleResponse;
 import com.pizzati.clientes.entity.dao.FacturaResponse;
 import com.pizzati.clientes.entity.vistas.VistaFacturasPendientes;
+import net.sf.jasperreports.engine.JRException;
 
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,4 +27,5 @@ public interface FacturaService {
     ArrayList<String> guardarFactura(ArrayList<FacturaDetalleResponse> carrito, InformacionPedido detalleFinal, Integer cia);
     List<VistaFacturasPendientes> findAllByIdcliente(int idcliente);
 
+    String exportReport(String reportFormat, long idFactura,  int cia) throws FileNotFoundException, JRException;
 }

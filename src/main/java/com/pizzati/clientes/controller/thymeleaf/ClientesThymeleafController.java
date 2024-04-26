@@ -97,7 +97,7 @@ public class ClientesThymeleafController {
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
         mav.addObject("clientes",clientes);
-        mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 0, "", ""));
+        mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 1, "", ""));
         mav.addObject("total", total);
         mav.addObject("totalFactura", cambioFormatoAEstandar(v.total().toString()));
         mav.addObject("subTotal", cambioFormatoAEstandar(v.subTotal().toString()));
