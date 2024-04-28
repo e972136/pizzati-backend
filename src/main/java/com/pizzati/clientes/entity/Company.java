@@ -17,6 +17,8 @@ public class Company {
     @Column(name="id_company")
     int id;
     String company;
+    String rtn;
+    String direccion;
     byte[] img;
     int limitefac;
     int limiteci;
