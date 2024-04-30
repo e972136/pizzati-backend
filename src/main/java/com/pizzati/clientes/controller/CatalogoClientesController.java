@@ -1,7 +1,9 @@
 package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.services.*;
+import com.pizzati.clientes.utilities.LoggerColor;
 import net.sf.jasperreports.engine.JRException;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
@@ -19,6 +21,7 @@ import java.sql.SQLException;
 @RestController
 
 public class CatalogoClientesController {
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final CatalogoClientesService catalogoClientesService;
     private final ReporteDeVentasService reporteDeVentasService;
     private final UsuarioService usuarioService;
@@ -35,12 +38,11 @@ public class CatalogoClientesController {
 
     @GetMapping("clientes/catalogoclientes/{format}/{cia}")
     public ResponseEntity<FileSystemResource> catalogoClientes(@PathVariable String format, @PathVariable int cia) throws JRException, FileNotFoundException {
-        System.err.println("format:"+format+" cia:"+cia);
-         catalogoClientesService.exportReport(format,cia);
+        log.infoBlue("format:"+format+" cia:"+cia);
+        catalogoClientesService.exportReport(format,cia);
         String filename = "clientes."+format;
 
         // Replace "/path/to/your/report/directory/" with the actual path
-//        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
         String filePath = reportPath + filename;
 
         File file = new File(filePath);
@@ -59,13 +61,12 @@ public class CatalogoClientesController {
 
     @GetMapping("reportes/ventas/{format}/{cia}/{idvendedor}/{fi}/{ff}/{gi}/{gf}")
     public ResponseEntity<FileSystemResource> reporteVentas(@PathVariable String format, @PathVariable int cia, @PathVariable int idvendedor, @PathVariable String fi, @PathVariable String ff, @PathVariable String gi, @PathVariable String gf) throws JRException, FileNotFoundException {
-        System.err.println("format:"+format+" cia:"+cia+" vendedor:"+idvendedor+" fi:"+fi+" ff:"+ff+" gi:"+gi+" gf:"+gf);
+        log.infoBlue("format:"+format+" cia:"+cia+" vendedor:"+idvendedor+" fi:"+fi+" ff:"+ff+" gi:"+gi+" gf:"+gf);
         idvendedor=usuarioService.getIdVendedor(idvendedor).getVendedorid();
         reporteDeVentasService.exportReport(format,cia,idvendedor,fi,ff,gi,gf);
         String filename = "ventas."+format;
 
 
-//        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
         String filePath = reportPath + filename;
 
         File file = new File(filePath);
@@ -88,7 +89,6 @@ public class CatalogoClientesController {
         String filename = "facturasxvencer."+format;
 
 
-//        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
         String filePath = reportPath + filename;
 
         File file = new File(filePath);
@@ -107,7 +107,6 @@ public class CatalogoClientesController {
         idvendedor = usuarioService.getIdVendedor(idvendedor).getVendedorid();
         cobrosService.generateReport(fi, ff, idvendedor, cia);
         String filename = "cobros.pdf";
-//        String directoryPath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\";
         String directoryPath = reportPath;
         String filePath = directoryPath + filename;
         File file = new File(filePath);
@@ -128,11 +127,10 @@ public class CatalogoClientesController {
 
     @GetMapping("reportes/orden/{pedido}/{us}/{cia}")
     public ResponseEntity<FileSystemResource> generateOrder(@PathVariable int pedido, @PathVariable int us, @PathVariable int cia) throws JRException, SQLException, IOException {
-        System.err.println(reportPath);
+        log.infoGreen(reportPath);
 
         cobrosService.generateOrder(pedido,us,cia) ;
         String filename = "orden.pdf";
-//        String filePath = "C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes\\" + filename;
         String filePath = reportPath + filename;
 
         File file = new File(filePath);

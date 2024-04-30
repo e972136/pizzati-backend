@@ -61,7 +61,6 @@ public class ReporteVentaController {
 
         list.forEach(v->{
             int valido = (v.getUnidadesVendidas() * 1000) / max;
-//            System.out.println(valido+" "+v.getUnidadesVendidas()+" "+v.getDescripcion()+" "+v.getIdProducto());
             StringBuilder svg = new StringBuilder();
             svg.append("<?xml version='1.0' encoding='UTF-8' standalone='no' ?>");
             svg.append("<svg xmlns='http://www.w3.org/2000/svg' xml:space='preserve' height='100' width='1000' xmlns:xlink='http://www.w3.org/1999/xlink'>");

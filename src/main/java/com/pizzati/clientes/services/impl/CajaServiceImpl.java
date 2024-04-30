@@ -1,12 +1,10 @@
 package com.pizzati.clientes.services.impl;
 
 import com.pizzati.clientes.entity.Caja;
-import com.pizzati.clientes.entity.CajaTransacciones;
 import com.pizzati.clientes.repository.CajaRepository;
 import com.pizzati.clientes.repository.CajaTransaccionesRepository;
 import com.pizzati.clientes.services.CajaService;
 import com.pizzati.clientes.services.CajaTransaccionesService;
-import com.pizzati.clientes.utilities.MetodosGenerales;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;

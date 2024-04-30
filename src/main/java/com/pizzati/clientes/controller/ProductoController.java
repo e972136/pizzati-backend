@@ -6,7 +6,9 @@ import com.pizzati.clientes.entity.vistas.VistaProductos;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.services.ProductoService;
 import com.pizzati.clientes.services.VistaProductosService;
+import com.pizzati.clientes.utilities.LoggerColor;
 import net.sf.jasperreports.engine.JRException;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +30,8 @@ import static java.util.Objects.isNull;
 @RequestMapping("/producto")
 public class ProductoController {
 
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
+
     private final ProductoService productoService;
     private final VistaProductosService vistaProductosService;
 
@@ -37,69 +41,69 @@ public class ProductoController {
         this.vistaProductosService = vistaProductosService;
     }
 
-    @GetMapping(value="/productos/cia/{cia}",produces = "application/json")
+    @GetMapping(value = "/productos/cia/{cia}", produces = "application/json")
     List<Producto> allProductos(
             @PathVariable int cia
-    ){
-        return productoService.productosByCia(cia);
-    }
-    @GetMapping("/obtenerproductos")
-    List<Producto> obtenerproductosporcia(
-            @RequestParam int cia
-    ){
+    ) {
         return productoService.productosByCia(cia);
     }
 
-    @GetMapping(value = "/{id}",produces = "application/json")
+    @GetMapping("/obtenerproductos")
+    List<Producto> obtenerproductosporcia(
+            @RequestParam int cia
+    ) {
+        return productoService.productosByCia(cia);
+    }
+
+    @GetMapping(value = "/{id}", produces = "application/json")
     ResponseEntity<ProductoResponse> obtenerProducto(
             @PathVariable int id
-    ){
+    ) {
         return ResponseEntity.ok(productoService.findById(id));
     }
 
     @GetMapping(value = "/vista/producto", produces = "application/json")
     List<VistaProductosDisponibles> getVistaProductosDisponiblesResponseEntity(
             @RequestParam("cia") int cia
-    ){
-        return productoService.findAllByCia(cia).stream().filter(x->x.getExistenciatotal()>0).toList();
+    ) {
+        return productoService.findAllByCia(cia).stream().filter(x -> x.getExistenciatotal() > 0).toList();
     }
 
     @GetMapping(value = "/vistaproducto/producto", produces = "application/json")
     Page<VistaProductos> getVistaProductos(
-            @PageableDefault(size = 15,sort = "id",direction  = Sort.Direction.DESC) Pageable page,
+            @PageableDefault(size = 15, sort = "id", direction = Sort.Direction.DESC) Pageable page,
             @RequestParam("cia") int cia
-    ){
+    ) {
 
         return vistaProductosService.findAllByCia(cia, page);
     }
+
     @GetMapping(value = "/vistaproducto/productobuscar", produces = "application/json")
     Page<VistaProductos> getVistaProductosBuscar(
-            @PageableDefault(size = 15,sort = "id",direction  = Sort.Direction.DESC) Pageable page,
+            @PageableDefault(size = 15, sort = "id", direction = Sort.Direction.DESC) Pageable page,
             @RequestParam("cia") int cia,
             @RequestParam("busqueda") String busqueda
-    ){
-        System.out.println("entra");
-        if(isNull(busqueda) || busqueda.isEmpty()){
-            System.err.println("qty"+vistaProductosService.findAllByCiaBusqueda(cia,busqueda,page).getTotalElements());
-
-            return vistaProductosService.findAllByCia(cia,page);
-        }else{
-            System.err.println("qty"+vistaProductosService.findAllByCiaBusqueda(cia,busqueda,page).getTotalElements());
-
-        return vistaProductosService.findAllByCiaBusqueda(cia,busqueda,page);
+    ) {
+        log.infoGreen("entra");
+        if (isNull(busqueda) || busqueda.isEmpty()) {
+            log.infoGreen("qty" + vistaProductosService.findAllByCiaBusqueda(cia, busqueda, page).getTotalElements());
+            return vistaProductosService.findAllByCia(cia, page);
+        } else {
+            log.infoGreen("qty" + vistaProductosService.findAllByCiaBusqueda(cia, busqueda, page).getTotalElements());
+            return vistaProductosService.findAllByCiaBusqueda(cia, busqueda, page);
         }
     }
 
     @PutMapping("/reservarproducto")
-    Integer reservarProducto(@RequestParam("idproducto") int idproducto, @RequestParam("re") BigDecimal re, @RequestParam("cia") int cia){
-        return productoService.reservarProducto(idproducto,re,cia);
+    Integer reservarProducto(@RequestParam("idproducto") int idproducto, @RequestParam("re") BigDecimal re, @RequestParam("cia") int cia) {
+        return productoService.reservarProducto(idproducto, re, cia);
     }
 
     @GetMapping("/impreso/{format}")
     public ResponseEntity<FileSystemResource> catalogoImpreso(
             @PathVariable String format
-    )throws JRException, FileNotFoundException {
-        String filename = "clientes."+format;
+    ) throws JRException, FileNotFoundException {
+        String filename = "clientes." + format;
         String filePath = "C:\\patito\\" + filename;
         productoService.generarReporte(format);
         File file = new File(filePath);
@@ -113,7 +117,6 @@ public class ProductoController {
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(new FileSystemResource(file));
     }
-
 
 
 }

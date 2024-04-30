@@ -53,8 +53,6 @@ public class ClientesThymeleafController {
 
 
         Page<ClientesResponse> allByCia = clientesservice.findAllByCia(cia,page);
-//        model.addAttribute("clientes",allByCia);
-//        model.addAttribute("cia",cia);
         mav.addObject("clientes",allByCia);
         mav.addObject("cia",cia);
         return mav;
@@ -66,7 +64,6 @@ public class ClientesThymeleafController {
     ){
         ModelAndView mav = new ModelAndView("./cliente/clientesEditar");
         mav.addObject("cliente",clientesservice.findById(id).orElse(null));
-//        modelo.addAttribute("cliente", clientesservice.findById(id).orElse(null));
         return mav;
     }
 

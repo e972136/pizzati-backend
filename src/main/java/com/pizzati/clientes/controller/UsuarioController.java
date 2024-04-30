@@ -1,23 +1,18 @@
 package com.pizzati.clientes.controller;
 
 
-import com.pizzati.clientes.entity.Usuario;
 import com.pizzati.clientes.entity.dao.LoginResponse;
-import com.pizzati.clientes.entity.dao.UsuarioRequest;
-import com.pizzati.clientes.repository.UsuarioRepository;
 import com.pizzati.clientes.services.UsuarioService;
-import groovy.transform.AutoFinal;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.AutoConfigureOrder;
+import com.pizzati.clientes.utilities.LoggerColor;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.List;
 
 @RestController
 @RequestMapping("/usuario")
 public class UsuarioController {
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final UsuarioService service;
     public UsuarioController(UsuarioService service) {
         this.service = service;
@@ -28,15 +23,15 @@ public class UsuarioController {
             @RequestParam("password") String password,
             @RequestParam("cia") int cia
     ){
-        System.out.println("hola");
+        log.infoGreen("Hola");
         int x=service.validacion_usuario(user,password,cia);
-        int id_usuario=0;
+        int idUsuario=0;
         if(x!=0){
-            id_usuario=service.getIdUserByCia(user,cia);
+            idUsuario=service.getIdUserByCia(user,cia);
         }
-        System.err.println(x);
+        log.infoBlue(x+"");
 
-        return ResponseEntity.ok(LoginResponse.of(x,id_usuario,0));
+        return ResponseEntity.ok(LoginResponse.of(x,idUsuario,0));
     }
 
     @GetMapping("/obtener")

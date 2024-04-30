@@ -2,13 +2,14 @@ package com.pizzati.clientes.entity.dao;
 
 import lombok.AllArgsConstructor;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 import static java.util.Objects.isNull;
 
 
-public record ProductoSolicitudTh(
+public record ProductoSolicitudTh (
         Integer idProducto,
         String codigoProducto,
         String productoDescripcion,
@@ -24,7 +25,7 @@ public record ProductoSolicitudTh(
         BigDecimal precioCompra,
         String obs,
         String precioDiferente
-) {
+)implements Serializable {
 
     public BigDecimal total(){
         if(isNull(precioVendido)){

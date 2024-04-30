@@ -1,7 +1,6 @@
 package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.dao.VendedorGiraResponse;
-import com.pizzati.clientes.services.BancoService;
 import com.pizzati.clientes.services.VendedorGiraService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

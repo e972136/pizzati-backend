@@ -1,7 +1,6 @@
 package com.pizzati.clientes.services;
 
 import com.pizzati.clientes.entity.Caja;
-import com.pizzati.clientes.entity.CajaTransacciones;
 
 import java.math.BigDecimal;
 import java.util.List;

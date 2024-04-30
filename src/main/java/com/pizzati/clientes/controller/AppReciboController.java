@@ -1,9 +1,7 @@
 package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.services.AppRecibosService;
-import com.pizzati.clientes.utilities.GuardarPedidoObject;
 import com.pizzati.clientes.utilities.GuardarReciboObject;
-import com.pizzati.clientes.utilities.Para_retrofit;
 import com.pizzati.clientes.utilities.ReciboRetrofit;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

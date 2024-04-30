@@ -10,6 +10,9 @@ import com.pizzati.clientes.services.CompanyService;
 import com.pizzati.clientes.services.FacturaService;
 import com.pizzati.clientes.services.ProductoService;
 import com.pizzati.clientes.services.VendedorService;
+import com.pizzati.clientes.utilities.LoggerColor;
+import com.pizzati.clientes.utilities.TipoMensaje;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -27,6 +30,7 @@ import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEsta
 @Controller
 @RequestMapping("/factura")
 public class FacturasThymeleafController {
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final FacturaService facturaService;
     private final CompanyService companyService;
     private final ProductoService productoService;
@@ -75,7 +79,6 @@ public class FacturasThymeleafController {
         }
 
         ModelAndView mav = new ModelAndView("facturas-crear");
-//        mav.addObject("cia",cia);
         mav.addObject("vendedores",vendedorService.findAllByCia(cia));
         mav.addObject("detalleFinal", InformacionPedido.of(null,"PROFORMA",-1,null,"",""));
 
@@ -138,14 +141,14 @@ public class FacturasThymeleafController {
         ModelAndView mav = new ModelAndView("redirect:/factura/crearFactura");
 
         if(productoNuevo.getCantidad() <= 0){
-            mensajeErrorDetalle(mav,redirectAttrs,"Debe ingresar una cantidad valida","warning",productoNuevo);
+            mensajeErrorDetalle(mav,redirectAttrs,"Debe ingresar una cantidad valida", TipoMensaje.WARNING.getData(),productoNuevo);
             return mav;
         }
 
 
 
         if(productoNuevo.getPrecioVendido()<=0){
-            mensajeErrorDetalle(mav,redirectAttrs,"Debe ingresar un precio valido!","warning",productoNuevo);
+            mensajeErrorDetalle(mav,redirectAttrs,"Debe ingresar un precio valido!",TipoMensaje.WARNING.getData(),productoNuevo);
             return mav;
         }
 
@@ -161,7 +164,7 @@ public class FacturasThymeleafController {
         //validar si ya esta en el carrito
         for(FacturaDetalleResponse act:carrito){
             if(act.getIdProducto() == productoBD.getId()){
-                mensajeErrorDetalle(mav,redirectAttrs,"Producto ya existe en listado!","warning",productoNuevo);
+                mensajeErrorDetalle(mav,redirectAttrs,"Producto ya existe en listado!",TipoMensaje.WARNING.getData(),productoNuevo);
                 return mav;
             }
         }
@@ -170,16 +173,16 @@ public class FacturasThymeleafController {
         if(productoBD != null){
 
             if(productoNuevo.getCantidad()>productoBD.getExistencia()){
-                mensajeErrorDetalle(mav,redirectAttrs,"No se tiene suficiente existencia!","warning",productoNuevo);
+                mensajeErrorDetalle(mav,redirectAttrs,"No se tiene suficiente existencia!",TipoMensaje.WARNING.getData(),productoNuevo);
                 return mav;
             }
 
             if(productoNuevo.getPrecioVendido()<productoBD.getPreciocompra().doubleValue()){
-                mensajeErrorDetalle(mav,redirectAttrs,"Problema con el precio de venta!","warning",productoNuevo);
+                mensajeErrorDetalle(mav,redirectAttrs,"Problema con el precio de venta!",TipoMensaje.WARNING.getData(),productoNuevo);
                 return mav;
             }
 
-            System.err.println(productoNuevo);
+            log.infoGreen(productoNuevo.toString());
 
             FacturaDetalleResponse detalle = FacturaDetalleResponse.builder()
                     .idProducto(productoBD.getId())
@@ -195,7 +198,7 @@ public class FacturasThymeleafController {
             carrito.add(detalle);
             guardarCarrito(carrito,request);
         }else{
-            mensajeErrorDetalle(mav,redirectAttrs,"Codigo no existe!","warning",productoNuevo);
+            mensajeErrorDetalle(mav,redirectAttrs,"Codigo no existe!",TipoMensaje.WARNING.getData(),productoNuevo);
         }
         return mav;
     }
@@ -218,7 +221,7 @@ public class FacturasThymeleafController {
         if(detalleFinal.getIdVendedor()==-1){
             redirectAttrs
                     .addFlashAttribute("mensaje", "Debe elegir un vendedor!")
-                    .addFlashAttribute("clase", "warning");
+                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
             return mav;
         }
 
@@ -228,7 +231,7 @@ public class FacturasThymeleafController {
         if(carrito.isEmpty()){
             redirectAttrs
                     .addFlashAttribute("mensaje", "No hay productos elegidos!")
-                    .addFlashAttribute("clase", "warning");
+                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
             return mav;
         }
 
@@ -257,7 +260,6 @@ public class FacturasThymeleafController {
         request.getSession().setAttribute("carrito",carrito);
     }
 
-    //    verFactura(id=${factura.id}
     @GetMapping("/verFactura")
     public ModelAndView verFactura(
             @RequestParam long id

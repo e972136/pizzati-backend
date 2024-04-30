@@ -9,9 +9,10 @@ import com.pizzati.clientes.services.AppRecibosDetalleService;
 import com.pizzati.clientes.services.AppRecibosService;
 import com.pizzati.clientes.services.UsuarioService;
 import com.pizzati.clientes.utilities.GuardarReciboObject;
+import com.pizzati.clientes.utilities.LoggerColor;
 import com.pizzati.clientes.utilities.ReciboRetrofit;
 import org.springframework.stereotype.Service;
-
+import org.slf4j.LoggerFactory;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -20,6 +21,7 @@ import java.util.Optional;
 
 @Service
 public class AppRecibosServiceImpl implements AppRecibosService {
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final AppRecibosRepository appRecibosRepository;
     private final AppRecibosDetalleService appRecibosDetalleService;
     private final AppRecibosDatosService appRecibosDatosService;
@@ -48,8 +50,7 @@ public class AppRecibosServiceImpl implements AppRecibosService {
         String fechaFormateada1 = formato.format(fecha);
         AppRecibos appRecibos = reciboRetrofit.getAppRecibos();
 
-
-        System.err.println("prueba:"+reciboRetrofit.getAppRecibos().getId());
+        log.infoBlue("prueba:"+reciboRetrofit.getAppRecibos().getId());
         List<AppRecibosDetalle> appRecibosDetalle=reciboRetrofit.getAppRecibosDetalles();
         List<AppRecibosDatos> appRecibosDatos=reciboRetrofit.getAppRecibosDatos();
         Double s=0.00;
@@ -58,7 +59,7 @@ public class AppRecibosServiceImpl implements AppRecibosService {
             s=s+a.getMonto().doubleValue();
         }
         appRecibos.setMonto(new BigDecimal(s));
-        System.err.println("tot"+s);
+        log.infoGreen("tot"+s);
         int idr=0;
 
 

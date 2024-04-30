@@ -6,10 +6,11 @@ import com.pizzati.clientes.entity.Vendedor;
 import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.EstadosPedido;
+import com.pizzati.clientes.utilities.LoggerColor;
 import com.pizzati.clientes.utilities.TipoMensaje;
 import net.sf.jasperreports.engine.JRException;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -40,6 +41,7 @@ import org.springframework.http.HttpHeaders;
 @Controller
 @RequestMapping("/pedido")
 public class PedidoThymeleafController {
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final PedidoService pedidoService;
     private final CompanyService companyService;
     private final ProductoService productoService;
@@ -223,7 +225,6 @@ public class PedidoThymeleafController {
             }
         }
 
-//        Producto productoBD = productoService.getProducto(detalle.codigoProducto(), cia);
         Producto productoBD = productoService.getProducto(detalle.idProducto()+"");
 
         if (isNull(productoBD)) {
@@ -259,7 +260,6 @@ public class PedidoThymeleafController {
                 detalle.obs(),
                 detalle.precioDiferente())
         );
-//        System.out.println(carrito);
         guardarCarrito(carrito, request);
         return mav;
     }
@@ -304,7 +304,7 @@ public class PedidoThymeleafController {
             return mav;
         }
 
-        System.out.println("idCliente->"+idCliente);
+        log.infoGreen("idCliente->"+idCliente);
 
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
@@ -354,7 +354,6 @@ public class PedidoThymeleafController {
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=" + filename);
-//        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);
 
         InputStreamResource resource = new InputStreamResource(new FileInputStream(file));
 
@@ -363,7 +362,6 @@ public class PedidoThymeleafController {
                 .contentLength(file.length())
                 .contentType(MediaType.parseMediaType("application/pdf"))
                 .body(resource);
-//        return new ModelAndView("redirect:/reportes/orden/"+a+"/"+b+"/"+c);
     }
 
 
