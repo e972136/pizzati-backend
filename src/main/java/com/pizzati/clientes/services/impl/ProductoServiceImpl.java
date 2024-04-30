@@ -6,12 +6,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pizzati.clientes.entity.*;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
 import com.pizzati.clientes.entity.dao.ReporteCatalogoProducto;
-import com.pizzati.clientes.entity.vistas.VistaProductos;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.ProductoRepository;
 import com.pizzati.clientes.repository.VistaProductosDisponiblesRepository;
 import com.pizzati.clientes.repository.VistaProductosRepository;
 import com.pizzati.clientes.services.ProductoService;
+import com.pizzati.clientes.utilities.LoggerColor;
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 import org.springframework.data.domain.Page;
@@ -26,11 +26,12 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
+import org.slf4j.LoggerFactory;
 @Service
 @Transactional
 
 public class ProductoServiceImpl implements ProductoService {
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
 
     ObjectMapper objectMapper = new ObjectMapper();
 
@@ -51,7 +52,7 @@ public class ProductoServiceImpl implements ProductoService {
         if (productoBD == null) {
             return null;
         }
-        System.err.println(productoBD);
+        log.infoRed(productoBD+"");
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         ProductoResponse productoResponse = null;
         try {
@@ -67,8 +68,8 @@ public class ProductoServiceImpl implements ProductoService {
             productoResponse.setNombreSubcategoria(subcategoria.getNombreSubCategoria());
 
         } catch (JsonProcessingException e) {
-            System.out.println("fallo cambio");
-            System.err.println(e.getMessage());
+            log.infoRed("fallo cambio");
+            log.infoRed(e.getMessage());
         }
         return productoResponse;
     }
@@ -128,7 +129,6 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public Page<VistaProductosDisponibles> findAllByCia(int cia, Pageable page) {
-//        return vistaProductosDisponiblesRepository.findAllByCiaOrderByDescripcion(cia,page);
         return vistaProductosDisponiblesRepository.searchByCiaAndBusqueda(cia,page);
     }
 
@@ -139,14 +139,12 @@ public class ProductoServiceImpl implements ProductoService {
         {
             busquedaIndividual[i]=busquedaIndividual[i].trim();
         }
-        System.out.println(busquedaIndividual.length);
+        log.infoGreen(busquedaIndividual.length+"");
         for(String s : busquedaIndividual){
-
-            System.out.println("s->"+s+"<-");
+            log.infoGreen("s->"+s+"<-");
         }
         switch (busquedaIndividual.length){
             case 1:
-//                return vistaProductosDisponiblesRepository.findAllByCiaAndDescripcionContainingIgnoreCaseOrCiaAndCodigoContainingIgnoreCase(cia,busqueda,cia,busqueda,page);
                 return vistaProductosDisponiblesRepository.searchByCiaAndBusqueda(cia,busqueda,page);
             case 2:
                 return vistaProductosDisponiblesRepository.searchByCiaAndBusqueda1AndBusqueda2(cia,busquedaIndividual[0],busquedaIndividual[1],page);
@@ -163,7 +161,7 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     public void generarReporte(String format) throws FileNotFoundException, JRException {
         List<ReporteCatalogoProducto> list = productoRepository.findAll().stream().map(s -> new ReporteCatalogoProducto(s.getId(), s.getCodigo(), s.getDescripcion())).toList();
-        System.out.println("tiene "+list.size());
+        log.infoGreen("tiene "+list.size());
         String path="C:\\patito\\";
 
         File file = ResourceUtils.getFile("classpath:reportesencillo.jrxml");

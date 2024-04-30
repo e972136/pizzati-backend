@@ -3,6 +3,7 @@ package com.pizzati.clientes.services.impl;
 import com.pizzati.clientes.repository.CompanyRepository;
 import com.pizzati.clientes.repository.PedidoRepository;
 import com.pizzati.clientes.services.CobrosService;
+import com.pizzati.clientes.utilities.LoggerColor;
 import com.zaxxer.hikari.HikariDataSource;
 import com.zaxxer.hikari.HikariPoolMXBean;
 import net.sf.jasperreports.engine.*;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ResourceUtils;
+import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
 import java.io.ByteArrayInputStream;
@@ -19,12 +21,15 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
+
 @Service
 public class CobrosServiceImpl implements CobrosService {
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final JdbcTemplate jdbcTemplate;
     private DataSource dataSource;
-    private  final CompanyRepository companyRepository;
+    private final CompanyRepository companyRepository;
     private final PedidoRepository pedidoRepository;
+
     public CobrosServiceImpl(JdbcTemplate jdbcTemplate, DataSource dataSource, CompanyRepository companyRepository, PedidoRepository pedidoRepository) {
         this.jdbcTemplate = jdbcTemplate;
         this.dataSource = dataSource;
@@ -36,27 +41,27 @@ public class CobrosServiceImpl implements CobrosService {
     private String reportPath;
 
     @Override
-    public String generateReport(String fi, String ff, int idvendedor,int cia) throws JRException, IOException, SQLException {
-        System.err.println(reportPath);
+    public String generateReport(String fi, String ff, int idvendedor, int cia) throws JRException, IOException, SQLException {
+        log.infoGreen(reportPath);
 //        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
-        String path=reportPath;
+        String path = reportPath;
         File file = ResourceUtils.getFile("classpath:reportedecobros.jrxml");
-        Map<String,Object> p=new HashMap<>();
-        p.put("fi", ""+fi);
-        p.put("ff", ""+ff);
+        Map<String, Object> p = new HashMap<>();
+        p.put("fi", "" + fi);
+        p.put("ff", "" + ff);
         p.put("idvendedor", idvendedor);
-        byte[] logo =companyRepository.findById(cia).get().getImg();
+        byte[] logo = companyRepository.findById(cia).get().getImg();
         p.put("img", new ByteArrayInputStream(logo));
         p.put("company", companyRepository.findById(cia).get().getCompany());
-        System.err.println(p);
+        log.infoBlue("p:" + p);
         JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
         try (Connection connection = dataSource.getConnection()) {
             JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, connection);
-        JasperExportManager.exportReportToPdfFile(jasperPrint,path+"cobros.pdf");
+            JasperExportManager.exportReportToPdfFile(jasperPrint, path + "cobros.pdf");
             HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
             HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
             int conexionesActivas = poolMXBean.getActiveConnections();
-            System.err.println(conexionesActivas);
+            log.infoRed("conexionesActivas:" + conexionesActivas);
         } catch (Exception e) {
             e.printStackTrace();
             // Manejar la excepción según sea necesario
@@ -66,21 +71,22 @@ public class CobrosServiceImpl implements CobrosService {
 
     @Override
     public String generateOrder(int pedido, int us, int cia) throws JRException, IOException, SQLException {
-        System.err.println(reportPath);
-//        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
-//        String path="C:\\Users\\Administrador.WIN-UGPU9LCOMH3\\Desktop\\reportes";
-        String path=reportPath;
+        log.infoBlue(reportPath);
+        String path = reportPath;
         File file = ResourceUtils.getFile("classpath:orden_pedido_contometro.jrxml");
-        Map<String,Object> p=new HashMap<>();
-        p.put("pedido", ""+pedido);
-        p.put("cia", ""+cia);
+        Map<String, Object> p = new HashMap<>();
+        p.put("pedido", "" + pedido);
+        p.put("cia", "" + cia);
         p.put("us", us);
         p.put("company", companyRepository.findById(cia).get().getCompany());
-        if(pedidoRepository.findById(pedido).get().getFirma()==null)
-            p.put("img",null);
-        else
-        p.put("img",new ByteArrayInputStream(pedidoRepository.findById(pedido).get().getFirma()));
-        System.err.println(p);
+        if (pedidoRepository.findById(pedido).get().getFirma() == null){
+            p.put("img", null);
+        }
+        else{
+            p.put("img", new ByteArrayInputStream(pedidoRepository.findById(pedido).get().getFirma()));
+        }
+
+        log.infoBlue("p:" + p);
         JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
         try (Connection connection = dataSource.getConnection()) {
             JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, connection);
@@ -88,7 +94,7 @@ public class CobrosServiceImpl implements CobrosService {
             HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
             HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
             int conexionesActivas = poolMXBean.getActiveConnections();
-            System.err.println(conexionesActivas);
+            log.infoRed("conexionesActivas:" + conexionesActivas);
         } catch (Exception e) {
             e.printStackTrace();
             // Manejar la excepción según sea necesario

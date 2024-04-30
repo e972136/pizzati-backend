@@ -11,6 +11,7 @@ import com.pizzati.clientes.repository.AjusteInventarioRepository;
 import com.pizzati.clientes.repository.KardexRepository;
 import com.pizzati.clientes.repository.ProductoRepository;
 import com.pizzati.clientes.services.InventarioService;
+import com.pizzati.clientes.utilities.LoggerColor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,9 +22,11 @@ import java.util.Date;
 import java.util.List;
 
 import static java.util.Objects.isNull;
-
+import org.slf4j.LoggerFactory;
 @Service
 public class InventarioServiceImpl implements InventarioService {
+
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
 
     enum TIPO_AJUSTE{
         ENTRADA(2),//7
@@ -200,7 +203,7 @@ public class InventarioServiceImpl implements InventarioService {
                 );
                 productoRepository.ingresarProducto(p.getCantidad()*tipoDocumento.c, p.getIdProducto());
             }catch (Exception e){
-                System.out.println(e.getMessage());
+                log.infoRed(e.getMessage());
             }
         });
 
