@@ -1,6 +1,7 @@
 package com.pizzati.clientes.services;
 
 import com.pizzati.clientes.entity.Clientes;
+import com.pizzati.clientes.entity.dao.ClientesListado;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import org.springframework.data.domain.Page;
@@ -27,4 +28,10 @@ public interface ClientesService {
     Page<ClientesResponse> findClientesCreditoByCia(Integer cia, Pageable page);
 
     Page<ClientesResponse> findClientesCreditoByCiaAndBusqueda(Integer cia, String busqueda, Pageable page);
+
+    Page<ClientesListado> obtenerListadoClientes(String busqueda, int cia, Pageable page);
+
+    List<String> obtenerGirasPorCia(int cia);
+
+    Page<ClientesListado> obtenerListadoClientesPorGira(String busqueda, int cia, String gira, Pageable page);
 }

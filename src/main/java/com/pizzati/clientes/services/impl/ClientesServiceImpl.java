@@ -2,9 +2,12 @@ package com.pizzati.clientes.services.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pizzati.clientes.entity.Clientes;
+import com.pizzati.clientes.entity.dao.ClientesListado;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
+import com.pizzati.clientes.entity.vistas.VistaClientesInfo;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.repository.ClientesRepository;
+import com.pizzati.clientes.repository.VistaClientesInfoRepository;
 import com.pizzati.clientes.repository.VistaClientesSaldoRepository;
 import com.pizzati.clientes.services.ClientesService;
 import org.springframework.data.domain.Page;
@@ -13,15 +16,22 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
+import static java.util.Objects.isNull;
 
 @Service
 public class ClientesServiceImpl implements ClientesService {
     private final ClientesRepository clientesRepository;
     private final VistaClientesSaldoRepository vistaClientesSaldoRepository;
-    public ClientesServiceImpl(ClientesRepository clientesRepository, VistaClientesSaldoRepository vistaClientesSaldoRepository, ObjectMapper objectMapper) {
+    private final VistaClientesInfoRepository vistaClientesInfoRepository;
+
+    public ClientesServiceImpl(ClientesRepository clientesRepository, VistaClientesSaldoRepository vistaClientesSaldoRepository, VistaClientesInfoRepository vistaClientesInfoRepository, ObjectMapper objectMapper) {
         this.clientesRepository = clientesRepository;
         this.vistaClientesSaldoRepository = vistaClientesSaldoRepository;
+        this.vistaClientesInfoRepository = vistaClientesInfoRepository;
         this.objectMapper = objectMapper;
 
     }
@@ -130,6 +140,78 @@ public class ClientesServiceImpl implements ClientesService {
         );
         return map;
     }
+
+    @Override
+    public Page<ClientesListado> obtenerListadoClientes(String busqueda, int cia, Pageable page) {
+        Page<Clientes> allByCia;
+        if(isNull(busqueda) || busqueda.isEmpty()){
+            allByCia = clientesRepository.findAllByCia(cia, page);
+        }else{
+            allByCia = clientesRepository.findAllByCiaAndNombreContaining(cia,busqueda, page);
+        }
+
+        Map<Long, VistaClientesInfo> collect = vistaClientesInfoRepository.findAll().stream().collect(Collectors.toMap(VistaClientesInfo::getId, t->t));
+
+        return allByCia.map(act->{
+                    VistaClientesInfo vistaClientesInfo = collect.get(act.getId());
+                    return new ClientesListado(
+                            act.getId()+"",
+                            act.getNombre(),
+                            act.getRtn(),
+                            act.getCia()+"",
+                            vistaClientesInfo.getCiudad_nombre(),
+                            vistaClientesInfo.getDepartamento_nombre(),
+                            vistaClientesInfo.getGira(),
+                            vistaClientesInfo.getVendedor()
+                    );
+        }
+        );
+    }
+
+    @Override
+    public List<String> obtenerGirasPorCia(int cia) {
+        return vistaClientesInfoRepository.obtenerGirasAsignadas(cia);
+    }
+
+    @Override
+    public Page<ClientesListado> obtenerListadoClientesPorGira(String busqueda, int cia, String gira, Pageable page) {
+
+        Page<VistaClientesInfo> allByCiaAndGira;
+
+        if(isNull(busqueda) || busqueda.isEmpty()){
+            allByCiaAndGira = vistaClientesInfoRepository.findAllByCiaAndGira(cia, gira, page);
+        }else{
+            allByCiaAndGira = vistaClientesInfoRepository.findAllByCiaAndGiraAndNombreContaining(cia, gira,busqueda,  page);
+        }
+
+
+
+        return allByCiaAndGira.map(act->new ClientesListado(
+                act.getId()+"",
+                act.getNombre(),
+                act.getRtn(),
+                act.getCia()+"",
+                act.getCiudad_nombre(),
+                act.getDepartamento_nombre(),
+                act.getGira(),
+                act.getVendedor()
+        ));
+
+    }
+
+//    @Data
+//    @AllArgsConstructor
+//    @NoArgsConstructor
+//    public class ClientesInfo{
+//            int idclinente;
+//            int ciudadId;
+//            String ciudadNombre;
+//            int departamentoId;
+//            String departamentoNombre;
+//            int giraId;
+//            String giraNombre;
+//            String vendedor;
+//    }
 
 //    @Override
 //    public ClientesResponse findById(Long id) {
