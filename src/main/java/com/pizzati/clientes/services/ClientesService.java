@@ -1,6 +1,7 @@
 package com.pizzati.clientes.services;
 
 import com.pizzati.clientes.entity.Clientes;
+import com.pizzati.clientes.entity.dao.ClientesReq;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import org.springframework.data.domain.Page;
@@ -16,6 +17,8 @@ public interface ClientesService {
 //    void deleteClientes(Long id);
     List<ClientesResponse> findAllByCia(int cia);
     Optional<ClientesResponse> findById(Long id);
+
+    Integer saveCliente(ClientesReq r);
 
     Optional<Clientes> findClienteById(Long id);
 

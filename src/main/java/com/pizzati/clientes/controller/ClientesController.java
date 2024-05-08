@@ -1,9 +1,12 @@
 package com.pizzati.clientes.controller;
 
+import com.pizzati.clientes.entity.dao.ClientesReq;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.services.ClientesService;
 
+import com.pizzati.clientes.utilities.GuardarPedidoObject;
+import com.pizzati.clientes.utilities.Para_retrofit;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -34,6 +37,10 @@ public class ClientesController {
             @RequestParam("cia") int cia
     ){
         return clientesservice.findAllByCiaOrderByNombre(cia);
+    }
+    @PostMapping("/clientes/guardar")
+    public Integer guardarCliente(@RequestBody ClientesReq clientesReq) {
+        return clientesservice.saveCliente(clientesReq);
     }
 
 }

@@ -19,7 +19,7 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[SELECT O.IDORDEN AS ID,V.VENDEDOR, O.NUMERO_ORDEN AS NORDEN, CASE O.TIPO WHEN '0' THEN 'PROFORMA' WHEN '1' THEN 'ORIGINAL' END AS TIPO, O.FECHAINGRESO AS FECHA_PEDIDO, CASE O.CONDICIONPAGO WHEN '0' THEN 'CRÉDITO' WHEN '1' THEN 'CONTADO' END AS CONDICION_PAGO, C. NOMBRE AS CLIENTE,C.RTN AS RTN, CI.CIUDAD AS CIUDAD, D.DEPARTAMENTO AS DEPTO, P.CODIGO,P.DESCRIPCION,DO.IDPRODUCTO AS IDPROD, DO.CANTIDAD,DO.PRECIOVENDIDO, COSTO_EN_LETRAS(DO.COSTO) AS COSTO, o.total as TOTAL,do.cantidad*do.preciovendido as totalparcial FROM ORDEN_DE_PEDIDO O INNER JOIN DETALLE_ORDEN_DE_PEDIDO DO ON DO.ID_ORDEN_DE_PEDIDO=O.IDORDEN INNER JOIN CLIENTES C ON C.IDCLIENTE=O.IDCLIENTE LEFT JOIN CIUDAD CI ON CI.ID_CIUDAD=C.CIUDAD LEFT JOIN DEPARTAMENTO D ON D.ID_DEPARTAMENTO=C.DEPARTAMENTO INNER JOIN PRODUCTO P ON P.IDPRODUCTO=DO.IDPRODUCTO INNER JOIN VENDEDOR V ON V.ID_VENDEDOR=O.IDVENDEDOR WHERE O.IDORDEN=$P{pedido} AND O.CIA=$P{cia}]]>
+		<![CDATA[SELECT O.IDORDEN AS ID,V.VENDEDOR, O.NUMERO_ORDEN AS NORDEN, CASE O.TIPO WHEN '0' THEN 'PROFORMA' WHEN '1' THEN 'ORIGINAL' END AS TIPO, O.FECHAORDEN AS FECHA_PEDIDO, CASE O.CONDICIONPAGO WHEN '0' THEN 'CRÉDITO' WHEN '1' THEN 'CONTADO' END AS CONDICION_PAGO, C. NOMBRE AS CLIENTE,C.RTN AS RTN, CI.CIUDAD AS CIUDAD, D.DEPARTAMENTO AS DEPTO, P.CODIGO,P.DESCRIPCION,DO.IDPRODUCTO AS IDPROD, DO.CANTIDAD,DO.PRECIOVENDIDO, 0 AS COSTO, o.total as TOTAL,do.cantidad*do.preciovendido as totalparcial,do.observacion, case when (p.descuento>0 and round(p.precio2-(((p.precio2)*p.descuento)/100),2)=do.preciovendido) then p.precio2 else '0' end as descu,p.descuento,p.precio2 as precio2, ((case when (p.descuento>0 and round(p.precio2-(((p.precio2)*p.descuento)/100),2) = do.preciovendido) then p.precio2 else do.preciovendido end)-do.preciovendido)*do.cantidad as totdescuento FROM ORDEN_DE_PEDIDO O INNER JOIN DETALLE_ORDEN_DE_PEDIDO DO ON DO.ID_ORDEN_DE_PEDIDO=O.IDORDEN INNER JOIN CLIENTES C ON C.IDCLIENTE=O.IDCLIENTE LEFT JOIN CIUDAD CI ON CI.ID_CIUDAD=C.CIUDAD LEFT JOIN DEPARTAMENTO D ON D.ID_DEPARTAMENTO=C.DEPARTAMENTO INNER JOIN PRODUCTO P ON P.IDPRODUCTO=DO.IDPRODUCTO INNER JOIN VENDEDOR V ON V.ID_VENDEDOR=O.IDVENDEDOR WHERE O.IDORDEN=$P{pedido} AND O.CIA=$P{cia}]]>
 	</queryString>
 	<field name="ID" class="java.lang.Integer"/>
 	<field name="VENDEDOR" class="java.lang.String">
@@ -55,6 +55,20 @@
 		<fieldDescription><![CDATA[]]></fieldDescription>
 	</field>
 	<field name="totalparcial" class="java.math.BigDecimal"/>
+	<field name="observacion" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="descu" class="java.lang.String"/>
+	<field name="descuento" class="java.lang.Double">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="precio2" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="totdescuento" class="java.lang.Double"/>
+	<variable name="totdescuento_1" class="java.lang.Double" calculation="Sum">
+		<variableExpression><![CDATA[$F{totdescuento}]]></variableExpression>
+	</variable>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -141,16 +155,16 @@
 		</band>
 	</title>
 	<detail>
-		<band height="59" splitType="Stretch">
+		<band height="94" splitType="Stretch">
 			<textField>
-				<reportElement x="0" y="0" width="20" height="11" uuid="8c125938-9838-4572-8c3b-7bc726b5d53c"/>
+				<reportElement x="0" y="0" width="34" height="11" uuid="8c125938-9838-4572-8c3b-7bc726b5d53c"/>
 				<textElement textAlignment="Center">
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{IDPROD}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="20" y="0" width="166" height="11" uuid="30b5f966-7b31-4195-a8cc-1a910fe74d40"/>
+				<reportElement x="34" y="0" width="152" height="11" uuid="30b5f966-7b31-4195-a8cc-1a910fe74d40"/>
 				<textElement textAlignment="Center">
 					<font size="8"/>
 				</textElement>
@@ -177,7 +191,15 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{PRECIOVENDIDO}]]></textFieldExpression>
 			</textField>
-
+			<textField>
+				<reportElement x="0" y="82" width="186" height="11" isRemoveLineWhenBlank="true" uuid="99baa557-9396-4f95-a517-3c5ab5be9c74">
+					<printWhenExpression><![CDATA[!$F{COSTO}.equals("0")]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{COSTO}]]></textFieldExpression>
+			</textField>
 			<textField pattern="#,##0.00">
 				<reportElement x="133" y="34" width="53" height="11" uuid="b400a30d-648e-48ea-b0ee-adc9a315ec44"/>
 				<textElement textAlignment="Center">
@@ -190,18 +212,34 @@
 				<textElement textAlignment="Center">
 					<font size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA["P: "]]></textFieldExpression>
+				<textFieldExpression><![CDATA["PU: "]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement x="0" y="45" width="186" height="1" uuid="f6ccbd75-150b-4904-9e62-ca35c679b709"/>
+				<reportElement x="0" y="93" width="186" height="1" uuid="f6ccbd75-150b-4904-9e62-ca35c679b709"/>
 				<graphicElement>
 					<pen lineStyle="Dashed"/>
 				</graphicElement>
 			</line>
+			<textField>
+				<reportElement x="0" y="69" width="186" height="11" isRemoveLineWhenBlank="true" uuid="4275cbe1-0a53-4221-bb8e-440f78f48c77"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{observacion}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement x="0" y="45" width="186" height="24" isRemoveLineWhenBlank="true" uuid="c7ef3963-728e-48d3-80f5-bf8c26b2102a">
+					<printWhenExpression><![CDATA[!$F{descu}.equals( "0" )]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["DESCUENTO: "+$F{descuento}+"%, PRECIO NORMAL: "+$F{precio2}]]></textFieldExpression>
+			</textField>
 		</band>
 	</detail>
 	<summary>
-		<band height="87">
+		<band height="112">
 			<staticText>
 				<reportElement x="0" y="0" width="186" height="12" uuid="edee8c41-2000-45ca-ab73-d811a2519c6b"/>
 				<textElement textAlignment="Center">
@@ -217,19 +255,37 @@
 				<textFieldExpression><![CDATA[$F{TOTAL}]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement x="24" y="74" width="137" height="1" uuid="130f0a26-cf07-44f4-bdcc-6f27935826c4"/>
+				<reportElement x="24" y="98" width="137" height="1" uuid="130f0a26-cf07-44f4-bdcc-6f27935826c4"/>
 			</line>
 			<staticText>
-				<reportElement x="0" y="75" width="186" height="12" uuid="e60eda21-2564-47a8-a345-a5db47abf127"/>
+				<reportElement x="0" y="99" width="186" height="12" uuid="e60eda21-2564-47a8-a345-a5db47abf127"/>
 				<textElement textAlignment="Center">
 					<font size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[FIRMA DEL CLIENTE]]></text>
 			</staticText>
 			<image scaleImage="FillFrame">
-				<reportElement x="24" y="25" width="137" height="48" uuid="2f02f7bd-253b-40e2-ac40-acda12030eb5"/>
+				<reportElement x="24" y="49" width="137" height="47" uuid="d661a357-317f-4b34-a056-221f17b09cf7"/>
 				<imageExpression><![CDATA[$P{img}]]></imageExpression>
 			</image>
+			<staticText>
+				<reportElement x="0" y="24" width="186" height="12" isRemoveLineWhenBlank="true" uuid="d02db5e2-b416-44a6-b50e-3aaaea0d1d90">
+					<printWhenExpression><![CDATA[$V{totdescuento_1}>0.00]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[DESCUENTO]]></text>
+			</staticText>
+			<textField pattern="#,##0.00">
+				<reportElement x="0" y="36" width="186" height="12" isRemoveLineWhenBlank="true" uuid="26b82b2c-5bb8-4101-a760-2485e45c7df0">
+					<printWhenExpression><![CDATA[$V{totdescuento_1}>0.00]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{totdescuento_1}]]></textFieldExpression>
+			</textField>
 		</band>
 	</summary>
 </jasperReport>

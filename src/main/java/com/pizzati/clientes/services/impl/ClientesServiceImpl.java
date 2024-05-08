@@ -2,6 +2,7 @@ package com.pizzati.clientes.services.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pizzati.clientes.entity.Clientes;
+import com.pizzati.clientes.entity.dao.ClientesReq;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.repository.ClientesRepository;
@@ -12,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,6 +59,34 @@ public class ClientesServiceImpl implements ClientesService {
         } else {
             return Optional.empty();
         }
+    }
+
+    @Override
+    public Integer saveCliente(ClientesReq r) {
+        Clientes c=new Clientes();
+        c.setId(null);
+        c.setNombre(r.getNombre());
+        c.setRtn(r.getRtn());
+        c.setIdentidad(r.getIdentidad());
+        c.setUsuarioingreso(Integer.parseInt(""+r.getUsuarioingreso()));
+        c.setCia(Integer.parseInt(""+r.getCia()));
+        c.setCiudad(6);
+        c.setDepartamento(1);
+        c.setDescuento(clientesRepository.findAllByCiaOrderByNombre(c.getCia()).get(0).getDescuento());
+        c.setDiaslimite(0);
+        c.setDireccion(r.getDireccion());
+        c.setEncargado(r.getEncargado());
+        c.setPropietario(r.getPropietario());
+        c.setEstado(0);
+        c.setExtra(clientesRepository.findAllByCiaOrderByNombre(c.getCia()).get(0).getExtra());
+        c.setFechacreacion(new Date());
+        c.setFechaultimacompra(null);
+        c.setGira(clientesRepository.findAllByCiaOrderByNombre(c.getCia()).get(0).getGira());
+        c.setNumerotelefono(r.getTelefono());
+        c.setObservacion(r.getObservacion());
+        c.setLimite(new BigDecimal(0));
+        c.setSaldo(new BigDecimal(0));
+        return clientesRepository.save(c).getId().intValue();
     }
 
     @Override
