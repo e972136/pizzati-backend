@@ -23,7 +23,7 @@ public class DispositivosRegistradosController {
             @RequestParam("dispositivo") String dispositivo
 
     ){
-        log.infoBlue("verificado: "+service.verificar(dispositivo));
+        log.infoBlue("verificado: "+dispositivo+"->"+service.verificar(dispositivo));
         return service.verificar(dispositivo);
     }
 }

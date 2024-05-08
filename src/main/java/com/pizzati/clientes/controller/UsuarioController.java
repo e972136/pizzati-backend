@@ -23,7 +23,7 @@ public class UsuarioController {
             @RequestParam("password") String password,
             @RequestParam("cia") int cia
     ){
-        log.infoGreen("Hola");
+        log.infoGreen("Hola "+user);
         int x=service.validacion_usuario(user,password,cia);
         int idUsuario=0;
         if(x!=0){
