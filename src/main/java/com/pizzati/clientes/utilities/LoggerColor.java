@@ -26,6 +26,6 @@ public class LoggerColor {
         log.info(concatena(ROJO,msg));
     }
     private String concatena(String color, String msg) {
-        return String.format("%s %s %s", color, msg, color);
+        return String.format("%s %s %s", color, msg, BLANCO);
     }
 }

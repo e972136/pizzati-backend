@@ -9,6 +9,7 @@ import com.pizzati.clientes.repository.VistaEstadoPedidoRepository;
 import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.EstadosPedido;
 import com.pizzati.clientes.utilities.GuardarPedidoObject;
+import com.pizzati.clientes.utilities.LoggerColor;
 import com.pizzati.clientes.utilities.Para_retrofit;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
@@ -28,9 +29,10 @@ import java.util.stream.Collectors;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
 import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
-
+import org.slf4j.LoggerFactory;
 @Service
 public class PedidoServiceImpl implements PedidoService {
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final PedidoRepository pedidoRepository;
     private final VistaEstadoPedidoRepository vistaEstadoPedidoRepository;
     private final VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository;
@@ -105,7 +107,7 @@ public class PedidoServiceImpl implements PedidoService {
             }
             return false;
         }).collect(Collectors.toList());
-        System.err.println("la lista grande mide: " + collect.size());
+        log.infoRed("la lista grande mide: " + collect.size());
         if (collect.size() == 0) {
             guardarPedidoObject.setCadena("No hay existencia de ningun producto de los solicitados");
             return guardarPedidoObject;
@@ -130,7 +132,7 @@ public class PedidoServiceImpl implements PedidoService {
             return guardarPedidoObject;
         }
         if(collect.size() == pedidoDetalle.size()){
-            System.out.println("entro a igual lista");
+            log.infoRed("entro a igual lista");
             boolean banderaentra=false;
             String codigos = "No hay existencia suficiente de los siguientes códigos\n";
             for (int i = 0; i < pedidoDetalle.size(); i++) {
@@ -159,7 +161,7 @@ public class PedidoServiceImpl implements PedidoService {
         pedido.setNumeroorden(ultimo);
         pedido.setFechaingreso(LocalDateTime.now());
         pedido.setIdvendedor(usuarioService.getIdVendedor(pedido.getIdusuario()).getVendedorid());
-        System.out.println(pedido.getIdvendedor());
+        log.infoGreen("Idvendedor:"+pedido.getIdvendedor());
         Integer integer = savePedido(pedido);
         for (PedidoDetalle pd : pedidoDetalle) {
             pd.setIdpedido(integer);
@@ -168,8 +170,7 @@ public class PedidoServiceImpl implements PedidoService {
         List<Integer> presponse=pedidoDetalleService.saveDetallePedido(pedidoDetalle);
         for (Integer pr : presponse
              ) {
-            System.out.println(pr);
-
+            log.info("pr:"+pr);
         }
         String x = "ok";
         guardarPedidoObject.setCadena(x);
@@ -178,7 +179,7 @@ public class PedidoServiceImpl implements PedidoService {
         HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
         HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
         int conexionesActivas = poolMXBean.getActiveConnections();
-        System.err.println(conexionesActivas);
+        log.infoRed("conexionesActivas:"+conexionesActivas);
         return guardarPedidoObject;
 
     }
@@ -288,7 +289,6 @@ public class PedidoServiceImpl implements PedidoService {
 
 
         return new DatosGuardado(save.getId(),1,cia,new ArrayList<>());
-        //return new ArrayList<>();
     }
 
     @Override

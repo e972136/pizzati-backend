@@ -2,69 +2,99 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sd="http://www.w3.org/1999/xhtml">
 
 <head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"/>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/js/bootstrap.bundle.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css"/>
 </head>
 
+<title>CLIENTES</title>
+
 <body>
-   
-    <div class="container">
-        <nav class="navbar navbar-expand-sm bg-light">
-            <!-- Links -->
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                  <a class="nav-link" th:href="@{/cliente}">Inicio</a>
-                </li>
-               
-              </ul>
-          
-          </nav>
+
+<div class="container-fluid">
+    <nav class="navbar navbar-expand-sm bg-light">
+        <!-- Links -->
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/cliente}">Inicio</a>
+            </li>
+
+        </ul>
+
+    </nav>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <h1>Lista de Clientes</h1>
     </div>
+    <form action="" method="get" autocomplete="off">
+        <div class="input-group mb-3">
 
-    <div class="container">
-        <div class="row">
-            <h1>Lista de Clientes</h1>
+            <input type="text" name="busqueda" class="form-control" placeholder="NOMBRE"
+                   th:value="${param.busqueda}">
+
+
+            <select class="form-control" name="gira" id="gira" th:value="${param.gira}">
+                <option value="">Seleccione una gira</option>
+
+                <option th:each="option : ${giras}" th:value="${option}"
+                        th:text="${option}"></option>
+            </select>
+
+            <button class="btn btn-primary" type="submit" id="button-addon1">
+                <i class="fa fa-search"></i>
+            </button>
         </div>
-        <table class="table table-dark">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>NOMBRE</th>
-                    <th>RTN</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="cliente: ${clientes}">
-                    <td th:text="${cliente.id}"></td>
-                    <td th:text="${cliente.nombre}"></td>
-                    <td th:text="${cliente.rtn}"></td>
-                    <td hidden th:text="${cia}"></td>
-                    <td>
-                        <a th:href="@{/cliente/editar/{id}(id=${cliente.id})}" class="btn btn-warning">editar <i
-                                class="fa fa-pencil-square-o" aria-hidden="true"></i></a> |
-<!--                        <a th:href="@{/cliente/editar/{id}(id=${cliente.id})}" class="btn btn-danger">borrar <i-->
-<!--                                class="fa fa-trash-o" aria-hidden="true"></i></a>-->
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    </form>
+    <table class="table table-dark">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>NOMBRE</th>
+            <th>RTN</th>
+            <th>CIUDAD</th>
+            <th>DEPARTAMENTO</th>
+            <th>GIRA</th>
+            <th>VENDEDOR</th>
+            <th>ACCION</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="cliente: ${clientes}">
+            <td th:text="${cliente.id}"></td>
+            <td th:text="${cliente.nombre}"></td>
+            <td th:text="${cliente.rtn}"></td>
+            <td th:text="${cliente.ciudad}"></td>
+            <td th:text="${cliente.departamento}"></td>
+            <td th:text="${cliente.giraNombre}"></td>
+            <td th:text="${cliente.vendedor}"></td>
+            <td hidden th:text="${cia}"></td>
+            <td>
+                <a th:href="@{/cliente/editar/{id}(id=${cliente.id})}" class="btn btn-warning">editar <i
+                        class="fa fa-pencil-square-o" aria-hidden="true"></i></a> |
+                <!--                        <a th:href="@{/cliente/editar/{id}(id=${cliente.id})}" class="btn btn-danger">borrar <i-->
+                <!--                                class="fa fa-trash-o" aria-hidden="true"></i></a>-->
+            </td>
+        </tr>
+        </tbody>
+    </table>
 
-        <!--                componente paginacion, no olvidar poner el bean en el principal y la dependencia-->
-        <div class="row">
-            <div class="col-sm-6">
-                <!--                        activar para mostrar total de registros-->
-                <!--                        <div sd:pagination-summary=""></div>-->
-            </div>
-            <div class="col-sm-6">
-                <nav class="pull-right">
-                    <ul class="pagination" sd:pagination="full">
+    <!--                componente paginacion, no olvidar poner el bean en el principal y la dependencia-->
+    <div class="row">
+        <div class="col-sm-6">
+            <!--                        activar para mostrar total de registros-->
+            <!--                        <div sd:pagination-summary=""></div>-->
+        </div>
+        <div class="col-sm-6">
+            <nav class="pull-right">
+                <ul class="pagination" sd:pagination="full">
 
-                    </ul>
-                </nav>
-            </div>
+                </ul>
+            </nav>
         </div>
     </div>
+</div>
 
 </body>
 

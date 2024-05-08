@@ -1,11 +1,10 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
-import com.pizzati.clientes.entity.dao.ClientesResponse;
-import com.pizzati.clientes.entity.dao.InformacionPedido;
-import com.pizzati.clientes.entity.dao.ProductoSolicitudTh;
-import com.pizzati.clientes.entity.dao.ValoresFactura;
+import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.services.ClientesService;
 import com.pizzati.clientes.services.VendedorService;
+import com.pizzati.clientes.utilities.LoggerColor;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -17,6 +16,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.List;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
 import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
@@ -25,7 +25,7 @@ import static java.util.Objects.isNull;
 @Controller
 @RequestMapping("/cliente")
 public class ClientesThymeleafController {
-
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final ClientesService clientesservice;
     private final VendedorService vendedorService;
 
@@ -46,14 +46,26 @@ public class ClientesThymeleafController {
     @GetMapping("/cia/{cia}")
     public ModelAndView listarClientes(
             @PathVariable int cia,
-            @PageableDefault(size = 10,sort = "nombre",direction = Sort.Direction.ASC) Pageable page
-//            ,Model model
+            @RequestParam(required = false) String busqueda,
+            @RequestParam(required = false) String gira,
+            @PageableDefault(size = 20,sort = "nombre",direction = Sort.Direction.ASC) Pageable page
     ){
+        log.infoGreen("listarClientes");
+
         ModelAndView mav = new ModelAndView("./cliente/clientes-list");
 
+        Page<ClientesListado> allByCia;
 
-        Page<ClientesResponse> allByCia = clientesservice.findAllByCia(cia,page);
+        if(isNull(gira) || gira.isEmpty()){
+            allByCia = clientesservice.obtenerListadoClientes(busqueda, cia,page);
+        }else{
+            allByCia = clientesservice.obtenerListadoClientesPorGira(busqueda, cia,gira,page);
+        }
+
+        List<String> giras = clientesservice.obtenerGirasPorCia(cia);
+
         mav.addObject("clientes",allByCia);
+        mav.addObject("giras",giras);
         mav.addObject("cia",cia);
         return mav;
     }
