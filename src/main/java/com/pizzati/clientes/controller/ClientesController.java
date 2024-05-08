@@ -5,8 +5,6 @@ import com.pizzati.clientes.entity.dao.ClientesResponse;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.services.ClientesService;
 
-import com.pizzati.clientes.utilities.GuardarPedidoObject;
-import com.pizzati.clientes.utilities.Para_retrofit;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

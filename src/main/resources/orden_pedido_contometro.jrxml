@@ -136,7 +136,7 @@
 				<text><![CDATA[ORDEN DE PEDIDO]]></text>
 			</staticText>
 
-			
+
 			<textField>
 				<reportElement x="0" y="175" width="186" height="20" uuid="416de230-b781-4204-ba26-f8c26503f5ef"/>
 				<textFieldExpression><![CDATA[$F{CIUDAD}+", "+$F{DEPTO}]]></textFieldExpression>
@@ -289,3 +289,4 @@
 		</band>
 	</summary>
 </jasperReport>
+
