@@ -39,6 +39,7 @@ public class Clientes {
     String propietario;
     String encargado;
     String observacion;
+    String nicho;
 
     @JsonFormat(pattern="yyyy-MM-dd")
     Date fechacreacion;

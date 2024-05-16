@@ -2,12 +2,11 @@ package com.pizzati.clientes.services.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pizzati.clientes.entity.Clientes;
-import com.pizzati.clientes.entity.dao.ClientesListado;
-import com.pizzati.clientes.entity.dao.ClientesReq;
-import com.pizzati.clientes.entity.dao.ClientesResponse;
+import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.entity.vistas.VistaClientesInfo;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.repository.ClientesRepository;
+import com.pizzati.clientes.repository.TablasRepository;
 import com.pizzati.clientes.repository.VistaClientesInfoRepository;
 import com.pizzati.clientes.repository.VistaClientesSaldoRepository;
 import com.pizzati.clientes.services.ClientesService;
@@ -16,10 +15,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static java.util.Objects.isNull;
@@ -30,12 +27,13 @@ public class ClientesServiceImpl implements ClientesService {
     private final VistaClientesSaldoRepository vistaClientesSaldoRepository;
     private final VistaClientesInfoRepository vistaClientesInfoRepository;
 
-    public ClientesServiceImpl(ClientesRepository clientesRepository, VistaClientesSaldoRepository vistaClientesSaldoRepository, VistaClientesInfoRepository vistaClientesInfoRepository, ObjectMapper objectMapper) {
+    public ClientesServiceImpl(ClientesRepository clientesRepository, VistaClientesSaldoRepository vistaClientesSaldoRepository, VistaClientesInfoRepository vistaClientesInfoRepository, ObjectMapper objectMapper, TablasRepository tablasRepository) {
         this.clientesRepository = clientesRepository;
         this.vistaClientesSaldoRepository = vistaClientesSaldoRepository;
         this.vistaClientesInfoRepository = vistaClientesInfoRepository;
         this.objectMapper = objectMapper;
 
+        this.tablasRepository = tablasRepository;
     }
     private final ObjectMapper objectMapper;
 
@@ -224,6 +222,30 @@ public class ClientesServiceImpl implements ClientesService {
                 act.getVendedor()
         ));
 
+    }
+
+    private final TablasRepository tablasRepository;
+
+    @Override
+    public List<TablaNichoCliente> traerNichosCliente(Long id) {
+        Double numeroDecimal;
+        List<TablasDAO> nichos = tablasRepository.findAllByGrupo("nicho");
+        Clientes byId = clientesRepository.findById(id).get();
+        List<TablaNichoCliente> x = new ArrayList<>();
+
+        if(isNull(byId.getNicho()) || byId.getNicho().isEmpty()){
+            for(TablasDAO nicho:nichos){
+                x.add(new TablaNichoCliente(nicho.idgrupo(),nicho.descripcion(),false));
+            }
+            return x;
+        }
+
+        Map<String, String> collect = Arrays.stream(byId.getNicho().split(",")).collect(Collectors.toMap(Object::toString, Function.identity()));
+
+        for(TablasDAO nicho:nichos){
+            x.add(new TablaNichoCliente(nicho.idgrupo(),nicho.descripcion(),collect.containsKey(nicho.idgrupo())));
+        }
+        return x;
     }
 
 //    @Data

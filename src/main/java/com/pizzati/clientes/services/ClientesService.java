@@ -4,6 +4,7 @@ import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.dao.ClientesListado;
 import com.pizzati.clientes.entity.dao.ClientesReq;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
+import com.pizzati.clientes.entity.dao.TablaNichoCliente;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,4 +35,6 @@ public interface ClientesService {
     List<String> obtenerGirasPorCia(int cia);
 
     Page<ClientesListado> obtenerListadoClientesPorGira(String busqueda, int cia, String gira, Pageable page);
+
+    List<TablaNichoCliente> traerNichosCliente(Long id);
 }
