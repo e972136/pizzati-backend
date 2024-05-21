@@ -2,9 +2,12 @@ package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.dao.ClientesReq;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
+import com.pizzati.clientes.entity.dao.TablaNichoCliente;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.services.ClientesService;
 
+import com.pizzati.clientes.utilities.LoggerColor;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,6 +15,9 @@ import java.util.Optional;
 
 @RestController
 public class ClientesController {
+
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
+
     private final ClientesService clientesservice;
 
     public ClientesController(ClientesService clientesservice) {
@@ -39,6 +45,14 @@ public class ClientesController {
     @PostMapping("/clientes/guardar")
     public Integer guardarCliente(@RequestBody ClientesReq clientesReq) {
         return clientesservice.saveCliente(clientesReq);
+    }
+
+    @GetMapping("/clientes/nichos")
+    public List<TablaNichoCliente> traerNichos(
+            @RequestParam("id") Long id
+    ){
+        log.infoGreen("/clientes/nichos");
+        return clientesservice.traerNichosCliente(id);
     }
 
 }
