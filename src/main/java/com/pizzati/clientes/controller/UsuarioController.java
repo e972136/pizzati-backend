@@ -42,4 +42,13 @@ public class UsuarioController {
         return ResponseEntity.ok(LoginResponse.of(1,idusuario,1));
     }
 
+    @GetMapping("/permiso")
+    public ResponseEntity<Boolean> tienePermiso(
+            @RequestParam("idUsuario") int idUsuario,
+            @RequestParam("cia") int cia,
+            @RequestParam("perm") int perm
+    ){
+        log.infoGreen("usuario/permiso");
+        return ResponseEntity.ok(service.tienePermiso(idUsuario,cia,perm));
+    }
 }
