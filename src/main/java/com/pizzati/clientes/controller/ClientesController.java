@@ -6,6 +6,7 @@ import com.pizzati.clientes.entity.dao.TablaNichoCliente;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.services.ClientesService;
 
+import com.pizzati.clientes.utilities.ClienteRetrofit;
 import com.pizzati.clientes.utilities.LoggerColor;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
@@ -43,7 +44,7 @@ public class ClientesController {
         return clientesservice.findAllByCiaOrderByNombre(cia);
     }
     @PostMapping("/clientes/guardar")
-    public Integer guardarCliente(@RequestBody ClientesReq clientesReq) {
+    public ClienteRetrofit guardarCliente(@RequestBody ClientesReq clientesReq) {
         return clientesservice.saveCliente(clientesReq);
     }
 

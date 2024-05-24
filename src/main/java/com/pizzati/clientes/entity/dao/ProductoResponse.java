@@ -48,4 +48,5 @@ public class ProductoResponse {
     BigDecimal descuento;
     int ubicacion;
     int estado;
+    BigDecimal precioinicial;
 }

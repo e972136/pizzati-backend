@@ -41,5 +41,7 @@ public class Pedido {
     int cotid;
     String nombrereferencia;
     byte[] firma;
+    String dispositivo;
+    String localizacion;
 
 }

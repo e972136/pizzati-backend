@@ -6,6 +6,7 @@ import com.pizzati.clientes.entity.dao.ClientesReq;
 import com.pizzati.clientes.entity.dao.ClientesResponse;
 import com.pizzati.clientes.entity.dao.TablaNichoCliente;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
+import com.pizzati.clientes.utilities.ClienteRetrofit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import java.util.List;
@@ -19,8 +20,9 @@ public interface ClientesService {
 //    void deleteClientes(Long id);
     List<ClientesResponse> findAllByCia(int cia);
     Optional<ClientesResponse> findById(Long id);
-    Integer saveCliente(ClientesReq r);
+    ClienteRetrofit saveCliente(ClientesReq r);
     Optional<Clientes> findClienteById(Long id);
+
 
     List<VistaClientesSaldo> findAllByCiaOrderByNombre(int cia);
     Optional<VistaClientesSaldo> obtenerclienteporid(Long id);

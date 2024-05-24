@@ -17,6 +17,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.Calendar;
 
 @RestController
 
@@ -41,8 +42,6 @@ public class CatalogoClientesController {
         log.infoBlue("format:"+format+" cia:"+cia);
         catalogoClientesService.exportReport(format,cia);
         String filename = "clientes."+format;
-
-        // Replace "/path/to/your/report/directory/" with the actual path
         String filePath = reportPath + filename;
 
         File file = new File(filePath);
@@ -55,8 +54,6 @@ public class CatalogoClientesController {
                 .contentLength(file.length())
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(new FileSystemResource(file));
-
-
     }
 
     @GetMapping("reportes/ventas/{format}/{cia}/{idvendedor}/{fi}/{ff}/{gi}/{gf}")
@@ -65,22 +62,16 @@ public class CatalogoClientesController {
         idvendedor=usuarioService.getIdVendedor(idvendedor).getVendedorid();
         reporteDeVentasService.exportReport(format,cia,idvendedor,fi,ff,gi,gf);
         String filename = "ventas."+format;
-
-
         String filePath = reportPath + filename;
-
         File file = new File(filePath);
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename);
         headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);
-
         return ResponseEntity.ok()
                 .headers(headers)
                 .contentLength(file.length())
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(new FileSystemResource(file));
-
-
     }
     @GetMapping("reportes/facturasxvencer/{format}/{cia}/{idvendedor}")
     public ResponseEntity<FileSystemResource> facturasxvencer(@PathVariable String format, @PathVariable int cia, @PathVariable int idvendedor) throws JRException, FileNotFoundException {
@@ -103,7 +94,6 @@ public class CatalogoClientesController {
     }
     @GetMapping("reportes/cobros/{fi}/{ff}/{idvendedor}/{cia}")
     public ResponseEntity<FileSystemResource> generateReport(@PathVariable String fi, @PathVariable String ff, @PathVariable int idvendedor, @PathVariable int cia) throws JRException, SQLException, IOException {
-
         idvendedor = usuarioService.getIdVendedor(idvendedor).getVendedorid();
         cobrosService.generateReport(fi, ff, idvendedor, cia);
         String filename = "cobros.pdf";
@@ -118,19 +108,36 @@ public class CatalogoClientesController {
                 .contentLength(file.length())
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .body(new FileSystemResource(file));
-
     }
-
-
     @Value("${report.path}")
     private String reportPath;
 
     @GetMapping("reportes/orden/{pedido}/{us}/{cia}")
     public ResponseEntity<FileSystemResource> generateOrder(@PathVariable int pedido, @PathVariable int us, @PathVariable int cia) throws JRException, SQLException, IOException {
         log.infoGreen(reportPath);
-
         cobrosService.generateOrder(pedido,us,cia) ;
         String filename = "orden.pdf";
+        String filePath = reportPath + filename;
+
+        File file = new File(filePath);
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename);
+        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(file.length())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new FileSystemResource(file));
+
+    }
+    @GetMapping("reportes/clientescompras/{anio}/{com}/{us}")
+    public ResponseEntity<FileSystemResource> generateClientesComprasVendedor(@PathVariable String anio, @PathVariable int com, @PathVariable int us) throws JRException, SQLException, IOException {
+        log.infoGreen(reportPath);
+        us=usuarioService.getIdVendedor(us).getVendedorid();
+        Calendar cal= Calendar.getInstance();
+        int year= cal.get(Calendar.YEAR);
+        cobrosService.generateComprasClienteVendedor(""+year,com,us) ;
+        String filename = "clientes_compras.pdf";
         String filePath = reportPath + filename;
 
         File file = new File(filePath);

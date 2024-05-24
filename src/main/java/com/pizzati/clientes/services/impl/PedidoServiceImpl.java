@@ -165,6 +165,12 @@ public class PedidoServiceImpl implements PedidoService {
         Integer integer = savePedido(pedido);
         for (PedidoDetalle pd : pedidoDetalle) {
             pd.setIdpedido(integer);
+            if(productoService.findById(pd.getIdproducto()).getDescuento().doubleValue()>0){
+                ProductoResponse pr=productoService.findById(pd.getIdproducto());
+                pd.setPrecioinicialp(pr.getPrecioinicial());
+                pd.setPorcentajedescuento(pr.getDescuento());
+
+            }
             pd.setFechadetalle(new Date());
         }
         List<Integer> presponse=pedidoDetalleService.saveDetallePedido(pedidoDetalle);
@@ -181,7 +187,6 @@ public class PedidoServiceImpl implements PedidoService {
         int conexionesActivas = poolMXBean.getActiveConnections();
         log.infoRed("conexionesActivas:"+conexionesActivas);
         return guardarPedidoObject;
-
     }
 
     @Override
@@ -260,7 +265,7 @@ public class PedidoServiceImpl implements PedidoService {
                 Integer.parseInt(detalleFinal.getCondicionpago()),
                 1,
                 0,
-                detalleFinal.getNombreCliente(),null
+                detalleFinal.getNombreCliente(),null,"",""
         );
 
         Pedido save = pedidoRepository.save(p);
@@ -281,7 +286,7 @@ public class PedidoServiceImpl implements PedidoService {
                         idUsuario,
                         c.obs(),
                         1,
-                        cia
+                        cia,null,null
                 )
         ).toList();
 

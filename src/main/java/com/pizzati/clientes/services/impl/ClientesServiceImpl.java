@@ -10,6 +10,7 @@ import com.pizzati.clientes.repository.TablasRepository;
 import com.pizzati.clientes.repository.VistaClientesInfoRepository;
 import com.pizzati.clientes.repository.VistaClientesSaldoRepository;
 import com.pizzati.clientes.services.ClientesService;
+import com.pizzati.clientes.utilities.ClienteRetrofit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -69,7 +70,7 @@ public class ClientesServiceImpl implements ClientesService {
         }
     }
     @Override
-    public Integer saveCliente(ClientesReq r) {
+    public ClienteRetrofit saveCliente(ClientesReq r) {
         Clientes c=new Clientes();
         c.setId(null);
         c.setNombre(r.getNombre().toUpperCase());
@@ -93,12 +94,21 @@ public class ClientesServiceImpl implements ClientesService {
         c.setObservacion(r.getObservacion().toUpperCase());
         c.setLimite(new BigDecimal(0));
         c.setSaldo(new BigDecimal(0));
-        return clientesRepository.save(c).getId().intValue();
+        if(clientesRepository.findFirstByRtnAndCia(c.getRtn(),c.getCia())!=null){
+            return new ClienteRetrofit(0,"Ya existe un cliente con ese RTN, por ende el cliente ya ha sido ingresado previamente.");
+        }
+        if(clientesRepository.findFirstByIdentidadAndCia(c.getIdentidad(),c.getCia())!=null){
+            return new ClienteRetrofit(0,"Ya existe un cliente con esa identidad, por ende el cliente ya ha sido ingresado previamente.");
+        }
+        return new ClienteRetrofit(clientesRepository.save(c).getId().intValue() ,"Cliente ingresado exitosamente");
+
     }
     @Override
     public Optional<Clientes> findClienteById(Long id) {
         return clientesRepository.findById(id);
     }
+
+
 
     @Override
     public Page<ClientesResponse> findAllByCia(int cia, Pageable page) {
