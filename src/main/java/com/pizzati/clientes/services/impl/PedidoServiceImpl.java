@@ -2,8 +2,7 @@ package com.pizzati.clientes.services.impl;
 
 import com.pizzati.clientes.entity.*;
 import com.pizzati.clientes.entity.dao.*;
-import com.pizzati.clientes.entity.vistas.VistaEstadoPedido;
-import com.pizzati.clientes.entity.vistas.VistaEstadoPedidoDetalle;
+import com.pizzati.clientes.entity.vistas.*;
 import com.pizzati.clientes.repository.VistaEstadoPedidoDetalleRepository;
 import com.pizzati.clientes.repository.VistaEstadoPedidoRepository;
 import com.pizzati.clientes.services.*;
@@ -11,8 +10,6 @@ import com.pizzati.clientes.utilities.EstadosPedido;
 import com.pizzati.clientes.utilities.GuardarPedidoObject;
 import com.pizzati.clientes.utilities.LoggerColor;
 import com.pizzati.clientes.utilities.Para_retrofit;
-import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
-import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.PedidoRepository;
 import com.zaxxer.hikari.HikariDataSource;
 import com.zaxxer.hikari.HikariPoolMXBean;
@@ -29,7 +26,9 @@ import java.util.stream.Collectors;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
 import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
+
 import org.slf4j.LoggerFactory;
+
 @Service
 public class PedidoServiceImpl implements PedidoService {
     private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
@@ -82,6 +81,77 @@ public class PedidoServiceImpl implements PedidoService {
         Long clienteid = Long.parseLong("" + pedido.getIdcliente());
         VistaClientesSaldo vcs = clientesService.obtenerclienteporid(clienteid).get();
         List<PedidoDetalle> pedidoDetalle = p.getPedidoDetalle();
+        List<PedidoDetalle> newPedidoDetalles = new ArrayList<>();
+
+        for (PedidoDetalle pd : pedidoDetalle) {
+            ProductoResponse producto_en_pedido_detalle = productoService.findById(pd.getIdproducto());
+            if ( pedido.getTipo()!=1 && !(producto_en_pedido_detalle.getIdregalar() == null) && !(producto_en_pedido_detalle.getCantidadregalar() == null)  && !(producto_en_pedido_detalle.getRequisito() == null)) {
+                String[] ar = producto_en_pedido_detalle.getIdregalar().split(",");
+                for (int i = 0; i < ar.length; i++) {
+                    if (!ar[i].equals("0")) {
+                        boolean bandera=false;
+                        for (int j = 0; j < pedidoDetalle.size(); j++) {
+                            if(pedidoDetalle.get(j).getIdproducto()==Integer.parseInt(ar[i])){
+                                bandera=true;
+                            }
+                        }
+                        String[] cantidad_regalar = producto_en_pedido_detalle.getCantidadregalar().split(",");
+                        String[] requisito = producto_en_pedido_detalle.getRequisito().split(",");
+                        if (cantidad_regalar.length == requisito.length && requisito.length==ar.length && !bandera) {
+
+                            ProductoResponse producto_a_regalar = productoService.findById(Integer.parseInt("" + ar[i]));
+                            if ((pd.getCantidad().doubleValue() >= Double.parseDouble(requisito[i]))) {
+                                Double multiplicador = Math.floor(pd.getCantidad().doubleValue() / Double.parseDouble(requisito[i]));
+
+                                if ((producto_a_regalar.getExistencia() - producto_a_regalar.getReserva()) > 0) {
+
+                                    producto_en_pedido_detalle.setObservacion(producto_en_pedido_detalle.getObservacion()+" Producto con promoción");
+                                    boolean band1=false;
+                                    int indx=-1;
+                                    for(int ij=0; ij<newPedidoDetalles.size();ij++){
+                                        if(newPedidoDetalles.get(ij).getIdproducto()==Integer.parseInt(ar[i])){
+                                            band1=true;
+                                            indx=i;
+                                        }
+                                    }
+                                    if(band1==true){
+                                        BigDecimal v=new BigDecimal(multiplicador).multiply(new BigDecimal(Double.parseDouble(cantidad_regalar[i])));
+                                        newPedidoDetalles.get(indx).setCantidad((newPedidoDetalles.get(indx).getCantidad()).add(v));
+                                        if (newPedidoDetalles.get(indx).getCantidad().doubleValue() > (producto_a_regalar.getExistencia() - producto_a_regalar.getReserva())) {
+                                            newPedidoDetalles.get(indx).setCantidad(new BigDecimal((producto_a_regalar.getExistencia() - producto_a_regalar.getReserva())));
+                                        }
+                                    }else{
+                                    PedidoDetalle pd1 = new PedidoDetalle();
+                                    pd1.setId(0);
+                                    pd1.setIdpedido(1);
+                                    pd1.setCia(pedido.getCia());
+                                    pd1.setIdproducto(Integer.parseInt(ar[i]));
+                                    pd1.setTotal(new BigDecimal(0.00));
+                                    pd1.setCantidad(new BigDecimal(multiplicador).multiply(new BigDecimal(Double.parseDouble(cantidad_regalar[i]))));
+                                    if (pd1.getCantidad().doubleValue() > (producto_a_regalar.getExistencia() - producto_a_regalar.getReserva())) {
+                                        pd1.setCantidad(new BigDecimal((producto_a_regalar.getExistencia() - producto_a_regalar.getReserva())));
+                                    }
+                                    pd1.setIdusuario(pedido.getIdusuario());
+                                    pd1.setEstado(1);
+                                    pd1.setPrecioinicialp(new BigDecimal(0));
+                                    pd1.setPorcentajedescuento(new BigDecimal(0));
+                                    pd1.setPreciovendido(new BigDecimal(0));
+                                    pd1.setPrecioElegido(0);
+                                    pd1.setCosto(producto_a_regalar.getPreciocompra());
+                                    pd1.setObservacion("producto regalía");
+                                    pd1.setPreciounitario(producto_a_regalar.getPrecio1());
+                                    newPedidoDetalles.add(pd1);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        pedidoDetalle.addAll(newPedidoDetalles);
+        System.err.println(pedidoDetalle.size());
+
         if (pedidoDetalle.size() > companyService.findById(pedido.getCia()).getLimiteci() && pedido.getTipo() == 0) {
             guardarPedidoObject.setCadena("No se puede enviar este pedido; el pedido contiene mas items de los permitidos");
             return guardarPedidoObject;
@@ -90,13 +160,12 @@ public class PedidoServiceImpl implements PedidoService {
             guardarPedidoObject.setCadena("No se puede enviar este pedido; el pedido contiene mas items de los permitidos");
             return guardarPedidoObject;
         }
-
-
         if ((vcs.getLimite().doubleValue() - vcs.getSaldoActual().doubleValue()) < pedido.getTotal().doubleValue() && pedido.getCondicionpago() == 0) {
             Double excendencia = pedido.getTotal().doubleValue() - (vcs.getLimite().doubleValue() - vcs.getSaldoActual().doubleValue());
             guardarPedidoObject.setCadena("No se puede enviar este pedido; el límite de crédito se excedió por: " + excendencia);
             return guardarPedidoObject;
         }
+
 
         List<VistaProductosDisponibles> vistaProductosDisponibles = productoService.findAllByCia(pedido.getCia());
         List<VistaProductosDisponibles> collect = vistaProductosDisponibles.stream().filter(c -> {
@@ -107,6 +176,11 @@ public class PedidoServiceImpl implements PedidoService {
             }
             return false;
         }).collect(Collectors.toList());
+
+
+        //añadir regalía
+
+        ////
         log.infoRed("la lista grande mide: " + collect.size());
         if (collect.size() == 0) {
             guardarPedidoObject.setCadena("No hay existencia de ningun producto de los solicitados");
@@ -131,9 +205,9 @@ public class PedidoServiceImpl implements PedidoService {
             guardarPedidoObject.setCadena(codigos);
             return guardarPedidoObject;
         }
-        if(collect.size() == pedidoDetalle.size()){
+        if (collect.size() == pedidoDetalle.size()) {
             log.infoRed("entro a igual lista");
-            boolean banderaentra=false;
+            boolean banderaentra = false;
             String codigos = "No hay existencia suficiente de los siguientes códigos\n";
             for (int i = 0; i < pedidoDetalle.size(); i++) {
                 boolean bandera = false;
@@ -142,18 +216,18 @@ public class PedidoServiceImpl implements PedidoService {
                         bandera = true;
                         if (pedidoDetalle.get(i).getCantidad().doubleValue() > collect.get(j).getExistenciatotal()) {
                             codigos += collect.get(j).getCodigo() + ", solo hay: " + collect.get(j).getExistenciatotal() + "\n";
-                            banderaentra=true;
+                            banderaentra = true;
                         }
                     }
                 }
                 if (bandera == false) {
                     codigos += productoService.findById(pedidoDetalle.get(i).getIdproducto()).getCodigo() + ", no hay existencia\n";
-                    banderaentra=true;
+                    banderaentra = true;
                 }
             }
-            if(banderaentra){
-            guardarPedidoObject.setCadena(codigos);
-            return guardarPedidoObject;
+            if (banderaentra) {
+                guardarPedidoObject.setCadena(codigos);
+                return guardarPedidoObject;
             }
         }
         int ultimo = getUltimo();
@@ -161,22 +235,22 @@ public class PedidoServiceImpl implements PedidoService {
         pedido.setNumeroorden(ultimo);
         pedido.setFechaingreso(LocalDateTime.now());
         pedido.setIdvendedor(usuarioService.getIdVendedor(pedido.getIdusuario()).getVendedorid());
-        log.infoGreen("Idvendedor:"+pedido.getIdvendedor());
+        log.infoGreen("Idvendedor:" + pedido.getIdvendedor());
         Integer integer = savePedido(pedido);
         for (PedidoDetalle pd : pedidoDetalle) {
             pd.setIdpedido(integer);
-            if(productoService.findById(pd.getIdproducto()).getDescuento().doubleValue()>0){
-                ProductoResponse pr=productoService.findById(pd.getIdproducto());
+            if (productoService.findById(pd.getIdproducto()).getDescuento().doubleValue() > 0) {
+                ProductoResponse pr = productoService.findById(pd.getIdproducto());
                 pd.setPrecioinicialp(pr.getPrecioinicial());
                 pd.setPorcentajedescuento(pr.getDescuento());
 
             }
             pd.setFechadetalle(new Date());
         }
-        List<Integer> presponse=pedidoDetalleService.saveDetallePedido(pedidoDetalle);
+        List<Integer> presponse = pedidoDetalleService.saveDetallePedido(pedidoDetalle);
         for (Integer pr : presponse
-             ) {
-            log.info("pr:"+pr);
+        ) {
+            log.info("pr:" + pr);
         }
         String x = "ok";
         guardarPedidoObject.setCadena(x);
@@ -185,7 +259,7 @@ public class PedidoServiceImpl implements PedidoService {
         HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
         HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
         int conexionesActivas = poolMXBean.getActiveConnections();
-        log.infoRed("conexionesActivas:"+conexionesActivas);
+        log.infoRed("conexionesActivas:" + conexionesActivas);
         return guardarPedidoObject;
     }
 
@@ -209,10 +283,10 @@ public class PedidoServiceImpl implements PedidoService {
 
         ArrayList<String> error = new ArrayList<>();
 
-        int idUsuario = usuarioService.comprobacionUsuario(detalleFinal.getUsuario(), detalleFinal.getClave(),cia);
+        int idUsuario = usuarioService.comprobacionUsuario(detalleFinal.getUsuario(), detalleFinal.getClave(), cia);
         if (idUsuario == -1) {
             error.add("Problema autenticacion!");
-            return new DatosGuardado(0,0,0,error);
+            return new DatosGuardado(0, 0, 0, error);
         }
 
 
@@ -226,19 +300,18 @@ public class PedidoServiceImpl implements PedidoService {
         BigDecimal total = carrito.stream().map(e -> e.total()).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
 
 
-
-        if(idCliente==0){
+        if (idCliente == 0) {
             idCliente = 1;
-        }else{
+        } else {
             //validar disponibilidad de plata
             Optional<Clientes> byId = clientesService.findClienteById((long) idCliente);
-            if(byId.isEmpty()){
+            if (byId.isEmpty()) {
                 error.add("Cliente no se encuentra!");
-                return new DatosGuardado(0,0,0,error);
+                return new DatosGuardado(0, 0, 0, error);
             }
-            if(byId.get().getEstado()==0){
+            if (byId.get().getEstado() == 0) {
                 error.add("Cliente no puede facturar!");
-                return new DatosGuardado(0,0,0,error);
+                return new DatosGuardado(0, 0, 0, error);
             }
         }
 
@@ -265,7 +338,7 @@ public class PedidoServiceImpl implements PedidoService {
                 Integer.parseInt(detalleFinal.getCondicionpago()),
                 1,
                 0,
-                detalleFinal.getNombreCliente(),null,"",""
+                detalleFinal.getNombreCliente(), null, "", ""
         );
 
         Pedido save = pedidoRepository.save(p);
@@ -286,14 +359,14 @@ public class PedidoServiceImpl implements PedidoService {
                         idUsuario,
                         c.obs(),
                         1,
-                        cia,null,null
+                        cia, null, null
                 )
         ).toList();
 
         pedidoDetalleService.saveDetallePedido(list);
 
 
-        return new DatosGuardado(save.getId(),1,cia,new ArrayList<>());
+        return new DatosGuardado(save.getId(), 1, cia, new ArrayList<>());
     }
 
     @Override

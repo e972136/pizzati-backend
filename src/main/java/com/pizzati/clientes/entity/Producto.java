@@ -47,6 +47,9 @@ public class Producto {
     BigDecimal precio5;
     String costoenletras;
     String precioinicial;
+    String idregalar;
+    String cantidadregalar;
+    String requisito;
 
     @ManyToOne
     @JoinColumn(name="marca", nullable=false)
