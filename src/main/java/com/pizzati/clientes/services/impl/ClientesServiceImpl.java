@@ -11,11 +11,21 @@ import com.pizzati.clientes.repository.VistaClientesInfoRepository;
 import com.pizzati.clientes.repository.VistaClientesSaldoRepository;
 import com.pizzati.clientes.services.ClientesService;
 import com.pizzati.clientes.utilities.ClienteRetrofit;
+import org.jfree.io.IOUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -38,6 +48,10 @@ public class ClientesServiceImpl implements ClientesService {
     }
     private final ObjectMapper objectMapper;
 
+
+
+    @Value("${img.path}")
+    private String imgPath;
 
     @Override
     public List<ClientesResponse> findAllByCia(int cia) {
@@ -108,6 +122,35 @@ public class ClientesServiceImpl implements ClientesService {
         return clientesRepository.findById(id);
     }
 
+
+    @Override
+    public String SubirImagenEstablecimiento(Long id, MultipartFile multipart) throws IOException{
+        String[] x=multipart.getContentType().split("/");
+        String filePath=imgPath+"cliente_"+id+"."+x[1];
+        Clientes cliente=clientesRepository.findById(id).orElse(null);
+        cliente.setNameimg("cliente_"+id+"."+x[1]);
+        cliente.setTypeimg(multipart.getContentType());
+        cliente.setFilepathimg(filePath);
+        clientesRepository.save(cliente);
+        try {
+            multipart.transferTo(new File(filePath));
+        }catch(IOException e){
+            System.err.println(e);
+        }
+
+        if(multipart !=null){
+            return filePath;
+        }
+      return null;
+    }
+
+    @Override
+    public byte[] ObtenerImagenEstablecimiento(Long idcliente) throws IOException {
+        Clientes clientes = clientesRepository.findById(idcliente).orElse(null);
+        String filePath = clientes.getFilepathimg();
+        byte[] images = Files.readAllBytes(new File(filePath).toPath());
+        return images;
+    }
 
 
     @Override

@@ -151,4 +151,5 @@ public class CatalogoClientesController {
                 .body(new FileSystemResource(file));
 
     }
+
 }

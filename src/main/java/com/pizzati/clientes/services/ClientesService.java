@@ -9,6 +9,9 @@ import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.utilities.ClienteRetrofit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,6 +26,8 @@ public interface ClientesService {
     ClienteRetrofit saveCliente(ClientesReq r);
     Optional<Clientes> findClienteById(Long id);
 
+    String SubirImagenEstablecimiento(Long id, MultipartFile file) throws IOException;
+    byte[] ObtenerImagenEstablecimiento(Long idcliente) throws IOException;
 
     List<VistaClientesSaldo> findAllByCiaOrderByNombre(int cia);
     Optional<VistaClientesSaldo> obtenerclienteporid(Long id);

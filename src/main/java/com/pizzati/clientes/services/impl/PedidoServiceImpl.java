@@ -98,13 +98,11 @@ public class PedidoServiceImpl implements PedidoService {
                         String[] cantidad_regalar = producto_en_pedido_detalle.getCantidadregalar().split(",");
                         String[] requisito = producto_en_pedido_detalle.getRequisito().split(",");
                         if (cantidad_regalar.length == requisito.length && requisito.length==ar.length && !bandera) {
-
                             ProductoResponse producto_a_regalar = productoService.findById(Integer.parseInt("" + ar[i]));
                             if ((pd.getCantidad().doubleValue() >= Double.parseDouble(requisito[i]))) {
                                 Double multiplicador = Math.floor(pd.getCantidad().doubleValue() / Double.parseDouble(requisito[i]));
 
                                 if ((producto_a_regalar.getExistencia() - producto_a_regalar.getReserva()) > 0) {
-
                                     producto_en_pedido_detalle.setObservacion(producto_en_pedido_detalle.getObservacion()+" Producto con promoción");
                                     boolean band1=false;
                                     int indx=-1;

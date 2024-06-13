@@ -40,6 +40,9 @@ public class Clientes {
     String encargado;
     String observacion;
     String nicho;
+    String nameimg;
+    String typeimg;
+    String filepathimg;
 
     @JsonFormat(pattern="yyyy-MM-dd")
     Date fechacreacion;
