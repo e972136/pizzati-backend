@@ -29,7 +29,7 @@ public class UsuarioController {
         if(x!=0){
             idUsuario=service.getIdUserByCia(user,cia);
         }
-        log.infoBlue(x+"");
+        log.infoBlue("usuario "+user+": "+x);
 
         return ResponseEntity.ok(LoginResponse.of(x,idUsuario,0));
     }

@@ -37,4 +37,7 @@ public class PedidoDetalle {
     String observacion;
     int estado;
     int cia;
+    BigDecimal porcentajedescuento;
+    @Column(name = "precioinicial")
+    BigDecimal precioinicialp;
 }

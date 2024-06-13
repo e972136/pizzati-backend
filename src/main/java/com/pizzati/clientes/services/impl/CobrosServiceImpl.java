@@ -2,6 +2,7 @@ package com.pizzati.clientes.services.impl;
 
 import com.pizzati.clientes.repository.CompanyRepository;
 import com.pizzati.clientes.repository.PedidoRepository;
+import com.pizzati.clientes.repository.VendedorRepository;
 import com.pizzati.clientes.services.CobrosService;
 import com.pizzati.clientes.utilities.LoggerColor;
 import com.zaxxer.hikari.HikariDataSource;
@@ -16,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import javax.sql.DataSource;
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -29,12 +31,14 @@ public class CobrosServiceImpl implements CobrosService {
     private DataSource dataSource;
     private final CompanyRepository companyRepository;
     private final PedidoRepository pedidoRepository;
+    private final VendedorRepository vendedorRepository;
 
-    public CobrosServiceImpl(JdbcTemplate jdbcTemplate, DataSource dataSource, CompanyRepository companyRepository, PedidoRepository pedidoRepository) {
+    public CobrosServiceImpl(JdbcTemplate jdbcTemplate, DataSource dataSource, CompanyRepository companyRepository, PedidoRepository pedidoRepository, VendedorRepository vendedorRepository) {
         this.jdbcTemplate = jdbcTemplate;
         this.dataSource = dataSource;
         this.companyRepository = companyRepository;
         this.pedidoRepository = pedidoRepository;
+        this.vendedorRepository = vendedorRepository;
     }
 
     @Value("${report.path}")
@@ -98,6 +102,36 @@ public class CobrosServiceImpl implements CobrosService {
         } catch (Exception e) {
             e.printStackTrace();
             // Manejar la excepción según sea necesario
+        }
+        return "exito";
+    }
+
+    @Override
+    public String generateComprasClienteVendedor(String anio, int com, int us) throws FileNotFoundException, JRException {
+        log.infoBlue(reportPath);
+        String path = reportPath;
+        File file = ResourceUtils.getFile("classpath:clientes_compras_saldo_xgira_vendedores.jrxml");
+        Map<String, Object> p = new HashMap<>();
+        p.put("anio", "" + anio);
+        p.put("estado1", "" + 1);
+        p.put("estado2", "" + 1);
+        p.put("gira", "" + us);
+        p.put("hgira", "" + us);
+        byte[] logo = companyRepository.findById(com).get().getImg();
+        p.put("img", new ByteArrayInputStream(logo));
+        p.put("user", vendedorRepository.findById(us).get().getNombreVendedor());
+        p.put("com", com);
+        log.infoBlue("p:" + p);
+        JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
+        try (Connection connection = dataSource.getConnection()) {
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, connection);
+            JasperExportManager.exportReportToPdfFile(jasperPrint, path + "clientes_compras.pdf");
+            HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
+            HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
+            int conexionesActivas = poolMXBean.getActiveConnections();
+            log.infoRed("conexionesActivas:" + conexionesActivas);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
         return "exito";
     }

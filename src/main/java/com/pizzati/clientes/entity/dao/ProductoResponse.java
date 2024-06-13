@@ -48,4 +48,8 @@ public class ProductoResponse {
     BigDecimal descuento;
     int ubicacion;
     int estado;
+    BigDecimal precioinicial;
+    String idregalar;
+    String cantidadregalar;
+    String requisito;
 }
