@@ -23,6 +23,8 @@ public class PedidoController {
 
     @PostMapping("/guardarpedido")
     public GuardarPedidoObject guardarPedido(@RequestBody Para_retrofit para_retrofit) {
+        System.out.println(para_retrofit.getPedido().toString());
+            para_retrofit.getPedido().setId(0);
             return pedidoService.guardarPedido(para_retrofit);
     }
     @GetMapping("/estadopedido")
