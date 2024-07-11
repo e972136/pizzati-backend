@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
-public interface VistaClientesInfoRepository extends JpaRepository<VistaClientesInfo,String> {
+public interface VistaClientesInfoRepository extends JpaRepository<VistaClientesInfo,Long> {
 
     @Query(value = "SELECT DISTINCT gira_nombre FROM v_clientes_info where cia=:cia order by gira_nombre",nativeQuery = true)
     List<String> obtenerGirasAsignadas(int cia);

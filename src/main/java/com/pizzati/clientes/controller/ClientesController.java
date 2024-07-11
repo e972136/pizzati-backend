@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import com.pizzati.clientes.entity.dao.ConsultaCliente;
 
 @RestController
 public class ClientesController {
@@ -69,4 +70,13 @@ public class ClientesController {
         return clientesservice.ObtenerImagenEstablecimiento(idcliente);
     }
 
+
+    @GetMapping("/clientes/info_modifica_cliente")
+    public ConsultaCliente consultaCliente(
+            @RequestParam("idcliente") Long idcliente,
+            @RequestParam("cia") int cia
+    ){
+        System.out.println("aqui");
+        return clientesservice.obtenerInfoClientesModifica(idcliente,cia);
+    }
 }

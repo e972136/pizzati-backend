@@ -5,27 +5,19 @@ import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.entity.vistas.VistaClientesInfo;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
-import com.pizzati.clientes.repository.ClientesRepository;
-import com.pizzati.clientes.repository.TablasRepository;
-import com.pizzati.clientes.repository.VistaClientesInfoRepository;
-import com.pizzati.clientes.repository.VistaClientesSaldoRepository;
+import com.pizzati.clientes.repository.*;
 import com.pizzati.clientes.services.ClientesService;
 import com.pizzati.clientes.utilities.ClienteRetrofit;
-import org.jfree.io.IOUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -38,10 +30,20 @@ public class ClientesServiceImpl implements ClientesService {
     private final VistaClientesSaldoRepository vistaClientesSaldoRepository;
     private final VistaClientesInfoRepository vistaClientesInfoRepository;
 
-    public ClientesServiceImpl(ClientesRepository clientesRepository, VistaClientesSaldoRepository vistaClientesSaldoRepository, VistaClientesInfoRepository vistaClientesInfoRepository, ObjectMapper objectMapper, TablasRepository tablasRepository) {
+    private final ExtraRepository extraRepository;
+    private final DescuentoRepository descuentoRepository;
+
+
+
+    private final GiraRepository giraRepository;
+
+    public ClientesServiceImpl(ClientesRepository clientesRepository, VistaClientesSaldoRepository vistaClientesSaldoRepository, VistaClientesInfoRepository vistaClientesInfoRepository, ExtraRepository extraRepository, DescuentoRepository descuentoRepository, GiraRepository giraRepository, ObjectMapper objectMapper, TablasRepository tablasRepository) {
         this.clientesRepository = clientesRepository;
         this.vistaClientesSaldoRepository = vistaClientesSaldoRepository;
         this.vistaClientesInfoRepository = vistaClientesInfoRepository;
+        this.extraRepository = extraRepository;
+        this.descuentoRepository = descuentoRepository;
+        this.giraRepository = giraRepository;
         this.objectMapper = objectMapper;
 
         this.tablasRepository = tablasRepository;
@@ -148,6 +150,7 @@ public class ClientesServiceImpl implements ClientesService {
     public byte[] ObtenerImagenEstablecimiento(Long idcliente) throws IOException {
         Clientes clientes = clientesRepository.findById(idcliente).orElse(null);
         String filePath = clientes.getFilepathimg();
+        System.out.println(filePath);
         byte[] images = Files.readAllBytes(new File(filePath).toPath());
         return images;
     }
@@ -298,6 +301,76 @@ public class ClientesServiceImpl implements ClientesService {
         for(TablasDAO nicho:nichos){
             x.add(new TablaNichoCliente(nicho.idgrupo(),nicho.descripcion(),collect.containsKey(nicho.idgrupo())));
         }
+        return x;
+    }
+
+    @Override
+    public ConsultaCliente obtenerInfoClientesModifica(Long idcliente, int cia) {
+
+        Optional<Clientes> byId = clientesRepository.findById(idcliente);
+        if(byId.isEmpty()){
+            return null;
+        }
+
+        Clientes clientes = byId.get();
+        ConsultaCliente x = new ConsultaCliente();
+        byte[] bytes = null;
+        try {
+            bytes = ObtenerImagenEstablecimiento(idcliente);
+        } catch (Exception e) {
+            System.out.println("Sin imagen");
+        }
+
+        VistaClientesInfo infoDeptoCiudad = vistaClientesInfoRepository.findById(idcliente).get();
+
+        x.setDatosCliente(new ConsultaCliente.DatosCliente(
+                clientes.getIdentidad(),
+                clientes.getRtn(),
+                clientes.getNombre(),
+                clientes.getNumerotelefono(),
+                clientes.getPropietario(),
+                clientes.getEncargado(),
+                clientes.getDireccion(),
+                clientes.getDepartamento()+"",
+                infoDeptoCiudad.getDepartamento_nombre(),
+        clientes.getCiudad()+"",
+                infoDeptoCiudad.getCiudad_nombre(),
+                clientes.getLimite()+"",
+                clientes.getDiaslimite()+"",
+                clientes.getEstado()+"",
+                clientes.getObservacion(),
+                clientes.getExtra(),
+                clientes.getDescuento(),
+                clientes.getGira()+"",
+                clientes.getNicho(),
+                bytes
+        ));
+
+        List<ConsultaCliente.DatosItem> collect = extraRepository.findAll().stream()
+                .filter(e -> e.getCia() == cia)
+                .map(i -> new ConsultaCliente.DatosItem(i.getId() + "", i.getExtra()))
+                .collect(Collectors.toList());
+
+
+        List<ConsultaCliente.DatosItem> descuento = descuentoRepository.findAll().stream()
+                .filter(e -> e.getCia() == cia)
+                .map(i -> new ConsultaCliente.DatosItem(i.getId() + "", i.getDescuento()))
+                .collect(Collectors.toList());
+
+        List<ConsultaCliente.DatosItem> giras = giraRepository.findAll().stream()
+                .filter(e -> e.getCia() == cia)
+                .map(i -> new ConsultaCliente.DatosItem(i.getId() + "", i.getGira()))
+                .collect(Collectors.toList());
+
+        List<ConsultaCliente.DatosItem> nichos = tablasRepository.findAllByGrupo("nicho").stream()
+                .map(i -> new ConsultaCliente.DatosItem(i.idgrupo() + "", i.descripcion()))
+                .collect(Collectors.toList());
+
+        x.setExtra(collect);
+        x.setDescuento(descuento);
+        x.setGiras(giras);
+        x.setNichos(nichos);
+
         return x;
     }
 

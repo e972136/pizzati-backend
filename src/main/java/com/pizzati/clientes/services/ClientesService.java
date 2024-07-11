@@ -1,10 +1,7 @@
 package com.pizzati.clientes.services;
 
 import com.pizzati.clientes.entity.Clientes;
-import com.pizzati.clientes.entity.dao.ClientesListado;
-import com.pizzati.clientes.entity.dao.ClientesReq;
-import com.pizzati.clientes.entity.dao.ClientesResponse;
-import com.pizzati.clientes.entity.dao.TablaNichoCliente;
+import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.utilities.ClienteRetrofit;
 import org.springframework.data.domain.Page;
@@ -44,4 +41,6 @@ public interface ClientesService {
     Page<ClientesListado> obtenerListadoClientesPorGira(String busqueda, int cia, String gira, Pageable page);
 
     List<TablaNichoCliente> traerNichosCliente(Long id);
+
+    ConsultaCliente obtenerInfoClientesModifica(Long idcliente, int cia);
 }
