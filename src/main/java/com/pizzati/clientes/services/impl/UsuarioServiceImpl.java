@@ -4,22 +4,29 @@ import com.pizzati.clientes.entity.Company;
 import com.pizzati.clientes.entity.Usuario;
 import com.pizzati.clientes.entity.dao.CompanyResponse;
 import com.pizzati.clientes.repository.CompanyRepository;
+import com.pizzati.clientes.repository.RoleUsuarioRepository;
 import com.pizzati.clientes.repository.UsuarioRepository;
 import com.pizzati.clientes.services.UsuarioService;
+import com.pizzati.clientes.utilities.LoggerColor;
 import com.pizzati.clientes.utilities.Validacion;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 @Service
 public class UsuarioServiceImpl implements UsuarioService, Validacion {
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final UsuarioRepository usuarioRepository;
     private final CompanyRepository companyRepository;
 
-    public UsuarioServiceImpl(UsuarioRepository usuarioRepository, CompanyRepository companyRepositorio, CompanyRepository companyRepository) {
+    private final RoleUsuarioRepository roleUsuarioRepository;
+
+    public UsuarioServiceImpl(UsuarioRepository usuarioRepository, CompanyRepository companyRepositorio, CompanyRepository companyRepository, RoleUsuarioRepository roleUsuarioRepository) {
         this.usuarioRepository = usuarioRepository;
 
         this.companyRepository = companyRepository;
+        this.roleUsuarioRepository = roleUsuarioRepository;
     }
 
     @Override
@@ -73,6 +80,15 @@ public class UsuarioServiceImpl implements UsuarioService, Validacion {
     public List<Usuario> comprobacionUsuarioTabla(String usuario, String clave) {
         clave=hashPassword(clave);
         return usuarioRepository.comprobacion_usuario_tabla(usuario,clave);
+    }
+
+    @Override
+    public Boolean tienePermiso(int idUsuario, int cia, int perm) {
+
+        Integer i = roleUsuarioRepository.tienePermiso(idUsuario, cia, perm);
+        log.infoRed("idusuario:"+idUsuario+" cia:"+cia +" perm:"+perm+" acceso:"+(!i.equals(0)));
+
+        return !i.equals(0);
     }
 
 

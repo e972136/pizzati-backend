@@ -21,4 +21,6 @@ public interface UsuarioService {
     int comprobacionUsuario(String usuario, String clave, int cia);
 
     List<Usuario> comprobacionUsuarioTabla(String usuario, String clave);
+
+    Boolean tienePermiso(int idUsuario, int cia, int perm);
 }
