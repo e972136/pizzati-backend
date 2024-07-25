@@ -4,12 +4,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pizzati.clientes.entity.*;
+import com.pizzati.clientes.entity.dao.ConsultaProducto;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
 import com.pizzati.clientes.entity.dao.ReporteCatalogoProducto;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
-import com.pizzati.clientes.repository.ProductoRepository;
-import com.pizzati.clientes.repository.VistaProductosDisponiblesRepository;
-import com.pizzati.clientes.repository.VistaProductosRepository;
+import com.pizzati.clientes.repository.*;
 import com.pizzati.clientes.services.ProductoService;
 import com.pizzati.clientes.utilities.LoggerColor;
 import net.sf.jasperreports.engine.*;
@@ -23,9 +22,10 @@ import javax.transaction.Transactional;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.math.RoundingMode;
+import java.util.*;
+import java.util.stream.Collectors;
+
 import org.slf4j.LoggerFactory;
 @Service
 @Transactional
@@ -39,10 +39,25 @@ public class ProductoServiceImpl implements ProductoService {
     private final VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository;
     private final VistaProductosRepository vistaProductosRepository;
 
-    public ProductoServiceImpl(ProductoRepository productoRepository, VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository, VistaProductosRepository vistaProductosRepository) {
+    private final UbicacionRepository ubicacionRepository;
+
+    private final UnidadRepository unidadRepository;
+
+    private final ProveedorRepository proveedorRepository;
+
+    private final UsuarioRepository usuarioRepository;
+
+    private final CompanyRepository companyRepository;
+
+    public ProductoServiceImpl(ProductoRepository productoRepository, VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository, VistaProductosRepository vistaProductosRepository, UbicacionRepository ubicacionRepository, UnidadRepository unidadRepository, ProveedorRepository proveedorRepository, UsuarioRepository usuarioRepository, CompanyRepository companyRepository) {
         this.productoRepository = productoRepository;
         this.vistaProductosDisponiblesRepository = vistaProductosDisponiblesRepository;
         this.vistaProductosRepository = vistaProductosRepository;
+        this.ubicacionRepository = ubicacionRepository;
+        this.unidadRepository = unidadRepository;
+        this.proveedorRepository = proveedorRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.companyRepository = companyRepository;
     }
 
 
@@ -187,6 +202,101 @@ public class ProductoServiceImpl implements ProductoService {
     @Override
     public Producto getProducto(String codigoProducto) {
         return productoRepository.findById(Integer.valueOf(codigoProducto)).get();
+    }
+
+    @Override
+    public ConsultaProducto consultaProducto(int idproducto, int cia, int codUser) {
+
+        Optional<Producto> byId = productoRepository.findById(idproducto);
+        if(byId.isEmpty()){
+            return null;
+        }
+        Producto producto = byId.get();
+        Categoria categoria = producto.getCategoria();
+        Marca marca = producto.getMarca();
+        Subcategoria subcategoria = producto.getSubcategoria();
+        ConsultaProducto consultaProducto = new ConsultaProducto();
+
+        List<ConsultaProducto.DatosItem> ubicacion = ubicacionRepository.findAllByCia(cia).stream()
+                .map(i -> new ConsultaProducto.DatosItem(i.getId() + "", i.getUbicacion()))
+                .collect(Collectors.toList());
+
+
+        List<ConsultaProducto.DatosItem> unidad = unidadRepository.findAllByCia(cia).stream()
+                .map(i -> new ConsultaProducto.DatosItem(i.getId() + "", i.getUnidad()))
+                .collect(Collectors.toList());
+
+        String []utilidades = new String [5];
+        utilidades[0]=producto.getUtilidad1()+"";
+        utilidades[1]=producto.getUtilidad2()+"";
+        utilidades[2]=producto.getUtilidad3()+"";
+        utilidades[3]=producto.getUtilidad4()+"";
+        utilidades[4]=producto.getUtilidad5()+"";
+
+        String []precios = new String[5];
+        precios[0] = producto.getPrecio1()+"";
+        precios[1] = producto.getPrecio2()+"";
+        precios[2] = producto.getPrecio3()+"";
+        precios[3] = producto.getPrecio4()+"";
+        precios[4] = producto.getPrecio5()+"";
+
+        String idproveedorStr = "";
+        Optional<Proveedor> hayProveedor = proveedorRepository.findById(producto.getIdproveedor());
+        if(hayProveedor.isPresent()){
+            idproveedorStr = hayProveedor.get().getProveedor();
+        }
+
+        String costoiniciallempiras = producto.getPreciocompra()+"";
+        String costoinicialdolar = producto.getPreciocompradolares()+"";
+        if(!producto.getArancel().equals("0"))
+        {
+            double v = producto.getPreciocompra().doubleValue() / (1 + producto.getArancel().doubleValue() / 100.0);
+            costoiniciallempiras = new BigDecimal(v+"").setScale(2, RoundingMode.DOWN).toString();
+            v = producto.getPreciocompradolares().doubleValue() / (1 + producto.getArancel().doubleValue() / 100.0);
+            costoinicialdolar = new BigDecimal(v+"").setScale(2, RoundingMode.DOWN).toString();
+        }
+
+
+        consultaProducto.setDatosProducto(
+                new ConsultaProducto.DatosProducto(
+                        producto.getCodigo(),
+                        producto.getDescripcion(),
+                        categoria.getId()+"",
+                        categoria.getNombreCategoria(),
+                        marca.getId()+"",
+                        marca.getNombreMarca(),
+                        subcategoria.getId()+"",
+                        subcategoria.getNombreSubCategoria(),
+                        producto.getIdproveedor()+"",
+                        idproveedorStr,
+                        producto.getPreciocompra()+"",
+                        costoiniciallempiras,
+                        producto.getFactor()+"",
+                        producto.getPreciocompradolares()+"",
+                        costoinicialdolar,
+                        producto.getArancel()+"",
+                        producto.getUbicacion()+"",
+                        producto.getUnidad()+"",
+                        utilidades,
+                        precios,
+                        producto.getObservacion(),
+                        producto.getEstado()+""
+                )
+        );
+
+
+
+        consultaProducto.setUbicaciones(ubicacion);
+        consultaProducto.setUnidades(unidad);
+
+        Usuario byCodUser = usuarioRepository.findByCodUser(codUser);
+        consultaProducto.setUsuario(byCodUser.getUser());
+
+        Company company = companyRepository.findById(cia).get();
+        consultaProducto.setSucursal(company.getCompany());
+
+
+        return consultaProducto;
     }
 
 }

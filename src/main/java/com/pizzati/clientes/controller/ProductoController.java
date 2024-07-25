@@ -1,6 +1,7 @@
 package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.Producto;
+import com.pizzati.clientes.entity.dao.ConsultaProducto;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
 import com.pizzati.clientes.entity.vistas.VistaProductos;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
@@ -118,5 +119,13 @@ public class ProductoController {
                 .body(new FileSystemResource(file));
     }
 
+    @GetMapping("/info_modifica_producto")
+    public ConsultaProducto consultaProducto(
+        @RequestParam("idproducto") int idproducto,
+        @RequestParam("cia") int cia,
+        @RequestParam("cod_user") int codUser
+    ){
+        return productoService.consultaProducto(idproducto,cia,codUser);
+    }
 
 }

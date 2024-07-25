@@ -1,6 +1,7 @@
 package com.pizzati.clientes.services;
 
 import com.pizzati.clientes.entity.Producto;
+import com.pizzati.clientes.entity.dao.ConsultaProducto;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import net.sf.jasperreports.engine.JRException;
@@ -31,4 +32,6 @@ public interface ProductoService {
 
 
     Producto getProducto(String codigoProducto);
+
+    ConsultaProducto consultaProducto(int idproducto, int cia, int codUser);
 }
