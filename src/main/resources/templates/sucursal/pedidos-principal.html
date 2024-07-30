@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sd="http://www.w3.org/1999/xhtml">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+
+  <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+
+  <script th:src="@{/webjars/bootstrap/js/bootstrap.min.js}"></script>
+
+  <title>Pedidos Sucursales</title>
+</head>
+
+<body>
+
+  <div class="container">
+    <H1>Seleccione una Sucursal</H1>
+    <nav class="navbar navbar-expand-sm bg-light">
+      <ul class="navbar-nav">
+
+        <li th:each="option:${companies}" class="nav-item">
+          <a th:href="@{/sucursal/cia/(cia=${option.id})}" class="nav-link btn btn-primary btn-lg m-1" th:text="${option.company}"></a>
+        </li>
+
+      </ul>
+    </nav>
+    
+    <img src="pedidos.png" class="rounded mx-auto d-block" alt="...">
+  </div>
+</body>
+
+</html>
