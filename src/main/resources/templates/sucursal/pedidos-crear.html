@@ -43,7 +43,7 @@
                             </li>
 
                             <li class="nav-item">
-                                <a class="btn btn-danger btn-lg mr-1" th:href="@{/sucursal/limpiar}">
+                                <a class="btn btn-light btn-lg mr-1" th:href="@{/sucursal/limpiar}">
                                     Limpiar Pedido
                                     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                                         class="bi bi-basket2" viewBox="0 0 16 16">
@@ -60,7 +60,7 @@
 
                             <li class="nav-item">
                                 <!-- <a class="btn btn-light btn-lg mr-1" th:href="@{/producto/cia}" target="_blank"> -->
-                                <a class="btn btn-light btn-lg mr-1" th:href="@{/sucursal/producto/cia}">
+                                <a class="btn btn-danger btn-lg mr-1" th:href="@{/sucursal/producto/cia}">
                                     Buscar Producto
                                     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                                         class="bi bi-question-circle" viewBox="0 0 16 16">
@@ -101,7 +101,7 @@
                     <div class="form-group  col-sm-12 col-md-12 col-lg-12">
                         <label for="codigoProducto" class="m-1">Codigo</label>
                         <input autofocus autocomplete="on" type="text" name="codigoProducto"
-                            th:value="${param.codigoProducto}" class="form-control form-control-lg m-1">
+                            th:value="${param.codigoProducto}" class="form-control form-control-lg m-1 color-fondo">
                         <button type="submit" class="btn btn-primary btn-lg patito-ancho">
                             <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                                 class="bi bi-search" viewBox="0 0 16 16">
@@ -143,7 +143,7 @@
                     <div class="form-group col-sm-12 col-md-2 col-lg-2">
                         <label for="cantidad" class="form-label">Cantidad</label>
                         <input autofocus autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad" name="cantidad"
-                            class="form-control form-control-lg" min="1" required>
+                            class="form-control form-control-lg color-fondo" min="1" required>
                     </div>
 
                     <div th:if="${detalle.precio1!='0.00'}">
@@ -187,7 +187,7 @@
                     <div class="form-group col-sm-12 col-md-2 col-lg-2">
                         <label for="precioDiferente" class="form-label">Precio</label>
                         <input autocomplete="on" th:field="*{precioDiferente}" type="number" id="precioDiferente"
-                            class="form-control form-control-lg" step="0.01" min="0" >
+                            class="form-control form-control-lg color-fondo" step="0.01" min="0" >
                         <small id="precioDiferenteHelp" class="form-text text-muted">Este precio tiene prioridad</small>
                     </div>
 
@@ -322,7 +322,7 @@
 
                         <div class="form-group">
                             <label for="nombreCliente">Nombre de Cliente</label>
-                            <input th:field="*{nombreCliente}" type="text" class="form-control" id="nombreCliente"
+                            <input th:field="*{nombreCliente}" type="text" class="form-control color-fondo" id="nombreCliente"
                                 required>
                         </div>
 
@@ -372,7 +372,7 @@
 
                         <div class="form-group">
                             <label for="vendedor">Vendedor</label>
-                            <select th:field="*{idVendedor}" class="form-control" name="" id="vendedor" th:required="true">
+                            <select th:field="*{idVendedor}" class="form-control color-fondo" name="" id="vendedor" th:required="true">
                                 <option value="">Seleccione un vendedor</option>
                                 vendedores
                                 <option th:each="option : ${vendedores}" th:value="${option.id}"
@@ -382,12 +382,12 @@
 
                         <div class="form-group">
                             <label for="Usuario">Usuario</label>
-                            <input th:field="*{Usuario}" type="text" class="form-control" id="Usuario" required>
+                            <input th:field="*{Usuario}" type="text" class="form-control color-fondo" id="Usuario" required>
                         </div>
 
                         <div class="form-group">
                             <label for="clave">Clave</label>
-                            <input th:field="*{clave}" type="password" class="form-control" id="clave" required>
+                            <input th:field="*{clave}" type="password" class="form-control color-fondo" id="clave" required>
                         </div>
 
                     </div>
