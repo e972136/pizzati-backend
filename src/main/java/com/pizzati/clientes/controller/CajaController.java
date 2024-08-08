@@ -36,18 +36,18 @@ public class CajaController {
     public int abrirCaja(@RequestBody Caja caja) {
         caja.setFechaapertura(LocalDateTime.now());
         int c= cajaService.abrirCaja(caja);
-        cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(1,0,caja.getValorinicial(),LocalDateTime.now(),"apertura de caja",0,caja.getCia(),c));
+        cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(0,0,caja.getValorinicial(),LocalDateTime.now(),"apertura de caja",0,caja.getCia(),c));
         return c;
 }
     @PostMapping("/cerrarcaja")
     public String cerrarcaja(@RequestParam int id, @RequestParam BigDecimal valorFinal) {
         Caja caja= cajaService.cerrarCaja(id, valorFinal);
         BigDecimal bigDecimal= caja.getValoractual().negate();
-        cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(1,3,bigDecimal, LocalDateTime.now(),"cierre de caja",1,caja.getCia(),caja.getId()));
+        cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(0,3,bigDecimal, LocalDateTime.now(),"cierre de caja",0,caja.getCia(),caja.getId()));
         return "Lps."+ MetodosGenerales.cambioFormatoAEstandar(""+caja.getDiferencia()) ;
     }
     @PostMapping("/salidacaja")
     public String salidacaja(@RequestParam BigDecimal monto, @RequestParam String observacion, @RequestParam int cia, @RequestParam int idcaja){
-        return cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(1,2,monto.negate(),LocalDateTime.now(),observacion,0,cia, idcaja));
+        return cajaTransaccionesService.insertarTransaccion(CajaTransacciones.of(0,2,monto.negate(),LocalDateTime.now(),observacion,0,cia, idcaja));
     }
 }
