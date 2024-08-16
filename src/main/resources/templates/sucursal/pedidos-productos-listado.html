@@ -13,6 +13,9 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css" />
 
+    <!--css particular -->
+    <link th:href="@{/style.css}" rel="stylesheet" />
+
     <title>PRODUCTOS DE SUCURSAL</title>
 </head>
 
@@ -38,7 +41,7 @@
             <button class="btn btn-primary" type="submit" id="button-addon1">
                 <i class="fa fa-search"></i>
             </button>
-            <input type="text" name="busqueda" class="form-control" placeholder="Buscar por CODIGO o DESCRIPCION"
+            <input type="text" name="busqueda" class="form-control color-fondo" placeholder="Buscar por CODIGO o DESCRIPCION"
                 th:value="${param.busqueda}">
         </div>
     </form>

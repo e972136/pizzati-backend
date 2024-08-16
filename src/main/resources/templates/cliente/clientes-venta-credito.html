@@ -114,7 +114,7 @@
 
                     <!-- Button trigger modal -->
                     <button type="button" class="btn btn-info btn-lg" data-toggle="modal" data-target="#staticBackdrop"                                           
-                        th:value="*{cliente.id}" id="patito">
+                        th:value="*{cliente.id}" id="patito" onclick="mostrarMensaje1(this)">
                         Aplicar
                         <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                             class="bi bi-plus-circle" viewBox="0 0 16 16">
@@ -269,13 +269,20 @@
 
 
     <script type="text/javascript">
-        $("#patito").click(function () {
-            var button = document.getElementById("patito");
-            var experimento = document.getElementById("experimento");
-            var vars = button.value;
-            experimento.action = "/pedido/detalle-final?idCliente="+vars;            
 
-        }); 
+        function mostrarMensaje1(este) {
+            var experimento = document.getElementById("experimento");
+            var vars = este.value;
+            experimento.action = "/pedido/detalle-final?idCliente="+vars;
+        }
+
+/*    $("#patito").click(function () {
+        var button = document.getElementById("patito");
+        var experimento = document.getElementById("experimento");
+        var vars = button.value;
+        experimento.action = "/pedido/detalle-final?idCliente="+vars;
+
+    });*/
     </script>
 
 </body>

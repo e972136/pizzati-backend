@@ -9,6 +9,9 @@ import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.EstadosPedido;
 import com.pizzati.clientes.utilities.LoggerColor;
 import com.pizzati.clientes.utilities.TipoMensaje;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import net.sf.jasperreports.engine.JRException;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,6 +39,7 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
@@ -54,13 +58,16 @@ public class PedidoSucursalThymeleafController {
 
     private final CobrosService cobrosService;
 
+    private final ClientesService clientesService;
 
-    public PedidoSucursalThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService, CobrosService cobrosService) {
+
+    public PedidoSucursalThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService, CobrosService cobrosService, ClientesService clientesService) {
         this.pedidoService = pedidoService;
         this.companyService = companyService;
         this.productoService = productoService;
         this.vendedorService = vendedorService;
         this.cobrosService = cobrosService;
+        this.clientesService = clientesService;
     }
 
     @GetMapping()
@@ -117,6 +124,8 @@ public class PedidoSucursalThymeleafController {
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
         mav.addObject("detalleFinal", InformacionPedido.of(null, "1", -1, 1, "", ""));
+        mav.addObject("detalleCliente", DetalleCliente.of("", ""));
+
 
         if (codigoProducto != null && !codigoProducto.isEmpty()) {
 
@@ -284,6 +293,110 @@ public class PedidoSucursalThymeleafController {
         return mav;
     }
 
+    @PostMapping("/crear-cliente/{fuente}")
+    public ModelAndView crearCliente(
+            @ModelAttribute DetalleCliente detalleCliente,
+            @PathVariable int fuente,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttrs
+    ){
+        //fuente
+        //1 pedidos-crear
+        //2 pedisos-clientes-rtn
+
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/sucursal");
+        }
+
+
+        log.infoRed("Fuente: "+fuente);
+
+        ClientesResponse clientesResponse = clientesService.saveClienteRtn(detalleCliente,cia);
+
+        ModelAndView mav = new ModelAndView("redirect:/sucursal");
+        if(fuente== 1){
+            mav = new ModelAndView("redirect:/sucursal/crearPedido");
+            mensajeErrorDetalle(redirectAttrs, "Creado "+detalleCliente.getNombreCliente()+" con RTN "+detalleCliente.getRtnCliente(), TipoMensaje.WARNING);
+        }
+        if(fuente == 2){
+            mav = new ModelAndView("redirect:/sucursal/cliente/rtn/?busqueda="+clientesResponse.getRtn());
+        }
+
+        return mav;
+    }
+
+    @GetMapping("/cliente/rtn")
+    public ModelAndView ventaRtn(
+            @PageableDefault(size = 10,sort = "id",direction  = Sort.Direction.DESC) Pageable page,
+            @RequestParam(required = false) String busqueda,
+            HttpServletRequest request
+    ){
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/sucursal");
+        }
+
+        ModelAndView mav = new ModelAndView("./sucursal/pedidos-clientes-rtn");
+        Page<ClientesResponse> clientes = null;
+        if(isNull(busqueda) || busqueda.isEmpty() ){
+            clientes = clientesService.findAllByCia(cia,page);
+        }else{
+            clientes = clientesService.findAllByCiaAndRtnContainingOrCiaAndNombreContaining(cia,busqueda,page);
+        }
+
+        mav.addObject("clientes",clientes);
+        mav.addObject("vendedores", vendedorService.findAllByCia(cia));
+        mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 1, "", ""));
+        mav.addObject("detalleCliente", DetalleCliente.of("", ""));
+
+        BigDecimal total = obtenerCarrito(request).stream().map(ProductoSolicitudTh::total).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
+
+        ValoresFactura v = valoresFactura(total);
+        mav.addObject("totalFactura", cambioFormatoAEstandar(v.total().toString()));
+        mav.addObject("subTotal", cambioFormatoAEstandar(v.subTotal().toString()));
+        mav.addObject("isv", cambioFormatoAEstandar(v.isv().toString()));
+
+        return mav;
+    }
+
+    /*
+    @GetMapping("/venta-credito")
+    public ModelAndView ventaCredito(
+            @PageableDefault(size = 10,sort = "id",direction  = Sort.Direction.DESC) Pageable page,
+            @RequestParam(required = false) String busqueda,
+            HttpServletRequest request
+    ){
+
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/pedido");
+        }
+
+        ModelAndView mav = new ModelAndView("./cliente/clientes-venta-credito");
+
+        BigDecimal total = obtenerCarrito(request).stream().map(ProductoSolicitudTh::total).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
+        ValoresFactura v = valoresFactura(total);
+
+
+        Page<ClientesResponse> clientes = null;
+        if(isNull(busqueda) || busqueda.isEmpty() ){
+            clientes = clientesservice.findClientesCreditoByCia(cia,page);
+        }else{
+            clientes = clientesservice.findClientesCreditoByCiaAndBusqueda(cia,busqueda,page);
+        }
+
+        mav.addObject("vendedores", vendedorService.findAllByCia(cia));
+        mav.addObject("clientes",clientes);
+        mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 1, "", ""));
+        mav.addObject("total", total);
+        mav.addObject("totalFactura", cambioFormatoAEstandar(v.total().toString()));
+        mav.addObject("subTotal", cambioFormatoAEstandar(v.subTotal().toString()));
+        mav.addObject("isv", cambioFormatoAEstandar(v.isv().toString()));
+
+        return mav;
+    }
+     */
 
     @PostMapping("/detalle-final")
     public ModelAndView guardarCarrito(
@@ -322,7 +435,7 @@ public class PedidoSucursalThymeleafController {
         }
 
 
-        DatosGuardado guardado = pedidoService.guardarPedido(carrito, detalleFinal, cia,idCliente);
+        DatosGuardado guardado = pedidoService.guardarPedidoSucursal(carrito, detalleFinal, cia,idCliente);
 
 
         if (guardado.errores().isEmpty()) {
@@ -334,7 +447,7 @@ public class PedidoSucursalThymeleafController {
 //                    .addFlashAttribute("clase", TipoMensaje.SUCCESS.getData());
             guardarCarrito(new ArrayList<>(), request);
         }else {
-            mensajeErrorDetalle(redirectAttrs, guardado.toString(),TipoMensaje.WARNING);
+            mensajeErrorDetalle(redirectAttrs, guardado.errores().toString(),TipoMensaje.WARNING);
 //            redirectAttrs
 //                    .addFlashAttribute("mensaje", guardado.toString())
 //                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
@@ -465,4 +578,12 @@ public class PedidoSucursalThymeleafController {
         mav.addObject("obs", producto.obs());
     }
 
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor(staticName = "of")
+    public static class DetalleCliente{
+        String nombreCliente;
+        String rtnCliente;
+    }
 }
