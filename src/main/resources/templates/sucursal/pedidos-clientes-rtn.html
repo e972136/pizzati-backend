@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+    <!--css particular -->
+    <link th:href="@{/style.css}" rel="stylesheet"/>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css"/>
+
+    <title>RTN Clientes</title>
+</head>
+
+<body class="container-fluid">
+
+<div class="container">
+    <nav class="navbar navbar-expand-sm bg-light">
+        <!-- Links -->
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="btn bg-danger text-white btn-lg mt-3" th:href="@{/sucursal/crearPedido}" id="e_inicio">
+                    Regresar al pedido
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                         class="bi bi-arrow-return-left" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd"
+                              d="M14.5 1.5a.5.5 0 0 1 .5.5v4.8a2.5 2.5 0 0 1-2.5 2.5H2.707l3.347 3.346a.5.5 0 0 1-.708.708l-4.2-4.2a.5.5 0 0 1 0-.708l4-4a.5.5 0 1 1 .708.708L2.707 8.3H12.5A1.5 1.5 0 0 0 14 6.8V2a.5.5 0 0 1 .5-.5"/>
+                    </svg>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <button type="button" class="btn bg-warning text-black btn-lg mt-3 " data-toggle="modal"
+                        data-target="#crearCliente">
+                    CREAR CLIENTE
+                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                         class="bi bi-file-earmark-person-fill" viewBox="0 0 16 16">
+                        <path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0m2 5.755V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-.245S4 12 8 12s5 1.755 5 1.755"/>
+                    </svg>
+
+                </button>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<form action="" method="get" autocomplete="off">
+    <div class="input-group mb-3">
+        <button class="btn btn-primary" type="submit" id="button-addon1">
+            <i class="fa fa-search"></i>
+        </button>
+        <input type="text" name="busqueda" class="form-control color-fondo" placeholder="Buscar por IDENTIDAD o NOMBRE"
+               th:value="${param.busqueda}">
+    </div>
+</form>
+
+<div class="card-footer">
+    <div class="row">
+        <div class="form-group col-sm-12 col-md-4 col-lg-4">
+            <label for="obs" class="form-label">Sub-Total</label>
+            <h3 class="text-danger" th:text="${'L '+subTotal}">
+            </h3>
+        </div>
+        <div class="form-group col-sm-12 col-md-4 col-lg-4">
+            <label for="obs" class="form-label">ISV</label>
+            <h3 class="text-danger" th:text="${'L '+isv}">
+            </h3>
+        </div>
+        <div class="form-group col-sm-12 col-md-4 col-lg-4">
+            <label for="obs" class="form-label">Total</label>
+            <h3 class="text-danger" th:text="${'L ' + totalFactura}">
+            </h3>
+        </div>
+    </div>
+</div>
+
+<table class="table table-dark">
+    <thead>
+    <tr>
+        <th>
+            RTN
+        </th>
+        <th>
+            Nombre
+        </th>
+
+        <th>
+            Aplicar
+        </th>
+
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="cliente: ${clientes}">
+
+        <td th:text="${cliente.rtn}" class="col-2"></td>
+        <td th:text="${cliente.nombre}" class="col-4" id="rtn_nombre"></td>
+
+        <td class="col-2">
+
+            <!-- Button trigger modal -->
+            <button type="button" class="btn btn-info btn-lg" data-toggle="modal" data-target="#staticBackdrop"
+                    th:value="*{cliente.id + '__' +cliente.nombre}" id="patito" onclick="mostrarMensaje1(this)">
+                Aplicar
+                <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                     class="bi bi-plus-circle" viewBox="0 0 16 16">
+                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                    <path
+                            d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+                </svg>
+            </button>
+
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+
+<!--                componente paginacion, no olvidar poner el bean en el principal-->
+<div class="row">
+    <div class="col-sm-6">
+        <!--                        activar para mostrar total de registros-->
+        <!--                        <div sd:pagination-summary=""></div>-->
+    </div>
+    <div class="col-sm-6">
+        <nav class="pull-right">
+            <ul class="pagination" sd:pagination="full">
+
+            </ul>
+        </nav>
+    </div>
+</div>
+<!--        fin paginacion-->
+
+
+<!-- Modal Contado-->
+<div class="modal fade" id="staticBackdrop" data-backdrop="static" data-keyboard="false" tabindex="-1"
+     aria-labelledby="staticBackdropLabel" aria-hidden="true">
+
+    <form th:action="@{/sucursal/detalle-final(idCliente=${session.vars})}" method="post" th:object="${detalleFinal}"
+          id="experimento">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="staticBackdropLabel">
+                        Venta al Credito
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                             class="bi bi-card-checklist" viewBox="0 0 16 16">
+                            <path
+                                    d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2z"/>
+                            <path
+                                    d="M7 5.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m-1.496-.854a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 1 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0M7 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m-1.496-.854a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 0 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0"/>
+                        </svg>
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+
+
+                    <div class="form-group">
+                        <label for="nombreCliente">Nombre cliente</label>
+                        <input th:field="*{nombreCliente}" type="text" class="form-control color-fondo" id="nombreCliente"
+                               required>
+                    </div>
+
+
+                    <div class="container col-12">
+                        <div class="row">
+                            <div class="container col-5" hidden>
+                                <div class="form-check">
+                                    <input th:field="*{tipoCompra}" class="form-check-input" type="radio"
+                                           name="tipoCompra" id="tipoCompra1" value="0">
+                                    <label class="form-check-label" for="tipoCompra1">
+                                        CP
+                                    </label>
+                                </div>
+
+                                <div class="form-check">
+                                    <input th:field="*{tipoCompra}" class="form-check-input" type="radio"
+                                           name="tipoCompra" id="tipoCompra2" value="1">
+                                    <label class="form-check-label" for="tipoCompra2">
+                                        ORIGINAL
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="container col-5" hidden>
+                                <div class="form-check">
+                                    <input th:field="*{condicionpago}" class="form-check-input" type="radio"
+                                           name="condicionpago" id="condicionpago1" value="1" checked>
+                                    <label class="form-check-label" for="condicionpago1">
+                                        CONTADO
+                                    </label>
+                                </div>
+
+                                <div class="form-check">
+                                    <input th:field="*{condicionpago}" class="form-check-input" type="radio"
+                                           name="condicionpago" id="condicionpago2" value="0">
+                                    <label class="form-check-label" for="condicionpago2">
+                                        CREDITO
+                                    </label>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="vendedor">Vendedor</label>
+                        <select th:field="*{idVendedor}" class="form-control color-fondo" name="" id="vendedor" th:required="true">
+                            <option value="">Seleccione un vendedor</option>
+                            vendedores
+                            <option th:each="option : ${vendedores}" th:value="${option.id}"
+                                    th:text="${option.nombreVendedor}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Usuario">Usuario</label>
+                        <input th:field="*{Usuario}" type="text" class="form-control color-fondo" id="Usuario" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clave">Clave</label>
+                        <input th:field="*{clave}" type="password" class="form-control color-fondo" id="clave" required>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">
+                        Cancelar
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                             class="bi bi-x-octagon" viewBox="0 0 16 16">
+                            <path
+                                    d="M4.54.146A.5.5 0 0 1 4.893 0h6.214a.5.5 0 0 1 .353.146l4.394 4.394a.5.5 0 0 1 .146.353v6.214a.5.5 0 0 1-.146.353l-4.394 4.394a.5.5 0 0 1-.353.146H4.893a.5.5 0 0 1-.353-.146L.146 11.46A.5.5 0 0 1 0 11.107V4.893a.5.5 0 0 1 .146-.353L4.54.146zM5.1 1 1 5.1v5.8L5.1 15h5.8l4.1-4.1V5.1L10.9 1z"/>
+                            <path
+                                    d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/>
+                        </svg>
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        Guardar
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                             class="bi bi-floppy2-fill" viewBox="0 0 16 16">
+                            <path d="M12 2h-2v3h2z"/>
+                            <path
+                                    d="M1.5 0A1.5 1.5 0 0 0 0 1.5v13A1.5 1.5 0 0 0 1.5 16h13a1.5 1.5 0 0 0 1.5-1.5V2.914a1.5 1.5 0 0 0-.44-1.06L14.147.439A1.5 1.5 0 0 0 13.086 0zM4 6a1 1 0 0 1-1-1V1h10v4a1 1 0 0 1-1 1zM3 9h10a1 1 0 0 1 1 1v5H2v-5a1 1 0 0 1 1-1"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!--    Modal Crear cliente-->
+<div class="modal fade" id="crearCliente" data-backdrop="static" data-keyboard="false" tabindex="-1"
+     aria-labelledby="staticBackdropLabel" aria-hidden="true">
+
+    <form th:action="@{/sucursal/crear-cliente/2}" method="post" th:object="${detalleCliente}">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="staticBackdropLabel">
+                        Venta al Contado
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                             class="bi bi-card-checklist" viewBox="0 0 16 16">
+                            <path
+                                    d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2z"/>
+                            <path
+                                    d="M7 5.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m-1.496-.854a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 1 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0M7 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m-1.496-.854a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 0 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0"/>
+                        </svg>
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+
+                    <div class="form-group">
+                        <label for="nombreClienteCrear">Nombre de Cliente</label>
+                        <input th:field="*{nombreCliente}" type="text" class="form-control color-fondo"
+                               id="nombreClienteCrear"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rtnClienteCrear">RTN de Cliente</label>
+                        <input th:field="*{rtnCliente}" type="text" class="form-control color-fondo"
+                               id="rtnClienteCrear"
+                               required>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">
+                        Cancelar
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                             class="bi bi-x-octagon" viewBox="0 0 16 16">
+                            <path
+                                    d="M4.54.146A.5.5 0 0 1 4.893 0h6.214a.5.5 0 0 1 .353.146l4.394 4.394a.5.5 0 0 1 .146.353v6.214a.5.5 0 0 1-.146.353l-4.394 4.394a.5.5 0 0 1-.353.146H4.893a.5.5 0 0 1-.353-.146L.146 11.46A.5.5 0 0 1 0 11.107V4.893a.5.5 0 0 1 .146-.353L4.54.146zM5.1 1 1 5.1v5.8L5.1 15h5.8l4.1-4.1V5.1L10.9 1z"/>
+                            <path
+                                    d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/>
+                        </svg>
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                        Guardar
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                             class="bi bi-floppy2-fill" viewBox="0 0 16 16">
+                            <path d="M12 2h-2v3h2z"/>
+                            <path
+                                    d="M1.5 0A1.5 1.5 0 0 0 0 1.5v13A1.5 1.5 0 0 0 1.5 16h13a1.5 1.5 0 0 0 1.5-1.5V2.914a1.5 1.5 0 0 0-.44-1.06L14.147.439A1.5 1.5 0 0 0 13.086 0zM4 6a1 1 0 0 1-1-1V1h10v4a1 1 0 0 1-1 1zM3 9h10a1 1 0 0 1 1 1v5H2v-5a1 1 0 0 1 1-1"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script type="text/javascript">
+    function mostrarMensaje1(este) {
+            var experimento = document.getElementById("experimento");
+            var vars = este.value;
+            var myArray = vars.split("__");
+            experimento.action = "/sucursal/detalle-final?idCliente="+myArray[0];
+            var nombreCliente = document.getElementById("nombreCliente");
+            nombreCliente.value = myArray[1];
+    }
+
+
+</script>
+
+</body>
+
+</html>

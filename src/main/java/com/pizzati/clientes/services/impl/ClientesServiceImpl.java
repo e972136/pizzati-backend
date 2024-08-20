@@ -1,6 +1,7 @@
 package com.pizzati.clientes.services.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pizzati.clientes.controller.thymeleaf.PedidoSucursalThymeleafController;
 import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.entity.vistas.VistaClientesInfo;
@@ -8,6 +9,8 @@ import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.repository.*;
 import com.pizzati.clientes.services.ClientesService;
 import com.pizzati.clientes.utilities.ClienteRetrofit;
+import com.pizzati.clientes.utilities.LoggerColor;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,13 +29,15 @@ import static java.util.Objects.isNull;
 
 @Service
 public class ClientesServiceImpl implements ClientesService {
+
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
+
     private final ClientesRepository clientesRepository;
     private final VistaClientesSaldoRepository vistaClientesSaldoRepository;
     private final VistaClientesInfoRepository vistaClientesInfoRepository;
 
     private final ExtraRepository extraRepository;
     private final DescuentoRepository descuentoRepository;
-
 
 
     private final GiraRepository giraRepository;
@@ -48,8 +53,8 @@ public class ClientesServiceImpl implements ClientesService {
 
         this.tablasRepository = tablasRepository;
     }
-    private final ObjectMapper objectMapper;
 
+    private final ObjectMapper objectMapper;
 
 
     @Value("${img.path}")
@@ -60,10 +65,11 @@ public class ClientesServiceImpl implements ClientesService {
         List<Clientes> abc = clientesRepository.findAllByCiaOrderByNombre(cia);
         return abc
                 .stream()
-                .filter(c-> !c.getNombre().isEmpty())
+                .filter(c -> !c.getNombre().isEmpty())
                 .map(ClientesResponse::fromEntity)
                 .toList();
     }
+
     @Override
     public List<VistaClientesSaldo> findAllByCiaOrderByNombre(int cia) {
         return vistaClientesSaldoRepository.findAllByCiaOrderByNombre(cia);
@@ -85,15 +91,16 @@ public class ClientesServiceImpl implements ClientesService {
             return Optional.empty();
         }
     }
+
     @Override
     public ClienteRetrofit saveCliente(ClientesReq r) {
-        Clientes c=new Clientes();
+        Clientes c = new Clientes();
         c.setId(null);
         c.setNombre(r.getNombre().toUpperCase());
         c.setRtn(r.getRtn().toUpperCase());
         c.setIdentidad(r.getIdentidad().toUpperCase());
-        c.setUsuarioingreso(Integer.parseInt(""+r.getUsuarioingreso()));
-        c.setCia(Integer.parseInt(""+r.getCia()));
+        c.setUsuarioingreso(Integer.parseInt("" + r.getUsuarioingreso()));
+        c.setCia(Integer.parseInt("" + r.getCia()));
         c.setCiudad(6);
         c.setDepartamento(1);
         c.setDescuento(clientesRepository.findAllByCiaOrderByNombre(c.getCia()).get(0).getDescuento());
@@ -110,15 +117,16 @@ public class ClientesServiceImpl implements ClientesService {
         c.setObservacion(r.getObservacion().toUpperCase());
         c.setLimite(new BigDecimal(0));
         c.setSaldo(new BigDecimal(0));
-        if(clientesRepository.findFirstByRtnAndCia(c.getRtn(),c.getCia())!=null){
-            return new ClienteRetrofit(0,"Ya existe un cliente con ese RTN, por ende el cliente ya ha sido ingresado previamente.");
+        if (clientesRepository.findFirstByRtnAndCia(c.getRtn(), c.getCia()) != null) {
+            return new ClienteRetrofit(0, "Ya existe un cliente con ese RTN, por ende el cliente ya ha sido ingresado previamente.");
         }
-        if(clientesRepository.findFirstByIdentidadAndCia(c.getIdentidad(),c.getCia())!=null){
-            return new ClienteRetrofit(0,"Ya existe un cliente con esa identidad, por ende el cliente ya ha sido ingresado previamente.");
+        if (clientesRepository.findFirstByIdentidadAndCia(c.getIdentidad(), c.getCia()) != null) {
+            return new ClienteRetrofit(0, "Ya existe un cliente con esa identidad, por ende el cliente ya ha sido ingresado previamente.");
         }
-        return new ClienteRetrofit(clientesRepository.save(c).getId().intValue() ,"Cliente ingresado exitosamente");
+        return new ClienteRetrofit(clientesRepository.save(c).getId().intValue(), "Cliente ingresado exitosamente");
 
     }
+
     @Override
     public Optional<Clientes> findClienteById(Long id) {
         return clientesRepository.findById(id);
@@ -126,24 +134,24 @@ public class ClientesServiceImpl implements ClientesService {
 
 
     @Override
-    public String SubirImagenEstablecimiento(Long id, MultipartFile multipart) throws IOException{
-        String[] x=multipart.getContentType().split("/");
-        String filePath=imgPath+"cliente_"+id+"."+x[1];
-        Clientes cliente=clientesRepository.findById(id).orElse(null);
-        cliente.setNameimg("cliente_"+id+"."+x[1]);
+    public String SubirImagenEstablecimiento(Long id, MultipartFile multipart) throws IOException {
+        String[] x = multipart.getContentType().split("/");
+        String filePath = imgPath + "cliente_" + id + "." + x[1];
+        Clientes cliente = clientesRepository.findById(id).orElse(null);
+        cliente.setNameimg("cliente_" + id + "." + x[1]);
         cliente.setTypeimg(multipart.getContentType());
         cliente.setFilepathimg(filePath);
         clientesRepository.save(cliente);
         try {
             multipart.transferTo(new File(filePath));
-        }catch(IOException e){
+        } catch (IOException e) {
             System.err.println(e);
         }
 
-        if(multipart !=null){
+        if (multipart != null) {
             return filePath;
         }
-      return null;
+        return null;
     }
 
     @Override
@@ -191,7 +199,7 @@ public class ClientesServiceImpl implements ClientesService {
 
     @Override
     public Page<ClientesResponse> findClientesCreditoByCia(Integer cia, Pageable page) {
-        Page<Clientes> allByCia = clientesRepository.findAllByCiaAndLimiteGreaterThan(cia,BigDecimal.ONE, page);
+        Page<Clientes> allByCia = clientesRepository.findAllByCiaAndLimiteGreaterThan(cia, BigDecimal.ONE, page);
         Page<ClientesResponse> map = allByCia.map(act -> ClientesResponse.builder()
                 .cia(act.getCia())
                 .identidad(act.getIdentidad())
@@ -208,7 +216,7 @@ public class ClientesServiceImpl implements ClientesService {
 
     @Override
     public Page<ClientesResponse> findClientesCreditoByCiaAndBusqueda(Integer cia, String busqueda, Pageable page) {
-        Page<Clientes> allByCia = clientesRepository.findAllByCiaAndIdentidadContainingAndLimiteGreaterThanOrCiaAndNombreContainingAndLimiteGreaterThan(cia,busqueda, BigDecimal.ONE,cia,busqueda, BigDecimal.ONE,page);
+        Page<Clientes> allByCia = clientesRepository.findAllByCiaAndIdentidadContainingAndLimiteGreaterThanOrCiaAndNombreContainingAndLimiteGreaterThan(cia, busqueda, BigDecimal.ONE, cia, busqueda, BigDecimal.ONE, page);
         Page<ClientesResponse> map = allByCia.map(act -> ClientesResponse.builder()
                 .cia(act.getCia())
                 .identidad(act.getIdentidad())
@@ -222,24 +230,25 @@ public class ClientesServiceImpl implements ClientesService {
         );
         return map;
     }
+
     @Override
     public Page<ClientesListado> obtenerListadoClientes(String busqueda, int cia, Pageable page) {
         Page<Clientes> allByCia;
-        if(isNull(busqueda) || busqueda.isEmpty()){
+        if (isNull(busqueda) || busqueda.isEmpty()) {
             allByCia = clientesRepository.findAllByCia(cia, page);
-        }else{
-            allByCia = clientesRepository.findAllByCiaAndNombreContaining(cia,busqueda, page);
+        } else {
+            allByCia = clientesRepository.findAllByCiaAndNombreContaining(cia, busqueda, page);
         }
 
-        Map<Long, VistaClientesInfo> collect = vistaClientesInfoRepository.findAll().stream().collect(Collectors.toMap(VistaClientesInfo::getId, t->t));
+        Map<Long, VistaClientesInfo> collect = vistaClientesInfoRepository.findAll().stream().collect(Collectors.toMap(VistaClientesInfo::getId, t -> t));
 
-        return allByCia.map(act->{
+        return allByCia.map(act -> {
                     VistaClientesInfo vistaClientesInfo = collect.get(act.getId());
                     return new ClientesListado(
-                            act.getId()+"",
+                            act.getId() + "",
                             act.getNombre(),
                             act.getRtn(),
-                            act.getCia()+"",
+                            act.getCia() + "",
                             vistaClientesInfo.getCiudad_nombre(),
                             vistaClientesInfo.getDepartamento_nombre(),
                             vistaClientesInfo.getGira(),
@@ -259,19 +268,18 @@ public class ClientesServiceImpl implements ClientesService {
 
         Page<VistaClientesInfo> allByCiaAndGira;
 
-        if(isNull(busqueda) || busqueda.isEmpty()){
+        if (isNull(busqueda) || busqueda.isEmpty()) {
             allByCiaAndGira = vistaClientesInfoRepository.findAllByCiaAndGira(cia, gira, page);
-        }else{
-            allByCiaAndGira = vistaClientesInfoRepository.findAllByCiaAndGiraAndNombreContaining(cia, gira,busqueda,  page);
+        } else {
+            allByCiaAndGira = vistaClientesInfoRepository.findAllByCiaAndGiraAndNombreContaining(cia, gira, busqueda, page);
         }
 
 
-
-        return allByCiaAndGira.map(act->new ClientesListado(
-                act.getId()+"",
+        return allByCiaAndGira.map(act -> new ClientesListado(
+                act.getId() + "",
                 act.getNombre(),
                 act.getRtn(),
-                act.getCia()+"",
+                act.getCia() + "",
                 act.getCiudad_nombre(),
                 act.getDepartamento_nombre(),
                 act.getGira(),
@@ -289,17 +297,17 @@ public class ClientesServiceImpl implements ClientesService {
         Clientes byId = clientesRepository.findById(id).get();
         List<TablaNichoCliente> x = new ArrayList<>();
 
-        if(isNull(byId.getNicho()) || byId.getNicho().isEmpty()){
-            for(TablasDAO nicho:nichos){
-                x.add(new TablaNichoCliente(nicho.idgrupo(),nicho.descripcion(),false));
+        if (isNull(byId.getNicho()) || byId.getNicho().isEmpty()) {
+            for (TablasDAO nicho : nichos) {
+                x.add(new TablaNichoCliente(nicho.idgrupo(), nicho.descripcion(), false));
             }
             return x;
         }
 
         Map<String, String> collect = Arrays.stream(byId.getNicho().split(",")).collect(Collectors.toMap(Object::toString, Function.identity()));
 
-        for(TablasDAO nicho:nichos){
-            x.add(new TablaNichoCliente(nicho.idgrupo(),nicho.descripcion(),collect.containsKey(nicho.idgrupo())));
+        for (TablasDAO nicho : nichos) {
+            x.add(new TablaNichoCliente(nicho.idgrupo(), nicho.descripcion(), collect.containsKey(nicho.idgrupo())));
         }
         return x;
     }
@@ -308,7 +316,7 @@ public class ClientesServiceImpl implements ClientesService {
     public ConsultaCliente obtenerInfoClientesModifica(Long idcliente, int cia) {
 
         Optional<Clientes> byId = clientesRepository.findById(idcliente);
-        if(byId.isEmpty()){
+        if (byId.isEmpty()) {
             return null;
         }
 
@@ -331,17 +339,17 @@ public class ClientesServiceImpl implements ClientesService {
                 clientes.getPropietario(),
                 clientes.getEncargado(),
                 clientes.getDireccion(),
-                clientes.getDepartamento()+"",
+                clientes.getDepartamento() + "",
                 infoDeptoCiudad.getDepartamento_nombre(),
-        clientes.getCiudad()+"",
+                clientes.getCiudad() + "",
                 infoDeptoCiudad.getCiudad_nombre(),
-                clientes.getLimite()+"",
-                clientes.getDiaslimite()+"",
-                clientes.getEstado()+"",
+                clientes.getLimite() + "",
+                clientes.getDiaslimite() + "",
+                clientes.getEstado() + "",
                 clientes.getObservacion(),
                 clientes.getExtra(),
                 clientes.getDescuento(),
-                clientes.getGira()+"",
+                clientes.getGira() + "",
                 clientes.getNicho(),
                 bytes
         ));
@@ -372,6 +380,53 @@ public class ClientesServiceImpl implements ClientesService {
         x.setNichos(nichos);
 
         return x;
+    }
+
+    @Override
+    public Page<ClientesResponse> findAllByCiaAndRtnContainingOrCiaAndNombreContaining(Integer cia, String busqueda, Pageable page) {
+        Page<Clientes> allByCia = clientesRepository.findAllByCiaAndRtnContainingOrCiaAndNombreContaining(cia, busqueda, cia, busqueda, page);
+        Page<ClientesResponse> map = allByCia.map(act -> ClientesResponse.builder()
+                .cia(act.getCia())
+                .identidad(act.getIdentidad())
+                .saldo(act.getSaldo())
+                .limite(act.getLimite())
+                .nombre(act.getNombre())
+                .rtn(act.getRtn())
+                .id(act.getId())
+                .estado(act.getEstado())
+                .usuarioingreso(99).build()
+        );
+        return map;
+    }
+
+    @Override
+    public ClientesResponse saveClienteRtn(PedidoSucursalThymeleafController.DetalleCliente detalleCliente, Integer cia) {
+        Clientes clientes = null;
+        try {
+            clientes = clientesRepository.findByRtnAndNombreAndCia(detalleCliente.getRtnCliente(), detalleCliente.getNombreCliente(), cia);
+        } catch (Exception e) {
+            log.infoRed(e.getMessage());
+            return ClientesResponse.builder().rtn(detalleCliente.getRtnCliente()).build();
+        }
+
+
+        log.infoRed("cliente: " + clientes);
+        if (clientes != null) {
+            return ClientesResponse.fromEntity(clientes);
+        }
+        clientes = Clientes.builder()
+                .cia(cia)
+                .rtn(detalleCliente.getRtnCliente())
+                .ciudad(9)
+                .departamento(1)
+                .usuarioingreso(8383)
+                .nombre(detalleCliente.getNombreCliente())
+                .estado(1)
+                .limite(BigDecimal.TEN)
+                .saldo(BigDecimal.ZERO)
+                .build();
+        Clientes save = clientesRepository.save(clientes);
+        return ClientesResponse.fromEntity(save);
     }
 
 //    @Data

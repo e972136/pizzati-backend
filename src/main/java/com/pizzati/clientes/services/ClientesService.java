@@ -1,5 +1,6 @@
 package com.pizzati.clientes.services;
 
+import com.pizzati.clientes.controller.thymeleaf.PedidoSucursalThymeleafController;
 import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
@@ -43,4 +44,8 @@ public interface ClientesService {
     List<TablaNichoCliente> traerNichosCliente(Long id);
 
     ConsultaCliente obtenerInfoClientesModifica(Long idcliente, int cia);
+
+    Page<ClientesResponse> findAllByCiaAndRtnContainingOrCiaAndNombreContaining(Integer cia, String busqueda, Pageable page);
+
+    ClientesResponse saveClienteRtn(PedidoSucursalThymeleafController.DetalleCliente detalleCliente, Integer cia);
 }

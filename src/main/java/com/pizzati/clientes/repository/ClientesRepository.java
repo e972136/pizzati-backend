@@ -21,4 +21,8 @@ public interface ClientesRepository extends JpaRepository<Clientes, Long> {
     Page<Clientes> findAllByCiaAndLimiteGreaterThan(int cia, BigDecimal minimo, Pageable page);
 
     Page<Clientes> findAllByCiaAndNombreContaining(int cia, String busqueda, Pageable page);
+
+    Page<Clientes> findAllByCiaAndRtnContainingOrCiaAndNombreContaining(Integer cia, String busqueda, Integer cia1, String busqueda1, Pageable page);
+
+    Clientes findByRtnAndNombreAndCia(String rtnCliente,String nombreCliente, Integer cia);
 }
