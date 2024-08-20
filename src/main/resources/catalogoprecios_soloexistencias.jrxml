@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="null" language="groovy" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a1dac495-57e2-433e-813e-8aeae73df132">
+	<property name="ireport.zoom" value="0.8467108950806683"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="existencia" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="user" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="Fecha" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="com" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="mostrarexistencia" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="mostrarcosto" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="nivel" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="img" class="java.io.InputStream">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT p.idproducto, p.codigo, p.descripcion, (p.existencia-p.reserva) as existencia, p.costoenletras, p.precio1,p.precio2,p.precio3,p.precio4,p.precio5, c.company, ca.categoria, sc.subcategoria FROM producto p INNER JOIN company c ON c.id_company = p.cia inner join subcategoria sc on (sc.codsubcategoria=p.idsubcategoria and sc.idcategoria=p.idcategoria) inner join categoria ca on p.idcategoria=ca.codcategoria WHERE p.cia =$P!{com} and (p.existencia-p.reserva)>0 order by p.idcategoria, p.idsubcategoria;]]>
+	</queryString>
+	<field name="idproducto" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="codigo" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="descripcion" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="existencia" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="costoenletras" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="precio1" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="precio2" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="precio3" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="precio4" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="precio5" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="company" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="categoria" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="subcategoria" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<group name="grupos">
+		<groupExpression><![CDATA[$F{categoria}]]></groupExpression>
+		<groupHeader>
+			<band height="20">
+				<textField>
+					<reportElement x="4" y="0" width="285" height="20" uuid="46c9daf0-1483-46ec-9402-4d7cd2525ad4"/>
+					<textElement>
+						<font isBold="true" isItalic="true" isUnderline="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{categoria}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="subgrupos">
+		<groupExpression><![CDATA[$F{subcategoria}]]></groupExpression>
+		<groupHeader>
+			<band height="22">
+				<textField>
+					<reportElement x="70" y="0" width="365" height="20" uuid="e2f491f0-5390-44a5-94a2-f52385c89510"/>
+					<textElement>
+						<font isBold="true" isItalic="true" isUnderline="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{subcategoria}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="119" splitType="Stretch">
+			<rectangle radius="10">
+				<reportElement x="0" y="6" width="752" height="91" uuid="152b868a-adcf-4671-9821-43933a632985"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="4" y="71" width="49" height="20" uuid="165cbc8e-a382-4687-a1db-4100cb6bc0c5"/>
+				<text><![CDATA[FECHA:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="616" y="71" width="100" height="20" uuid="080174c9-54c6-4000-a48e-dd9dabaae1f5"/>
+				<textFieldExpression><![CDATA[$P{user}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="524" y="71" width="92" height="20" uuid="438d0463-2705-4248-9cc5-f1fd0b8433fe"/>
+				<text><![CDATA[GENERADO POR:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="54" y="71" width="289" height="20" uuid="da9a8095-c816-456b-b39b-3c3952167c0a"/>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement x="0" y="41" width="664" height="27" backcolor="#0E1E6C" uuid="71379329-16f7-407c-9a11-b1dbee0f9ad0"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<textField>
+				<reportElement x="3" y="44" width="369" height="22" forecolor="#FFFFFF" uuid="21d553a7-980d-4008-baed-2814f847e4bc"/>
+				<textElement markup="none">
+					<font fontName="Serif" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{company}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="4" y="10" width="488" height="28" uuid="b8804827-f708-4706-a051-69d39fc2564b"/>
+				<textElement>
+					<font fontName="Serif" size="20"/>
+				</textElement>
+				<text><![CDATA[CATALOGO GENERAL DE PRECIOS]]></text>
+			</staticText>
+			<image>
+				<reportElement x="679" y="10" width="69" height="43" uuid="20cb240f-1831-4e44-81e3-65856ebbfc60"/>
+				<imageExpression><![CDATA[$P{img}]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement x="0" y="97" width="752" height="16" uuid="d6ccb5a6-a623-4c86-a92a-c7264c9f4e83"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[SOLO EXISTENCIAS, TODOS LOS GRUPOS Y SUBGRUPOS]]></text>
+			</staticText>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="33" splitType="Stretch">
+			<staticText>
+				<reportElement x="10" y="3" width="39" height="20" uuid="b81ef5ae-1c06-4e89-8084-7315aea980be"/>
+				<textElement>
+					<font fontName="Serif" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="52" y="3" width="115" height="20" uuid="c2cb4ece-af0d-4c4c-b860-9b1adb524122"/>
+				<textElement>
+					<font fontName="Serif" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[CODIGO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="167" y="2" width="262" height="20" uuid="f3eb4080-dd07-4334-b391-fe2c465e4d79"/>
+				<textElement>
+					<font fontName="Serif" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[DESCRIPCION]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="431" y="3" width="36" height="20" uuid="5d8ff835-ad3e-4969-abda-4a8474bf01e6">
+					<printWhenExpression><![CDATA[$P{mostrarexistencia}.equals( "1" )]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[HAY]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="468" y="3" width="46" height="20" uuid="4c2fd62a-1597-4a11-8f5c-42877290e65b">
+					<printWhenExpression><![CDATA[$P{mostrarcosto}.equals( "1" )]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[COSTO LETRAS]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="22" width="752" height="1" uuid="2ce1191a-5543-4c04-9638-367603478c93"/>
+			</line>
+			<staticText>
+				<reportElement x="514" y="3" width="46" height="20" uuid="ed34f74a-3c8b-41db-b236-9820f492c4be"/>
+				<textElement>
+					<font fontName="Serif" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[PRECIO1]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="560" y="3" width="46" height="20" uuid="c2302b4f-e3a5-40b0-aa36-14fc368a88bd">
+					<printWhenExpression><![CDATA[Integer.parseInt($P{nivel}) > 1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[PRECIO2]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="606" y="3" width="46" height="20" uuid="b02f540c-e23d-4d3d-868a-442ec316e34f">
+					<printWhenExpression><![CDATA[Integer.parseInt($P{nivel}) > 2]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[PRECIO3]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="652" y="3" width="46" height="20" uuid="b804568c-4c21-47f4-981e-b0ceeda17abf">
+					<printWhenExpression><![CDATA[Integer.parseInt($P{nivel}) > 3]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[PRECIO4]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="698" y="3" width="46" height="20" uuid="c0507b3f-09b1-44dd-aa58-a61b23b59d0c">
+					<printWhenExpression><![CDATA[Integer.parseInt($P{nivel}) > 4]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif" isBold="true" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[PRECIO5]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="22" splitType="Stretch">
+			<textField>
+				<reportElement x="10" y="1" width="39" height="20" uuid="d42e11d0-8285-4fcb-b3c7-1040c49432b1"/>
+				<textElement>
+					<font fontName="Serif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{idproducto}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="52" y="1" width="115" height="20" uuid="7bdae94d-edc0-4885-a86a-c86b6af3165e"/>
+				<textElement>
+					<font fontName="Serif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="167" y="1" width="262" height="20" uuid="207c1035-7f66-401c-8225-aa387b4ca2b0"/>
+				<textElement>
+					<font fontName="Serif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{descripcion}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="431" y="1" width="36" height="20" uuid="78c63953-4b54-4e99-8a73-79ddda107e0e">
+					<printWhenExpression><![CDATA[$P{mostrarexistencia}.equals( "1" )]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{existencia}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="468" y="1" width="46" height="20" uuid="070d381d-7a4b-41f3-924b-01658a1c0416">
+					<printWhenExpression><![CDATA[$P{mostrarcosto}.equals( "1" )]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{costoenletras}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="514" y="1" width="46" height="20" uuid="21fc7115-20d6-4b38-9862-9d0ddafa5e66"/>
+				<textElement>
+					<font fontName="Serif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{precio1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="560" y="1" width="46" height="20" uuid="35cf5e68-f8d2-4cd8-8ca8-2d5207141d80">
+					<printWhenExpression><![CDATA[Integer.parseInt($P{nivel}) > 1]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{precio2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="606" y="1" width="46" height="20" uuid="3d42f76c-e80d-4286-a044-8fe46528eb87">
+					<printWhenExpression><![CDATA[Integer.parseInt($P{nivel}) > 2]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{precio3}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="652" y="1" width="46" height="20" uuid="f14e7149-344e-4fb6-9db1-c7c353bcc077">
+					<printWhenExpression><![CDATA[Integer.parseInt($P{nivel}) > 3]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{precio4}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="698" y="1" width="46" height="20" uuid="b063737b-4786-4f92-bd6d-b7e919733660">
+					<printWhenExpression><![CDATA[Integer.parseInt($P{nivel}) > 4]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Serif"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{precio5}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement x="10" y="0" width="49" height="20" uuid="cf6925ab-4b72-4664-b99a-7660923f3c24"/>
+				<text><![CDATA[Página #]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="60" y="0" width="100" height="20" uuid="6416ee21-f995-4f47-b73f-150f6ccaf1ff"/>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy h.mm a">
+				<reportElement x="467" y="0" width="100" height="20" uuid="c7ffaaad-ba68-4305-9867-5b5f2fa48a7e"/>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="42" splitType="Stretch"/>
+	</summary>
+</jasperReport>

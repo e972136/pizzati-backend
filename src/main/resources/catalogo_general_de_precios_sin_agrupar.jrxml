@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="null" language="groovy" pageWidth="612" pageHeight="792" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="41090f03-2eb4-4f2a-ac60-754ca13be70a">
+	<property name="ireport.zoom" value="1.1000000000000083"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="img" class="java.io.InputStream">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="company" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="user" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="cia" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select p.codigo,p.descripcion,(p.existencia-p.reserva) as existencia,p.precio1,p.precio2,p.precio3 from producto p where p.cia=$P{cia} and (p.existencia-p.reserva)>0 order by p.descripcion asc]]>
+	</queryString>
+	<field name="codigo" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="descripcion" class="java.lang.String">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="existencia" class="java.lang.Integer">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="precio1" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="precio2" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<field name="precio3" class="java.math.BigDecimal">
+		<fieldDescription><![CDATA[]]></fieldDescription>
+	</field>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="92" splitType="Stretch">
+			<rectangle radius="10">
+				<reportElement x="2" y="0" width="570" height="91" uuid="a44e43a4-2310-414b-a45b-515279521a86"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="2" y="35" width="442" height="27" backcolor="#0E1E6C" uuid="7d75a3d3-aee7-4b67-ab69-2b9bee482cea"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="352" y="65" width="92" height="20" uuid="281be6a7-2447-4840-b345-31399fb423b4"/>
+				<text><![CDATA[GENERADO POR:]]></text>
+			</staticText>
+			<image>
+				<reportElement x="498" y="4" width="69" height="43" uuid="11a60848-cc68-4e90-a78f-54471581ad05"/>
+				<imageExpression><![CDATA[$P{img}]]></imageExpression>
+			</image>
+			<textField>
+				<reportElement x="5" y="38" width="369" height="22" forecolor="#FFFFFF" uuid="e8109d52-9b50-4df0-986e-b608d5a0d9e0"/>
+				<textElement markup="none">
+					<font fontName="Serif" size="14"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{company}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="56" y="65" width="289" height="20" uuid="b785d71e-534b-4270-9d0a-14e002838ab5"/>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="444" y="65" width="100" height="20" uuid="d341ca92-f0e3-4feb-bc5f-ab996d5fc64d"/>
+				<textFieldExpression><![CDATA[$P{user}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="6" y="65" width="49" height="20" uuid="edd9378f-efe2-48b4-8181-25c08da106ef"/>
+				<text><![CDATA[FECHA:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="6" y="4" width="488" height="28" uuid="7d6e8c34-19d3-4b73-b34d-edabe2c204e9"/>
+				<textElement>
+					<font fontName="Serif" size="20"/>
+				</textElement>
+				<text><![CDATA[CATALOGO GENERAL DE PRECIOS]]></text>
+			</staticText>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="22" splitType="Stretch">
+			<staticText>
+				<reportElement x="4" y="0" width="135" height="20" uuid="e3754953-7264-47fd-bfe2-00158b74ea9c"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[CÓDIGO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="139" y="0" width="198" height="20" uuid="e40dfa12-44f5-4475-a51c-fea9636d42d7"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[DESCRIPCIÓN]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="337" y="0" width="39" height="20" uuid="34f88593-54cb-459a-825a-6aa6b1c4233c"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[HAY]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="378" y="0" width="66" height="20" uuid="8ba5e891-7031-493a-be7f-fd961dffdd53"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[PRECIO 1]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="444" y="0" width="63" height="20" uuid="787807d9-9a93-4605-ba86-2906183b7869"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[PRECIO 2]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="507" y="0" width="63" height="20" uuid="2c0f4d74-3059-4f86-9db9-52806722f5ec"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[PRECIO 3]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="19" splitType="Stretch">
+			<textField>
+				<reportElement x="337" y="-2" width="39" height="15" uuid="0303f853-d287-4145-8bb9-4ca20036557d"/>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{existencia}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="378" y="-2" width="66" height="15" uuid="487f77f3-ff9d-4943-8a21-8b94cc07ea76"/>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{precio1}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="444" y="-2" width="63" height="15" uuid="e23df40e-885d-4251-a844-8fad7c056602"/>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{precio2}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="507" y="-2" width="63" height="15" uuid="e681b817-eeb3-4027-84a3-27c78e286619"/>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{precio3}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToBandHeight" x="5" y="-2" width="135" height="21" uuid="8be9d054-4811-42f6-a8f2-0b27e9abf4c4"/>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement stretchType="RelativeToBandHeight" x="139" y="-2" width="198" height="21" uuid="9a3b537a-d674-4e2c-9ee4-932f7fd2ce89"/>
+				<textElement textAlignment="Center">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{descripcion}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="13" splitType="Stretch">
+			<textField>
+				<reportElement x="2" y="-1" width="80" height="13" uuid="e204daf5-9dcc-4bcd-8063-6cac5462c39c"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Página "+$V{PAGE_NUMBER}+" de"]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report">
+				<reportElement x="82" y="-1" width="40" height="13" uuid="21742864-4b0d-4dd0-a094-ebb15a07d75b"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[" " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="470" y="-1" width="100" height="13" uuid="24bd8c68-97fe-4f80-a098-9fb7fa869985"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+</jasperReport>
