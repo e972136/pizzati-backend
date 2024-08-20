@@ -330,12 +330,24 @@ public class PedidoSucursalThymeleafController {
     public ModelAndView ventaRtn(
             @PageableDefault(size = 10,sort = "id",direction  = Sort.Direction.DESC) Pageable page,
             @RequestParam(required = false) String busqueda,
-            HttpServletRequest request
+            HttpServletRequest request,
+            RedirectAttributes redirectAttrs
     ){
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {
             return new ModelAndView("redirect:/sucursal");
         }
+
+        BigDecimal total = obtenerCarrito(request).stream().map(ProductoSolicitudTh::total).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
+
+        ValoresFactura v = valoresFactura(total);
+
+
+        if(v.total().equals(BigDecimal.ZERO)){
+            mensajeErrorDetalle(redirectAttrs,"No hay productos!",TipoMensaje.WARNING);
+            return new ModelAndView("redirect:/sucursal/crearPedido");
+        }
+
 
         ModelAndView mav = new ModelAndView("./sucursal/pedidos-clientes-rtn");
         Page<ClientesResponse> clientes = null;
@@ -350,9 +362,6 @@ public class PedidoSucursalThymeleafController {
         mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 1, "", ""));
         mav.addObject("detalleCliente", DetalleCliente.of("", ""));
 
-        BigDecimal total = obtenerCarrito(request).stream().map(ProductoSolicitudTh::total).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
-
-        ValoresFactura v = valoresFactura(total);
         mav.addObject("totalFactura", cambioFormatoAEstandar(v.total().toString()));
         mav.addObject("subTotal", cambioFormatoAEstandar(v.subTotal().toString()));
         mav.addObject("isv", cambioFormatoAEstandar(v.isv().toString()));
@@ -360,30 +369,35 @@ public class PedidoSucursalThymeleafController {
         return mav;
     }
 
-    /*
+
     @GetMapping("/venta-credito")
     public ModelAndView ventaCredito(
             @PageableDefault(size = 10,sort = "id",direction  = Sort.Direction.DESC) Pageable page,
             @RequestParam(required = false) String busqueda,
-            HttpServletRequest request
+            HttpServletRequest request,
+            RedirectAttributes redirectAttrs
     ){
 
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {
-            return new ModelAndView("redirect:/pedido");
+            return new ModelAndView("redirect:/sucursal");
         }
 
-        ModelAndView mav = new ModelAndView("./cliente/clientes-venta-credito");
+        ModelAndView mav = new ModelAndView("./sucursal/pedidos-clientes-venta-credito");
 
         BigDecimal total = obtenerCarrito(request).stream().map(ProductoSolicitudTh::total).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
         ValoresFactura v = valoresFactura(total);
 
+        if(v.total().equals(BigDecimal.ZERO)){
+            mensajeErrorDetalle(redirectAttrs,"No hay productos!",TipoMensaje.WARNING);
+            return new ModelAndView("redirect:/sucursal/crearPedido");
+        }
 
         Page<ClientesResponse> clientes = null;
         if(isNull(busqueda) || busqueda.isEmpty() ){
-            clientes = clientesservice.findClientesCreditoByCia(cia,page);
+            clientes = clientesService.findClientesCreditoByCia(cia,page);
         }else{
-            clientes = clientesservice.findClientesCreditoByCiaAndBusqueda(cia,busqueda,page);
+            clientes = clientesService.findClientesCreditoByCiaAndBusqueda(cia,busqueda,page);
         }
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
@@ -396,7 +410,7 @@ public class PedidoSucursalThymeleafController {
 
         return mav;
     }
-     */
+
 
     @PostMapping("/detalle-final")
     public ModelAndView guardarCarrito(
@@ -416,9 +430,6 @@ public class PedidoSucursalThymeleafController {
 
         if (detalleFinal.getIdVendedor() == -1) {
             mensajeErrorDetalle(redirectAttrs,"Debe elegir un vendedor!",TipoMensaje.WARNING);
-//            *redirectAttrs
-//                    .addFlashAttribute("mensaje", "Debe elegir un vendedor!")
-//                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
             return mav;
         }
 
@@ -428,9 +439,6 @@ public class PedidoSucursalThymeleafController {
 
         if (carrito.isEmpty()) {
             mensajeErrorDetalle(redirectAttrs,"No hay productos elegidos!",TipoMensaje.INFO);
-//            redirectAttrs
-//                    .addFlashAttribute("mensaje", "No hay productos elegidos!")
-//                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
             return mav;
         }
 
@@ -442,15 +450,9 @@ public class PedidoSucursalThymeleafController {
             String format = MessageFormat.format("/sucursal/reportes/orden/{0}/{1}/{2}", guardado.pedido()+"", guardado.usuario(), guardado.cia());
             mav.addObject("url",format);
             mensajeErrorDetalle(redirectAttrs,"Exito!",TipoMensaje.SUCCESS);
-//            redirectAttrs
-//                    .addFlashAttribute("mensaje", "Exito!")
-//                    .addFlashAttribute("clase", TipoMensaje.SUCCESS.getData());
             guardarCarrito(new ArrayList<>(), request);
         }else {
             mensajeErrorDetalle(redirectAttrs, guardado.errores().toString(),TipoMensaje.WARNING);
-//            redirectAttrs
-//                    .addFlashAttribute("mensaje", guardado.toString())
-//                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
         }
 
         return mav;

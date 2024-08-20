@@ -56,7 +56,7 @@
         <button class="btn btn-primary" type="submit" id="button-addon1">
             <i class="fa fa-search"></i>
         </button>
-        <input type="text" name="busqueda" class="form-control" placeholder="Buscar por IDENTIDAD o NOMBRE"
+        <input type="text" name="busqueda" class="form-control color-fondo" placeholder="Buscar por IDENTIDAD o NOMBRE"
                th:value="${param.busqueda}">
     </div>
 </form>
@@ -100,7 +100,7 @@
     <tbody>
     <tr th:each="cliente: ${clientes}">
 
-        <td th:text="${cliente.rtn +' '+cliente.id}" class="col-2"></td>
+        <td th:text="${cliente.rtn}" class="col-2"></td>
         <td th:text="${cliente.nombre}" class="col-4" id="rtn_nombre"></td>
 
         <td class="col-2">
@@ -168,7 +168,7 @@
 
                     <div class="form-group">
                         <label for="nombreCliente">Nombre cliente</label>
-                        <input th:field="*{nombreCliente}" type="text" class="form-control" id="nombreCliente"
+                        <input th:field="*{nombreCliente}" type="text" class="form-control color-fondo" id="nombreCliente"
                                required>
                     </div>
 
@@ -216,7 +216,7 @@
 
                     <div class="form-group">
                         <label for="vendedor">Vendedor</label>
-                        <select th:field="*{idVendedor}" class="form-control" name="" id="vendedor" th:required="true">
+                        <select th:field="*{idVendedor}" class="form-control color-fondo" name="" id="vendedor" th:required="true">
                             <option value="">Seleccione un vendedor</option>
                             vendedores
                             <option th:each="option : ${vendedores}" th:value="${option.id}"
@@ -226,12 +226,12 @@
 
                     <div class="form-group">
                         <label for="Usuario">Usuario</label>
-                        <input th:field="*{Usuario}" type="text" class="form-control" id="Usuario" required>
+                        <input th:field="*{Usuario}" type="text" class="form-control color-fondo" id="Usuario" required>
                     </div>
 
                     <div class="form-group">
                         <label for="clave">Clave</label>
-                        <input th:field="*{clave}" type="password" class="form-control" id="clave" required>
+                        <input th:field="*{clave}" type="password" class="form-control color-fondo" id="clave" required>
                     </div>
 
                 </div>

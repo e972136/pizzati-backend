@@ -417,11 +417,13 @@ public class ClientesServiceImpl implements ClientesService {
         clientes = Clientes.builder()
                 .cia(cia)
                 .rtn(detalleCliente.getRtnCliente())
-                .ciudad(6)
+                .ciudad(9)
                 .departamento(1)
                 .usuarioingreso(8383)
                 .nombre(detalleCliente.getNombreCliente())
                 .estado(1)
+                .limite(BigDecimal.TEN)
+                .saldo(BigDecimal.ZERO)
                 .build();
         Clientes save = clientesRepository.save(clientes);
         return ClientesResponse.fromEntity(save);
