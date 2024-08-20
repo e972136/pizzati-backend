@@ -48,4 +48,6 @@ public interface ClientesService {
     Page<ClientesResponse> findAllByCiaAndRtnContainingOrCiaAndNombreContaining(Integer cia, String busqueda, Pageable page);
 
     ClientesResponse saveClienteRtn(PedidoSucursalThymeleafController.DetalleCliente detalleCliente, Integer cia);
+
+    boolean updateClientesWeb(Long id, ClientesWebDao clientesResponseWeb);
 }

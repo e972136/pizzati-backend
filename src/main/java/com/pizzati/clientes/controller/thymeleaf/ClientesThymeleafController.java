@@ -1,8 +1,10 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
+import com.pizzati.clientes.entity.Ciudad;
+import com.pizzati.clientes.entity.Departamento;
+import com.pizzati.clientes.entity.Gira;
 import com.pizzati.clientes.entity.dao.*;
-import com.pizzati.clientes.services.ClientesService;
-import com.pizzati.clientes.services.VendedorService;
+import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.LoggerColor;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -29,9 +31,18 @@ public class ClientesThymeleafController {
     private final ClientesService clientesservice;
     private final VendedorService vendedorService;
 
-    public ClientesThymeleafController(ClientesService clientesservice, VendedorService vendedorService) {
+    private final GiraService giraService;
+
+    private final DepartamentoService departamentoService;
+
+    private final CiudadeService ciudadeService;
+
+    public ClientesThymeleafController(ClientesService clientesservice, VendedorService vendedorService, GiraService giraService, DepartamentoService departamentoService, CiudadeService ciudadeService) {
         this.clientesservice = clientesservice;
         this.vendedorService = vendedorService;
+        this.giraService = giraService;
+        this.departamentoService = departamentoService;
+        this.ciudadeService = ciudadeService;
     }
 
 
@@ -71,11 +82,24 @@ public class ClientesThymeleafController {
     }
 
     @GetMapping("/editar/{id}")
-    public ModelAndView editarClienteFormulario(@PathVariable Long id
+    public ModelAndView editarClienteFormulario(
+            @PathVariable Long id
 //            , Model modelo
     ){
         ModelAndView mav = new ModelAndView("./cliente/clientesEditar");
-        mav.addObject("cliente",clientesservice.findById(id).orElse(null));
+
+        ClientesWebDao clientesResponse = clientesservice.findById(id)
+                .map(e->ClientesWebDao.of(e.getId(),e.getNombre(),e.getRtn(),e.getDireccion(),e.getGira(),e.getDepartamento(),e.getCiudad(),e.getLimite(),e.getCia()))
+                .orElse(null);
+        List<Departamento> departamentos = departamentoService.findAll();
+        List<Ciudad> ciudades = ciudadeService.findAllByIdDepartamento(clientesResponse.getDepartamento());
+        List<Gira> giras = giraService.findAllByCia(clientesResponse.getCia());
+
+        mav.addObject("giras", giras);
+        mav.addObject("departamentos", departamentos);
+        mav.addObject("cliente",clientesResponse);
+        mav.addObject("ciudades",ciudades);
+        //guardar , guardar y regresar, regresar
         return mav;
     }
 
@@ -115,13 +139,17 @@ public class ClientesThymeleafController {
         return mav;
     }
 
-//    @PostMapping("/editar/{id}")
-//    public String editarClienteAccion(@PathVariable Long id,@ModelAttribute("cliente") ClientesRequest cliente){
-//        System.out.println(cliente);
-//        System.out.println(id);
-//        clientesservice.updateClientes(id,cliente);
-//        return "redirect:/"+cliente.getCia();
-//    }
+    @PostMapping("/guardar/{id}")
+    public ModelAndView editarClienteAccion(
+            @PathVariable Long id,
+            @ModelAttribute("cliente") ClientesWebDao cliente
+    ){
+        log.infoRed(cliente.toString());
+        log.infoRed("id:"+id);
+        clientesservice.updateClientesWeb(id,cliente);
+        return new ModelAndView("redirect:/cliente/editar/"+id);
+
+    }
 
 
 //    @GetMapping("/crear/{cia}")
@@ -156,4 +184,5 @@ public class ClientesThymeleafController {
 
         request.getSession().setAttribute("carrito", carrito);
     }
+
 }

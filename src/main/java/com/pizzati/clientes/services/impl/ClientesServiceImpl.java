@@ -429,6 +429,28 @@ public class ClientesServiceImpl implements ClientesService {
         return ClientesResponse.fromEntity(save);
     }
 
+    @Override
+    public boolean updateClientesWeb(Long id, ClientesWebDao clientesResponseWeb) {
+        Clientes x=clientesRepository.findById(id).get();
+
+        x.setNombre(clientesResponseWeb.getNombre());
+        x.setRtn(clientesResponseWeb.getRtn());
+        x.setDireccion(clientesResponseWeb.getDireccion());
+        x.setGira(clientesResponseWeb.getGira());
+        x.setDepartamento(clientesResponseWeb.getDepartamento());
+        x.setCiudad(clientesResponseWeb.getCiudad());
+        x.setLimite(clientesResponseWeb.getLimite());
+
+        try {
+            x = clientesRepository.save(x);
+        }catch (Exception e){
+            log.infoRed(e.getMessage());
+            return false;
+        }
+
+        return true;
+    }
+
 //    @Data
 //    @AllArgsConstructor
 //    @NoArgsConstructor
