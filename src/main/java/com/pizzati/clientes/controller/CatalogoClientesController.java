@@ -151,5 +151,65 @@ public class CatalogoClientesController {
                 .body(new FileSystemResource(file));
 
     }
+    @GetMapping("reportes/catalogopreciossoloexistencia/{cia}/{us}")
+    public ResponseEntity<FileSystemResource> generateReportOfPrices(@PathVariable int cia, @PathVariable int us) throws JRException, SQLException, IOException {
+        log.infoGreen(reportPath);
+        us=usuarioService.getIdVendedor(us).getVendedorid();
+
+        cobrosService.generateReportOfPrices(cia,us) ;
+        String filename = "catalogoprecios_soloexistencias.pdf";
+        String filePath = reportPath + filename;
+
+        File file = new File(filePath);
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename);
+        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(file.length())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new FileSystemResource(file));
+
+    }
+
+
+    @GetMapping("reportes/catalogopreciossoloexistenciasinagrupar/{cia}/{us}")
+    public ResponseEntity<FileSystemResource> generateReportOfPrices_NoAgrupate(@PathVariable int cia, @PathVariable int us) throws JRException, SQLException, IOException {
+        log.infoGreen(reportPath);
+        us=usuarioService.getIdVendedor(us).getVendedorid();
+
+        cobrosService.generateReportOfPricesNoAgrupate(cia,us) ;
+        String filename = "catalogoprecios_soloexistencias_sin_agrupar.pdf";
+        String filePath = reportPath + filename;
+
+        File file = new File(filePath);
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename);
+        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(file.length())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new FileSystemResource(file));
+
+    }
+    @GetMapping("reportes/transacciones_cliente/{company}/{idcliente}/{usuario}")
+    public ResponseEntity<FileSystemResource> generateTransactionClient(@PathVariable int company, @PathVariable int idcliente, @PathVariable int usuario) throws JRException, SQLException, IOException {
+        log.infoGreen(reportPath);
+        usuario=usuarioService.getIdVendedor(usuario).getVendedorid();
+        cobrosService.generateTransactionClient(company,idcliente,usuario) ;
+        String filename = "transacciones_cliente.pdf";
+        String filePath = reportPath + filename;
+
+        File file = new File(filePath);
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filename);
+        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_PDF_VALUE);
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentLength(file.length())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new FileSystemResource(file));
+    }
 
 }

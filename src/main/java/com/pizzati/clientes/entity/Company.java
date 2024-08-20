@@ -22,5 +22,6 @@ public class Company {
     byte[] img;
     int limitefac;
     int limiteci;
+    String abreviatura;
 
 }

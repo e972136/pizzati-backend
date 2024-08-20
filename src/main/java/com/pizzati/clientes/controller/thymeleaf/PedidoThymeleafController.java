@@ -348,7 +348,7 @@ public class PedidoThymeleafController {
             @PathVariable int cia
 
     ) throws JRException, SQLException, IOException {
-        cobrosService.generateOrder(pedido,us,cia) ;
+        cobrosService.generateOrder1(pedido,us,cia) ;
         String filename = "orden.pdf";
         String filePath = reportPath + filename;
         File file = new File(filePath);

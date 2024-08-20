@@ -23,6 +23,7 @@ public class VistaFacturasPendientes {
     String numerofactura;
     BigDecimal total;
     BigDecimal saldo;
+    BigDecimal mpendiente;
     int idcliente;
     int tipo;
     String fechafactura;

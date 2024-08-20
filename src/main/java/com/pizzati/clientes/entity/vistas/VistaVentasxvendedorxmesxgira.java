@@ -24,6 +24,7 @@ public class VistaVentasxvendedorxmesxgira {
     int idvendedor;
     String vendedor;
     BigDecimal totalmensual;
+    String mensaje;
     int cia;
 
 }

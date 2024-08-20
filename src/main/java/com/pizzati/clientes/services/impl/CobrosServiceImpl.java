@@ -21,6 +21,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -105,6 +106,36 @@ public class CobrosServiceImpl implements CobrosService {
         }
         return "exito";
     }
+    public String generateOrder1(int pedido, int us, int cia) throws JRException, IOException, SQLException {
+        log.infoBlue(reportPath);
+        String path = reportPath;
+        File file = ResourceUtils.getFile("classpath:orden_pedido_contometro1.jrxml");
+        Map<String, Object> p = new HashMap<>();
+        p.put("pedido", "" + pedido);
+        p.put("cia", "" + cia);
+        p.put("us", us);
+        p.put("company", companyRepository.findById(cia).get().getCompany());
+        if (pedidoRepository.findById(pedido).get().getFirma() == null){
+            p.put("img", null);
+        }
+        else{
+            p.put("img", new ByteArrayInputStream(pedidoRepository.findById(pedido).get().getFirma()));
+        }
+        log.infoBlue("p:" + p);
+        JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
+        try (Connection connection = dataSource.getConnection()) {
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, connection);
+            JasperExportManager.exportReportToPdfFile(jasperPrint, path + "orden.pdf");
+            HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
+            HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
+            int conexionesActivas = poolMXBean.getActiveConnections();
+            log.infoRed("conexionesActivas:" + conexionesActivas);
+        } catch (Exception e) {
+            e.printStackTrace();
+            // Manejar la excepción según sea necesario
+        }
+        return "exito";
+    }
 
     @Override
     public String generateComprasClienteVendedor(String anio, int com, int us) throws FileNotFoundException, JRException {
@@ -126,6 +157,85 @@ public class CobrosServiceImpl implements CobrosService {
         try (Connection connection = dataSource.getConnection()) {
             JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, connection);
             JasperExportManager.exportReportToPdfFile(jasperPrint, path + "clientes_compras.pdf");
+            HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
+            HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
+            int conexionesActivas = poolMXBean.getActiveConnections();
+            log.infoRed("conexionesActivas:" + conexionesActivas);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "exito";
+    }
+    @Override
+    public String generateReportOfPrices(int cia,int us) throws FileNotFoundException, JRException{
+        log.infoBlue(reportPath);
+        String path = reportPath;
+        File file = ResourceUtils.getFile("classpath:catalogoprecios_soloexistencias.jrxml");
+        Map<String, Object> p = new HashMap<>();
+        p.put("com", "" + cia);
+        p.put("existencia", "" + 0);
+        p.put("Fecha", "" + LocalDate.now());
+        p.put("mostrarcosto", 0);
+        byte[] logo = companyRepository.findById(cia).get().getImg();
+        p.put("img", new ByteArrayInputStream(logo));
+        p.put("user", vendedorRepository.findById(us).get().getNombreVendedor());
+        p.put("mostrarexistencia", 1);
+        p.put("nivel", 3);
+        log.infoBlue("p:" + p);
+        JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
+        try (Connection connection = dataSource.getConnection()) {
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, connection);
+            JasperExportManager.exportReportToPdfFile(jasperPrint, path + "catalogoprecios_soloexistencias.pdf");
+            HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
+            HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
+            int conexionesActivas = poolMXBean.getActiveConnections();
+            log.infoRed("conexionesActivas:" + conexionesActivas);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "exito";
+    }
+
+    @Override
+    public String generateReportOfPricesNoAgrupate(int cia, int us) throws FileNotFoundException, JRException {
+        log.infoBlue(reportPath);
+        String path = reportPath;
+        File file = ResourceUtils.getFile("classpath:catalogo_general_de_precios_sin_agrupar.jrxml");
+        Map<String, Object> p = new HashMap<>();
+        p.put("cia", "" + cia);
+        byte[] logo = companyRepository.findById(cia).get().getImg();
+        p.put("company", companyRepository.findById(cia).get().getCompany());
+        p.put("img", new ByteArrayInputStream(logo));
+        p.put("user", vendedorRepository.findById(us).get().getNombreVendedor());
+        log.infoBlue("p:" + p);
+        JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
+        try (Connection connection = dataSource.getConnection()) {
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, connection);
+            JasperExportManager.exportReportToPdfFile(jasperPrint, path + "catalogoprecios_soloexistencias_sin_agrupar.pdf");
+            HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
+            HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
+            int conexionesActivas = poolMXBean.getActiveConnections();
+            log.infoRed("conexionesActivas:" + conexionesActivas);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "exito";
+    }
+
+    @Override
+    public String generateTransactionClient(int company, int idcliente, int usuario) throws FileNotFoundException, JRException {
+        log.infoBlue(reportPath);
+        String path = reportPath;
+        File file = ResourceUtils.getFile("classpath:transacciones_cuenta_contometro.jrxml");
+        Map<String, Object> p = new HashMap<>();
+        p.put("company", ""+companyRepository.findById(company).get().getAbreviatura());
+        p.put("idcliente", idcliente);
+        p.put("usuario", vendedorRepository.findById(usuario).get().getNombreVendedor());
+        log.infoBlue("p:" + p);
+        JasperReport jasperReport = JasperCompileManager.compileReport(file.getAbsolutePath());
+        try (Connection connection = dataSource.getConnection()) {
+            JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, p, connection);
+            JasperExportManager.exportReportToPdfFile(jasperPrint, path + "transacciones_cliente.pdf");
             HikariDataSource hikariDataSource = (HikariDataSource) jdbcTemplate.getDataSource();
             HikariPoolMXBean poolMXBean = hikariDataSource.getHikariPoolMXBean();
             int conexionesActivas = poolMXBean.getActiveConnections();
