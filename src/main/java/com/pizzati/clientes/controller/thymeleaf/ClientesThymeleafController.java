@@ -1,11 +1,13 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
 import com.pizzati.clientes.entity.Ciudad;
+import com.pizzati.clientes.entity.Company;
 import com.pizzati.clientes.entity.Departamento;
 import com.pizzati.clientes.entity.Gira;
 import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.LoggerColor;
+import com.pizzati.clientes.utilities.TipoMensaje;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
@@ -14,6 +16,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
@@ -28,6 +31,7 @@ import static java.util.Objects.isNull;
 @RequestMapping("/cliente")
 public class ClientesThymeleafController {
     private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
+    private final CompanyService companyService;
     private final ClientesService clientesservice;
     private final VendedorService vendedorService;
 
@@ -37,7 +41,8 @@ public class ClientesThymeleafController {
 
     private final CiudadeService ciudadeService;
 
-    public ClientesThymeleafController(ClientesService clientesservice, VendedorService vendedorService, GiraService giraService, DepartamentoService departamentoService, CiudadeService ciudadeService) {
+    public ClientesThymeleafController(CompanyService companyService, ClientesService clientesservice, VendedorService vendedorService, GiraService giraService, DepartamentoService departamentoService, CiudadeService ciudadeService) {
+        this.companyService = companyService;
         this.clientesservice = clientesservice;
         this.vendedorService = vendedorService;
         this.giraService = giraService;
@@ -51,6 +56,8 @@ public class ClientesThymeleafController {
     )
     {
         ModelAndView mav = new ModelAndView("./cliente/principal");
+        List<Company> all = companyService.findAll();
+        mav.addObject("companies", all);
         return mav;
     }
 
@@ -59,11 +66,15 @@ public class ClientesThymeleafController {
             @PathVariable int cia,
             @RequestParam(required = false) String busqueda,
             @RequestParam(required = false) String gira,
-            @PageableDefault(size = 20,sort = "nombre",direction = Sort.Direction.ASC) Pageable page
+            @PageableDefault(size = 20,sort = "nombre",direction = Sort.Direction.ASC) Pageable page,
+            HttpServletRequest request
     ){
         log.infoGreen("listarClientes");
 
         ModelAndView mav = new ModelAndView("./cliente/clientes-list");
+        Company company = companyService.findById(cia);
+        request.getSession().setAttribute("cia", cia);
+        request.getSession().setAttribute("ciaNombre", company.getCompany());
 
         Page<ClientesListado> allByCia;
 
@@ -84,8 +95,8 @@ public class ClientesThymeleafController {
     @GetMapping("/editar/{id}")
     public ModelAndView editarClienteFormulario(
             @PathVariable Long id
-//            , Model modelo
     ){
+        log.infoRed("/editar/{id}"+id);
         ModelAndView mav = new ModelAndView("./cliente/clientesEditar");
 
         ClientesWebDao clientesResponse = clientesservice.findById(id)
@@ -109,7 +120,7 @@ public class ClientesThymeleafController {
             @RequestParam(required = false) String busqueda,
             HttpServletRequest request
     ){
-
+        log.infoRed("/venta-credito");
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {
             return new ModelAndView("redirect:/pedido");
@@ -142,11 +153,12 @@ public class ClientesThymeleafController {
     @PostMapping("/guardar/{id}")
     public ModelAndView editarClienteAccion(
             @PathVariable Long id,
-            @ModelAttribute("cliente") ClientesWebDao cliente
+            @ModelAttribute("cliente") ClientesWebDao cliente,
+            RedirectAttributes redirectAttrs
     ){
-        log.infoRed(cliente.toString());
-        log.infoRed("id:"+id);
+        log.infoRed("/guardar/{id}"+cliente.toString());
         clientesservice.updateClientesWeb(id,cliente);
+        mensajeErrorDetalle(redirectAttrs, "Guardado "+cliente.getNombre(), TipoMensaje.WARNING);
         return new ModelAndView("redirect:/cliente/editar/"+id);
 
     }
@@ -183,6 +195,12 @@ public class ClientesThymeleafController {
     private void guardarCarrito(ArrayList<ProductoSolicitudTh> carrito, HttpServletRequest request) {
 
         request.getSession().setAttribute("carrito", carrito);
+    }
+
+    private void mensajeErrorDetalle(RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje) {
+        redirectAttrs
+                .addFlashAttribute("mensaje", mensaje)
+                .addFlashAttribute("clase", tipoMensaje.getData());
     }
 
 }
