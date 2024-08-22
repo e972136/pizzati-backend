@@ -34,7 +34,7 @@
                         <input
                                 id="nombre"
                                 type="text"
-                                class="form-control color-fondo"
+                                class="form-control color-fondo form-control-lg"
                                 name="nombre"
                                 th:field="*{nombre}"
                                 placeholder="Nombre"
@@ -42,74 +42,81 @@
                         />
                     </div>
 
-                    <div class="form-group">
-                        <label for="rtn">RTN</label>
-                        <input
-                                id="rtn"
-                                type="text"
-                                class="form-control color-fondo"
-                                name="RTN"
-                                th:field="*{rtn}"
-                                placeholder="rtn"
-                                required
-                        />
-                    </div>
 
-                    <div class="form-group">
-                        <label for="limite">Limite</label>
-                        <input
-                                id="limite"
-                                type="number"
-                                class="form-control color-fondo"
-                                name="limite"
-                                th:field="*{limite}"
-                                placeholder="limite"
-                                required
-                        />
-                    </div>
 
                     <div class="form-group">
                         <label for="direccion">Direccion</label>
                         <input
                                 id="direccion"
                                 type="text"
-                                class="form-control color-fondo"
+                                class="form-control color-fondo form-control-lg"
                                 name="direccion"
                                 th:field="*{direccion}"
                                 placeholder="direccion"
                                 required
                         />
                     </div>
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="rtn">RTN</label>
+                            <input
+                                    id="rtn"
+                                    type="text"
+                                    class="form-control color-fondo  form-control-lg"
+                                    name="RTN"
+                                    th:field="*{rtn}"
+                                    placeholder="rtn"
+                                    required
+                            />
+                        </div>
 
-                    <div class="form-group">
-                        <label for="gira">Gira</label>
-                        <select th:field="*{gira}" class="form-control color-fondo" name="" id="gira" th:required="true">
-                            <!--                            <option value="">Seleccione un departamento</option>-->
-                            giras
-                            <option th:each="option : ${giras}" th:value="${option.id}"
-                                    th:text="${option.gira}"></option>
-                        </select>
+                        <div class="form-group col-6">
+                            <label for="limite">Limite</label>
+                            <input
+                                    id="limite"
+                                    type="number"
+                                    class="form-control color-fondo  form-control-lg"
+                                    name="limite"
+                                    th:field="*{limite}"
+                                    placeholder="limite"
+                                    required
+                            />
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="departamento">Departamento</label>
-                        <select th:field="*{departamento}" class="form-control color-fondo" name="" id="departamento" th:required="true">
-<!--                            <option value="">Seleccione un departamento</option>-->
-                            departamentos
-                            <option th:each="option : ${departamentos}" th:value="${option.id}"
-                                    th:text="${option.departamento}"></option>
-                        </select>
+
+                    <div class="form-row">
+                        <div class="form-group col-4">
+                            <label for="gira">Gira</label>
+                            <select th:field="*{gira}" class="form-control color-fondo  form-control-lg" name="" id="gira" th:required="true">
+                                <!--                            <option value="">Seleccione un departamento</option>-->
+                                giras
+                                <option th:each="option : ${giras}" th:value="${option.id}"
+                                        th:text="${option.gira}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group col-4">
+                            <label for="departamento">Departamento</label>
+                            <select th:field="*{departamento}" class="form-control color-fondo form-control-lg" name="" id="departamento" th:required="true">
+                                <!--                            <option value="">Seleccione un departamento</option>-->
+                                departamentos
+                                <option th:each="option : ${departamentos}" th:value="${option.id}"
+                                        th:text="${option.departamento}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group col-4">
+                            <label for="ciudad">Ciudad</label>
+                            <select th:field="*{ciudad}" class="form-control color-fondo form-control-lg" name="" id="ciudad" th:required="true">
+                                <option value="">Seleccione ciudad</option>
+                                ciudades
+                                <option th:each="option : ${ciudades}" th:value="${option.id}"
+                                        th:text="${option.ciudad}"></option>
+                            </select>
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="ciudad">Ciudad</label>
-                        <select th:field="*{ciudad}" class="form-control color-fondo" name="" id="ciudad" th:required="true">
-                            <option value="">Seleccione una ciudad</option>
-                            ciudades
-                            <option th:each="option : ${ciudades}" th:value="${option.id}"
-                                    th:text="${option.ciudad}"></option>
-                        </select>
-                    </div>
 
                     <div class="form-group" hidden>
                         <label for="cia">CIA</label>
