@@ -104,12 +104,14 @@ public class ClientesThymeleafController {
                 .orElse(null);
         List<Departamento> departamentos = departamentoService.findAll();
         List<Ciudad> ciudades = ciudadeService.findAllByIdDepartamento(clientesResponse.getDepartamento());
+        List<Ciudad> ciudadesTodas = ciudadeService.findAll();
         List<Gira> giras = giraService.findAllByCia(clientesResponse.getCia());
 
         mav.addObject("giras", giras);
         mav.addObject("departamentos", departamentos);
         mav.addObject("cliente",clientesResponse);
         mav.addObject("ciudades",ciudades);
+        mav.addObject("ciudadesTodas",ciudadesTodas);
         //guardar , guardar y regresar, regresar
         return mav;
     }

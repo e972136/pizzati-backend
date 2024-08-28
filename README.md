@@ -21,3 +21,5 @@
 * [Dependencia maven de Bootstrap](https://stackoverflow.com/questions/58203687/bootstrap-4-styles-not-loaded-using-spring-boot-with-thymeleaf)
 * [Agregar webjar](https://www.baeldung.com/maven-webjars)
 * [Thymeleaf baeldung](https://www.baeldung.com/thymeleaf-in-spring-mvc)
+* [Thymeleaf sourse](https://www.thymeleaf.org/doc/tutorials/3.0/usingthymeleaf.html#introducing-thymeleaf)
+  * [Javascript inline](https://www.thymeleaf.org/doc/tutorials/3.0/usingthymeleaf.html#javascript-inlining)

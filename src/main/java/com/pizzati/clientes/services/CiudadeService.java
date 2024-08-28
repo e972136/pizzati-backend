@@ -9,4 +9,6 @@ import java.util.List;
 public interface CiudadeService {
 
     List<Ciudad> findAllByIdDepartamento(int idDepartamento);
+
+    List<Ciudad> findAll();
 }

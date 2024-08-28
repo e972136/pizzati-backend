@@ -10,7 +10,7 @@
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
     <!--css particular -->
-    <link th:href="@{/style.css}" rel="stylesheet" />
+    <link th:href="@{/style.css}" rel="stylesheet"/>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css"/>
 
@@ -28,7 +28,8 @@
                     <strong th:text="${mensaje}">Success!</strong>
                     <a href="#" class="close" data-dismiss="alert" aria-label="close">×</a>
                 </div>
-                <form th:action="@{/cliente/guardar/{id}(id=${cliente.id})}" th:object="${cliente}" method="POST">
+                <form th:action="@{/cliente/guardar/{id}(id=${cliente.id})}" th:object="${cliente}" method="POST"
+                      id="myForm">
                     <div class="form-group">
                         <label for="nombre">Nombre</label>
                         <input
@@ -38,10 +39,10 @@
                                 name="nombre"
                                 th:field="*{nombre}"
                                 placeholder="Nombre"
+                                onchange="cambioColor(this)"
                                 required
                         />
                     </div>
-
 
 
                     <div class="form-group">
@@ -53,6 +54,7 @@
                                 name="direccion"
                                 th:field="*{direccion}"
                                 placeholder="direccion"
+                                onchange="cambioColor(this)"
                                 required
                         />
                     </div>
@@ -66,6 +68,7 @@
                                     name="RTN"
                                     th:field="*{rtn}"
                                     placeholder="rtn"
+                                    onchange="cambioColor(this)"
                                     required
                             />
                         </div>
@@ -79,6 +82,7 @@
                                     name="limite"
                                     th:field="*{limite}"
                                     placeholder="limite"
+                                    onchange="cambioColor(this)"
                                     required
                             />
                         </div>
@@ -88,7 +92,8 @@
                     <div class="form-row">
                         <div class="form-group col-4">
                             <label for="gira">Gira</label>
-                            <select th:field="*{gira}" class="form-control color-fondo  form-control-lg" name="" id="gira" th:required="true">
+                            <select th:field="*{gira}" class="form-control color-fondo  form-control-lg" name=""
+                                    id="gira" th:required="true" onchange="cambioColor(this)">
                                 <!--                            <option value="">Seleccione un departamento</option>-->
                                 giras
                                 <option th:each="option : ${giras}" th:value="${option.id}"
@@ -98,7 +103,8 @@
 
                         <div class="form-group col-4">
                             <label for="departamento">Departamento</label>
-                            <select th:field="*{departamento}" class="form-control color-fondo form-control-lg" name="" id="departamento" th:required="true">
+                            <select th:field="*{departamento}" class="form-control color-fondo form-control-lg" name=""
+                                    id="departamento" th:required="true" onchange="traerCiudades(this)">
                                 <!--                            <option value="">Seleccione un departamento</option>-->
                                 departamentos
                                 <option th:each="option : ${departamentos}" th:value="${option.id}"
@@ -108,7 +114,8 @@
 
                         <div class="form-group col-4">
                             <label for="ciudad">Ciudad</label>
-                            <select th:field="*{ciudad}" class="form-control color-fondo form-control-lg" name="" id="ciudad" th:required="true">
+                            <select th:field="*{ciudad}" class="form-control color-fondo form-control-lg" name=""
+                                    id="ciudad" th:required="true" onchange="cambioColor(this)">
                                 <option value="">Seleccione ciudad</option>
                                 ciudades
                                 <option th:each="option : ${ciudades}" th:value="${option.id}"
@@ -131,15 +138,17 @@
                     </div>
 
                     <button type="submit" class="btn btn-success btn-lg mr-1">Guardar
-                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" class="bi bi-floppy" viewBox="0 0 16 16">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                             class="bi bi-floppy" viewBox="0 0 16 16">
                             <path d="M11 2H9v3h2z"/>
                             <path d="M1.5 0h11.586a1.5 1.5 0 0 1 1.06.44l1.415 1.414A1.5 1.5 0 0 1 16 2.914V14.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 14.5v-13A1.5 1.5 0 0 1 1.5 0M1 1.5v13a.5.5 0 0 0 .5.5H2v-4.5A1.5 1.5 0 0 1 3.5 9h9a1.5 1.5 0 0 1 1.5 1.5V15h.5a.5.5 0 0 0 .5-.5V2.914a.5.5 0 0 0-.146-.353l-1.415-1.415A.5.5 0 0 0 13.086 1H13v4.5A1.5 1.5 0 0 1 11.5 7h-7A1.5 1.5 0 0 1 3 5.5V1H1.5a.5.5 0 0 0-.5.5m3 4a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5V1H4zM3 15h10v-4.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5z"/>
                         </svg>
                     </button>
 
-<!--                    <button type="button" class="btn btn-success">Guardar y Regresar</button>-->
+                    <!--                    <button type="button" class="btn btn-success">Guardar y Regresar</button>-->
 
-                    <a class="btn btn-danger btn-lg mr-1" th:href="@{'/cliente/cia/'+${cliente.cia}+'?busqueda='+${cliente.nombre}}">
+                    <a class="btn btn-danger btn-lg mr-1"
+                       th:href="@{'/cliente/cia/'+${cliente.cia}+'?busqueda='+${cliente.nombre}}">
                         Regresar
                         <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                              class="bi bi-arrow-return-left" viewBox="0 0 16 16">
@@ -152,5 +161,46 @@
         </div>
     </div>
 </div>
+<script th:inline="javascript">
+    function traerCiudades(este){
+      var user = /*[[${ciudadesTodas}]]*/ null;
+      este.style.backgroundColor = "#fcba03";
+      select = document.getElementById("ciudad");
+      for (let i = select.options.length; i >= 0; i--) {
+        select.remove(i);
+      }
+
+      option = document.createElement("option");
+      option.value = "";
+      option.text = "Seleccione ciudad";
+      select.appendChild(option);
+
+    for (i=0; i < user.length; i++) {
+        if(este.value == user[i].idDepartamento){
+          option = document.createElement("option");
+          option.value = user[i].id;
+          option.text = user[i].ciudad;
+          select.appendChild(option);
+        }
+    }
+  }
+</script>
+<script type="text/javascript">
+
+
+    function cambioColor(este) {
+       /* alert("Hello! I am an alert box!!");*/
+         este.style.backgroundColor = "#fcba03";
+    }
+
+    document.getElementById("myForm").addEventListener("keypress", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+            }
+    });
+
+
+</script>
+
 </body>
 </html>

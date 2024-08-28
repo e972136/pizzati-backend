@@ -20,4 +20,9 @@ public class CiudadServiceImpl implements CiudadeService {
     public List<Ciudad> findAllByIdDepartamento(int idDepartamento) {
         return ciudadRepository.findAllByIdDepartamento(idDepartamento);
     }
+
+    @Override
+    public List<Ciudad> findAll() {
+        return ciudadRepository.findAll();
+    }
 }
