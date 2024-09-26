@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 public interface ClientesRepository extends JpaRepository<Clientes, Long> {
 
@@ -25,4 +26,6 @@ public interface ClientesRepository extends JpaRepository<Clientes, Long> {
     Page<Clientes> findAllByCiaAndRtnContainingOrCiaAndNombreContaining(Integer cia, String busqueda, Integer cia1, String busqueda1, Pageable page);
 
     Clientes findByRtnAndNombreAndCia(String rtnCliente,String nombreCliente, Integer cia);
+
+    List<Clientes> findAllByIdIn(Set<Long> clientesPedido);
 }

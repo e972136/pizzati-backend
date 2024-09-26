@@ -471,5 +471,10 @@ public class PedidoServiceImpl implements PedidoService {
 
         return new DatosGuardado(save.getId(), 1, cia, new ArrayList<>());
     }
+
+    @Override
+    public List<Pedido> findAllIngresadoChequeado() {
+        return pedidoRepository.findAllByEstadoOrEstado(EstadosPedido.INGRESADO.getVal(),EstadosPedido.CHEQUEADO.getVal());
+    }
 }
 

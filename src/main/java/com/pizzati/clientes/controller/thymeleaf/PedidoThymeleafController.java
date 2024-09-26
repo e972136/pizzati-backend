@@ -1,9 +1,8 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
-import com.pizzati.clientes.entity.Company;
-import com.pizzati.clientes.entity.Producto;
-import com.pizzati.clientes.entity.Vendedor;
+import com.pizzati.clientes.entity.*;
 import com.pizzati.clientes.entity.dao.*;
+import com.pizzati.clientes.entity.vistas.VistaPedidosEnSala;
 import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.EstadosPedido;
 import com.pizzati.clientes.utilities.LoggerColor;
@@ -25,9 +24,9 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.text.MessageFormat;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
@@ -49,13 +48,15 @@ public class PedidoThymeleafController {
 
     private final CobrosService cobrosService;
 
+    private final ClientesService clientesService;
 
-    public PedidoThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService, CobrosService cobrosService) {
+    public PedidoThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService, CobrosService cobrosService, ClientesService clientesService) {
         this.pedidoService = pedidoService;
         this.companyService = companyService;
         this.productoService = productoService;
         this.vendedorService = vendedorService;
         this.cobrosService = cobrosService;
+        this.clientesService = clientesService;
     }
 
     @GetMapping()
@@ -66,6 +67,50 @@ public class PedidoThymeleafController {
         return mav;
     }
 
+    @GetMapping("/pedidos")
+    public ModelAndView allPedidos() {
+        ModelAndView mav = new ModelAndView("./pedido/pedidos-chequeo");
+
+        Map<Integer, String> companies = companyService.findAll().stream().collect(Collectors.toMap(Company::getId, Company::getAbreviatura));
+
+        Map<Integer, String> estados = new HashMap<>();
+        estados.put(1,"PENDIENTE");
+        estados.put(3,"CHk/BODEGA");
+
+        Map<Integer, String> vendedores = vendedorService.findAll().stream()
+                .collect(Collectors.toMap(Vendedor::getId, Vendedor::getNombreVendedor));
+
+        List<Pedido> allIngresadoChequeado = pedidoService.findAllIngresadoChequeado();
+
+        Set<Long> clientesPedido = allIngresadoChequeado.stream()
+                .map(p->Long.valueOf(p.getIdcliente()))
+                .collect(Collectors.toSet());
+
+        Map<Long, String> clientesPedidoMap = clientesService.findAllByIdIn(clientesPedido)
+                .stream()
+                .collect(Collectors.toMap(Clientes::getId, Clientes::getNombre));
+
+        List<VistaPedidosEnSala> list = allIngresadoChequeado.stream().map(p -> {
+
+            int cia= p.getCia();
+            String ciaStr = companies.getOrDefault(cia,"XxX");
+            String fechaPedido = p.getFechaingreso().format(DateTimeFormatter.ofPattern("MM/dd HH:mm"));
+            String pedidoNumero = p.getNumeroorden()+"";
+            String cliente = clientesPedidoMap.getOrDefault(Long.valueOf(p.getIdcliente()),"XxX");
+            String vendedor = vendedores.getOrDefault(p.getIdvendedor(),"xXx");
+            String total = cambioFormatoAEstandar(p.getTotal().toString());
+            String estado = estados.getOrDefault(p.getEstado(),"XxX");
+
+            return new VistaPedidosEnSala(
+                    cia,ciaStr,fechaPedido,pedidoNumero,cliente,vendedor,total,estado
+            );
+        }).toList();
+
+        mav.addObject("pedidos", list);
+        mav.addObject("conteo", list.size());
+        mav.addObject("ahora", LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
+        return mav;
+    }
     @GetMapping("/cia")
     public ModelAndView getAllPedidos(
             @RequestParam int cia,

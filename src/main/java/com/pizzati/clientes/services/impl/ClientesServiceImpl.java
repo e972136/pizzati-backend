@@ -451,6 +451,11 @@ public class ClientesServiceImpl implements ClientesService {
         return true;
     }
 
+    @Override
+    public List<Clientes> findAllByIdIn(Set<Long> clientesPedido) {
+        return clientesRepository.findAllByIdIn(clientesPedido);
+    }
+
 //    @Data
 //    @AllArgsConstructor
 //    @NoArgsConstructor

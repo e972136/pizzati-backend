@@ -29,4 +29,6 @@ public interface PedidoService {
     PedidoResponse traerFullPedido(int id, Integer cia);
 
     DatosGuardado guardarPedidoSucursal(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia, int idCliente);
+
+    List<Pedido> findAllIngresadoChequeado();
 }

@@ -1,6 +1,7 @@
 package com.pizzati.clientes.repository;
 
 import com.pizzati.clientes.entity.Pedido;
+import com.pizzati.clientes.utilities.EstadosPedido;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -13,4 +14,6 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
 
 
     List<Pedido> findAllByEstadoAndCiaOrderByIdDesc(int estado, int cia);
+
+    List<Pedido> findAllByEstadoOrEstado(int estadosPedido, int estadosPedido1);
 }

@@ -35,4 +35,9 @@ public class VendedorServiceImpl implements VendedorService {
         log.info("findVentasCia");
         return  vendedorRepository.traerVentas();
     }
+
+    @Override
+    public List<Vendedor> findAll() {
+        return vendedorRepository.findAll();
+    }
 }

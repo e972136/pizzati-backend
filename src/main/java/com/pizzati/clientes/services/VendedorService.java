@@ -11,4 +11,6 @@ public interface VendedorService {
     Vendedor findById(int idvendedor);
 
     List<VendedorVentasDto> findVentasCia(int cia);
+
+    List<Vendedor> findAll();
 }

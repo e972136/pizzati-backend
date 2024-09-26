@@ -12,6 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public interface ClientesService {
     Page<ClientesResponse> findAllByCia(int cia, Pageable page);
@@ -50,4 +51,6 @@ public interface ClientesService {
     ClientesResponse saveClienteRtn(PedidoSucursalThymeleafController.DetalleCliente detalleCliente, Integer cia);
 
     boolean updateClientesWeb(Long id, ClientesWebDao clientesResponseWeb);
+
+    List<Clientes> findAllByIdIn(Set<Long> clientesPedido);
 }
