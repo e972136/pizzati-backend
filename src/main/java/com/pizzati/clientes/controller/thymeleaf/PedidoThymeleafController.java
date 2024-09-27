@@ -74,8 +74,8 @@ public class PedidoThymeleafController {
         Map<Integer, String> companies = companyService.findAll().stream().collect(Collectors.toMap(Company::getId, Company::getAbreviatura));
 
         Map<Integer, String> estados = new HashMap<>();
-        estados.put(1,"PENDIENTE");
-        estados.put(3,"CHk/BODEGA");
+        estados.put(1,"PENDTE");
+        estados.put(3,"CHk/BOD");
 
         Map<Integer, String> vendedores = vendedorService.findAll().stream()
                 .collect(Collectors.toMap(Vendedor::getId, Vendedor::getNombreVendedor));
@@ -108,7 +108,7 @@ public class PedidoThymeleafController {
 
         mav.addObject("pedidos", list);
         mav.addObject("conteo", list.size());
-        mav.addObject("ahora", LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")));
+        mav.addObject("ahora", LocalTime.now().format(DateTimeFormatter.ofPattern("hh:mm a")));
         return mav;
     }
     @GetMapping("/cia")

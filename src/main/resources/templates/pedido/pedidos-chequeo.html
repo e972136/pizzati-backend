@@ -34,17 +34,17 @@
 
     <div class="container-fluid">
         <div class="col">
-            <div class="row mb-1">
-                <div class="form-group col-sm-12 col-md-6 col-lg-6">
-                    <input type="text" name="" id="ahora" th:value="${ahora}" class="form-control form-control-lg fs-1 fw-bold">
+            <div class="row">
+                <div class="form-group col-sm-6 col-md-6 col-lg-6">
+                    <h1 th:text="${ahora}" class="text-center fuente-consola-titulo">x</h1>
                 </div>
-                <div class="form-group col-sm-12 col-md-6 col-lg-6">
-                    <input type="text" name="" id="id" th:value="'Conteo: '+${conteo}" class="form-control form-control-lg fs-1 fw-bold">
+                <div class="form-group col-sm-6 col-md-6 col-lg-6">
+                    <h1 th:text="'Conteo: '+${conteo}" class="text-center fuente-consola-titulo">x</h1>
                 </div>
             </div>
 
             <div class="row">
-                <table class="table table-light table-striped" id="pedidoTabla">
+                <table class="table table-light table-striped table-sm" id="pedidoTabla">
                     <thead>
                         <tr class="table-primary">
                             <th>Cia</th>
@@ -57,14 +57,17 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="pedido: ${pedidos}"  class="fs-4">
+                        <tr th:each="pedido: ${pedidos}"  class="fuente-consola"
+                            th:style="${#strings.equals(#strings.toString(pedido.cia), '1')?'color:#000000' : 'color:#1d8a3a'}">
                             <td th:text="${pedido.ciaStr}"></td>
                             <td th:text="${pedido.fechaPedido}"></td>
                             <td th:text="${pedido.pedidoNumero}"></td>
                             <td th:text="${pedido.cliente}"></td>
                             <td th:text="${pedido.vendedor}"></td>
                             <td th:text="${pedido.total}"></td>
-                            <td th:text="${pedido.estado}"></td>
+                            <td th:text="${pedido.estado}"
+                                th:style="${#strings.equals(#strings.toString(pedido.estado), 'PENDTE')?'color:#000000' : 'color:#f00c17'}"
+                            ></td>
                         </tr>
                     </tbody>
                 </table>
