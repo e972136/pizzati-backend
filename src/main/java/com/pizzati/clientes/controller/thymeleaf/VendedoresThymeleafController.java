@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletRequest;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
 import static java.util.Objects.isNull;
 
 @Controller
@@ -72,7 +74,9 @@ public class VendedoresThymeleafController {
             split = fechaDesde.split("-");
         }
         ventas =  vendedorService.findVentasCia(cia).stream().filter(f->f.getCia()==cia && f.getMes()==Integer.parseInt(split[1]) && f.getPeriodo()==Integer.parseInt(split[0])).toList();
+        BigDecimal reduce = ventas.stream().map(VendedorVentasDto::getVenta).reduce(BigDecimal.ZERO, (subtotal, element) -> subtotal.add(element));
         mav.addObject("list", ventas);
+        mav.addObject("totalVentas", cambioFormatoAEstandar(reduce.toString()));
         return mav;
     }
 
