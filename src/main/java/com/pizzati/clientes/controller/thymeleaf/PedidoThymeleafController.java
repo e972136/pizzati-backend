@@ -4,9 +4,7 @@ import com.pizzati.clientes.entity.*;
 import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.entity.vistas.VistaPedidosEnSala;
 import com.pizzati.clientes.services.*;
-import com.pizzati.clientes.utilities.EstadosPedido;
-import com.pizzati.clientes.utilities.LoggerColor;
-import com.pizzati.clientes.utilities.TipoMensaje;
+import com.pizzati.clientes.utilities.*;
 import net.sf.jasperreports.engine.JRException;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -156,7 +154,8 @@ public class PedidoThymeleafController {
 
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
-        mav.addObject("detalleFinal", InformacionPedido.of(null, "1", -1, 0, "", ""));
+
+        mav.addObject("detalleFinal", InformacionPedido.of(null, CondicionPago.CONTADO.getVal(), -1,  TipoCompra.CP.getVal(), "", ""));
 
         if (codigoProducto != null && !codigoProducto.isEmpty()) {
 
@@ -374,7 +373,7 @@ public class PedidoThymeleafController {
 //                    .addFlashAttribute("clase", TipoMensaje.SUCCESS.getData());
             guardarCarrito(new ArrayList<>(), request);
         }else {
-            mensajeErrorDetalle(redirectAttrs, guardado.toString(),TipoMensaje.WARNING);
+            mensajeErrorDetalle(redirectAttrs, guardado.errores().toString(),TipoMensaje.WARNING);
 //            redirectAttrs
 //                    .addFlashAttribute("mensaje", guardado.toString())
 //                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());

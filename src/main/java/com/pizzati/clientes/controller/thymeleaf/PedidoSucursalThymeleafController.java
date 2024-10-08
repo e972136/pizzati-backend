@@ -6,9 +6,7 @@ import com.pizzati.clientes.entity.Vendedor;
 import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.services.*;
-import com.pizzati.clientes.utilities.EstadosPedido;
-import com.pizzati.clientes.utilities.LoggerColor;
-import com.pizzati.clientes.utilities.TipoMensaje;
+import com.pizzati.clientes.utilities.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -123,7 +121,7 @@ public class PedidoSucursalThymeleafController {
 
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
-        mav.addObject("detalleFinal", InformacionPedido.of(null, "1", -1, 1, "", ""));
+        mav.addObject("detalleFinal", InformacionPedido.of(null, CondicionPago.CONTADO.getVal(), -1, TipoCompra.ORIGINAL.getVal(), "", ""));
         mav.addObject("detalleCliente", DetalleCliente.of("", ""));
 
 
@@ -359,7 +357,7 @@ public class PedidoSucursalThymeleafController {
 
         mav.addObject("clientes",clientes);
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
-        mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 1, "", ""));
+        mav.addObject("detalleFinal", InformacionPedido.of(null, CondicionPago.CONTADO.getVal(), -1, TipoCompra.ORIGINAL.getVal(), "", ""));
         mav.addObject("detalleCliente", DetalleCliente.of("", ""));
 
         mav.addObject("totalFactura", cambioFormatoAEstandar(v.total().toString()));
@@ -402,7 +400,7 @@ public class PedidoSucursalThymeleafController {
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
         mav.addObject("clientes",clientes);
-        mav.addObject("detalleFinal", InformacionPedido.of(null, "0", -1, 1, "", ""));
+        mav.addObject("detalleFinal", InformacionPedido.of(null, CondicionPago.CREDITO.getVal(), -1, TipoCompra.ORIGINAL.getVal(), "", ""));
         mav.addObject("total", total);
         mav.addObject("totalFactura", cambioFormatoAEstandar(v.total().toString()));
         mav.addObject("subTotal", cambioFormatoAEstandar(v.subTotal().toString()));

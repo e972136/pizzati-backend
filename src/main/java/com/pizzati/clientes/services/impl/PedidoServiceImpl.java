@@ -283,7 +283,7 @@ public class PedidoServiceImpl implements PedidoService {
 
         int idUsuario = usuarioService.comprobacionUsuario(detalleFinal.getUsuario(), detalleFinal.getClave(), cia);
         if (idUsuario == -1) {
-            error.add("Problema autenticacion!");
+            error.add("Problema autenticacion! Usuario o clave incorrecto.");
             return new DatosGuardado(0, 0, 0, error);
         }
 
