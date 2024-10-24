@@ -100,7 +100,7 @@ public class PedidoSucursalThymeleafController {
         return mav;
     }
 
-    @GetMapping("crearPedido")
+    @GetMapping("/crearPedido")
     public ModelAndView crearPedido(
             @RequestParam(required = false) String codigoProducto,
             @ModelAttribute ProductoSolicitudTh detalle,
@@ -121,7 +121,7 @@ public class PedidoSucursalThymeleafController {
 
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
-        mav.addObject("detalleFinal", InformacionPedido.of(null, CondicionPago.CONTADO.getVal(), -1, TipoCompra.ORIGINAL.getVal(), "", ""));
+        mav.addObject("detalleFinal", InformacionPedidoSucursal.of(null, null ,CondicionPago.CONTADO.getVal(), -1, TipoCompra.ORIGINAL.getVal(), "", ""));
         mav.addObject("detalleCliente", DetalleCliente.of("", ""));
 
 
@@ -357,7 +357,7 @@ public class PedidoSucursalThymeleafController {
 
         mav.addObject("clientes",clientes);
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
-        mav.addObject("detalleFinal", InformacionPedido.of(null, CondicionPago.CONTADO.getVal(), -1, TipoCompra.ORIGINAL.getVal(), "", ""));
+        mav.addObject("detalleFinal", InformacionPedidoSucursal.of(null,null, CondicionPago.CONTADO.getVal(), -1, TipoCompra.ORIGINAL.getVal(), "", ""));
         mav.addObject("detalleCliente", DetalleCliente.of("", ""));
 
         mav.addObject("totalFactura", cambioFormatoAEstandar(v.total().toString()));
@@ -400,7 +400,7 @@ public class PedidoSucursalThymeleafController {
 
         mav.addObject("vendedores", vendedorService.findAllByCia(cia));
         mav.addObject("clientes",clientes);
-        mav.addObject("detalleFinal", InformacionPedido.of(null, CondicionPago.CREDITO.getVal(), -1, TipoCompra.ORIGINAL.getVal(), "", ""));
+        mav.addObject("detalleFinal", InformacionPedidoSucursal.of(null,null, CondicionPago.CREDITO.getVal(), -1, TipoCompra.ORIGINAL.getVal(), "", ""));
         mav.addObject("total", total);
         mav.addObject("totalFactura", cambioFormatoAEstandar(v.total().toString()));
         mav.addObject("subTotal", cambioFormatoAEstandar(v.subTotal().toString()));
@@ -412,7 +412,7 @@ public class PedidoSucursalThymeleafController {
 
     @PostMapping("/detalle-final")
     public ModelAndView guardarCarrito(
-            @ModelAttribute InformacionPedido detalleFinal,
+            @ModelAttribute InformacionPedidoSucursal detalleFinal,
             @RequestParam(required = false, defaultValue = "0") int idCliente,
             HttpServletRequest request,
             RedirectAttributes redirectAttrs
@@ -440,8 +440,27 @@ public class PedidoSucursalThymeleafController {
             return mav;
         }
 
+        String numeroFactura = "";
+        if(isNull(detalleFinal.getNumeroFactura()) || detalleFinal.getNumeroFactura().isEmpty()){
+            numeroFactura = "NAN";
+        }else{
+            numeroFactura = detalleFinal.getNumeroFactura();
+        }
 
-        DatosGuardado guardado = pedidoService.guardarPedidoSucursal(carrito, detalleFinal, cia,idCliente);
+
+
+        DatosGuardado guardado = pedidoService.guardarPedidoSucursal(
+                carrito,
+                InformacionPedido.of(
+                        detalleFinal.getNombreCliente()+" _ "+numeroFactura,
+                        detalleFinal.getCondicionpago(),
+                        detalleFinal.getIdVendedor(),
+                        detalleFinal.getTipoCompra(),
+                        detalleFinal.getUsuario(),
+                        detalleFinal.getClave()
+                ),
+                cia,
+                idCliente);
 
 
         if (guardado.errores().isEmpty()) {

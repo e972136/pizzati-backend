@@ -150,7 +150,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="staticBackdropLabel">
-                        Venta al Credito
+                        Venta Contado con RTN
                         <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                              class="bi bi-card-checklist" viewBox="0 0 16 16">
                             <path
@@ -165,12 +165,22 @@
                 </div>
                 <div class="modal-body">
 
-
-                    <div class="form-group">
-                        <label for="nombreCliente">Nombre cliente</label>
-                        <input th:field="*{nombreCliente}" type="text" class="form-control color-fondo" id="nombreCliente"
-                               required>
+                    <div class="row">
+                        <div class="form-group col-sm-12 col-md-6 col-lg-6">
+                            <label for="nombreCliente">Nombre cliente</label>
+                            <input th:field="*{nombreCliente}" type="text" class="form-control color-fondo" id="nombreCliente"
+                                   onchange="cambioColor(this)"
+                                   readonly>
+                        </div>
+                        <div class="form-group col-sm-12 col-md-6 col-lg-6">
+                            <label for="numeroFactura">Numero Factura</label>
+                            <input th:field="*{numeroFactura}" type="text" class="form-control color-fondo" id="numeroFactura"
+                                   onchange="cambioColor(this)"
+                            >
+                        </div>
                     </div>
+
+
 
 
                     <div class="container col-12">
@@ -216,7 +226,10 @@
 
                     <div class="form-group">
                         <label for="vendedor">Vendedor</label>
-                        <select th:field="*{idVendedor}" class="form-control color-fondo" name="" id="vendedor" th:required="true">
+                        <select th:field="*{idVendedor}" class="form-control color-fondo" name="" id="vendedor"
+                                th:required="true"
+                                onchange="cambioColor(this)"
+                        >
                             <option value="">Seleccione un vendedor</option>
                             vendedores
                             <option th:each="option : ${vendedores}" th:value="${option.id}"
@@ -226,12 +239,19 @@
 
                     <div class="form-group">
                         <label for="Usuario">Usuario</label>
-                        <input th:field="*{Usuario}" type="text" class="form-control color-fondo" id="Usuario" required>
+                        <input th:field="*{Usuario}" type="text" class="form-control color-fondo"
+                               id="Usuario"
+                               required
+                               onchange="cambioColor(this)"
+                        >
                     </div>
 
                     <div class="form-group">
                         <label for="clave">Clave</label>
-                        <input th:field="*{clave}" type="password" class="form-control color-fondo" id="clave" required>
+                        <input th:field="*{clave}" type="password" class="form-control color-fondo"
+                               id="clave"
+                               onchange="cambioColor(this)"
+                               required>
                     </div>
 
                 </div>
@@ -270,7 +290,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="staticBackdropLabel">
-                        Venta al Contado
+                        Crear Cliente
                         <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                              class="bi bi-card-checklist" viewBox="0 0 16 16">
                             <path
@@ -337,6 +357,9 @@
             nombreCliente.value = myArray[1];
     }
 
+    function cambioColor(este) {
+         este.style.backgroundColor = "#eff5a2";
+    }
 
 </script>
 

@@ -170,7 +170,9 @@
                         <div class="form-group">
                             <label for="nombreCliente">Numero de factura</label>
                             <input th:field="*{nombreCliente}" type="text" class="form-control color-fondo" id="nombreCliente"
-                                required>
+                                   onchange="cambioColor(this)"
+                                    required
+                            >
                         </div>
 
 
@@ -217,7 +219,10 @@
 
                         <div class="form-group">
                             <label for="vendedor">Vendedor</label>
-                            <select th:field="*{idVendedor}" class="form-control color-fondo" name="" id="vendedor" th:required="true">
+                            <select th:field="*{idVendedor}" class="form-control color-fondo" name="" id="vendedor"
+                                    th:required="true"
+                                    onchange="cambioColor(this)"
+                            >
                                 <option value="" >Seleccione un vendedor</option>
                                 vendedores
                                 <option th:each="option : ${vendedores}" th:value="${option.id}"
@@ -227,12 +232,20 @@
 
                         <div class="form-group">
                             <label for="Usuario">Usuario</label>
-                            <input th:field="*{Usuario}" type="text" class="form-control color-fondo" id="Usuario" required>
+                            <input th:field="*{Usuario}" type="text" class="form-control color-fondo"
+                                   id="Usuario"
+                                   required
+                                   onchange="cambioColor(this)"
+                            >
                         </div>
 
                         <div class="form-group">
                             <label for="clave">Clave</label>
-                            <input th:field="*{clave}" type="password" class="form-control color-fondo" id="clave" required>
+                            <input th:field="*{clave}" type="password" class="form-control color-fondo"
+                                   id="clave"
+                                   required
+                                   onchange="cambioColor(this)"
+                            >
                         </div>
 
                     </div>
@@ -269,6 +282,10 @@
             var experimento = document.getElementById("experimento");
             var vars = este.value;
             experimento.action = "/sucursal/detalle-final?idCliente="+vars;
+        }
+
+        function cambioColor(este) {
+            este.style.backgroundColor = "#eff5a2";
         }
 
 /*    $("#patito").click(function () {
