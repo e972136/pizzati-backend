@@ -1,5 +1,6 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
+import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.Company;
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.Vendedor;
@@ -147,13 +148,14 @@ public class PedidoSucursalThymeleafController {
                         detalle.precioElegido(),
                         detalle.precioVendido(),
                         bd.getPreciocompra(),
+                        bd.getCategoria().getObservacionObligatoria(),
                         detalle.obs(),
                         detalle.precioDiferente());
             }else{
-                detalle = new ProductoSolicitudTh(null, null, "Codigo no se encuentra, usar listado!", null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, null, null);
+                detalle = new ProductoSolicitudTh(null, null, "Codigo no se encuentra, usar listado!", null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, false,null, null);
             }
         } else {
-            detalle = new ProductoSolicitudTh(null, null, null, null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, null, null);
+            detalle = new ProductoSolicitudTh(null, null, null, null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, false,null, null);
         }
 
         mav.addObject("detalle", detalle);
@@ -228,6 +230,15 @@ public class PedidoSucursalThymeleafController {
             }
         }
 
+        if(detalle.observacionObligatoria()){
+            String[] split = detalle.obs().split(",");
+            if(detalle.cantidad()!=split.length){
+                mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar los codigos, separados por coma cuando la cantidad es mayor a 1", TipoMensaje.WARNING, detalle);
+                return mav;
+            }
+        }
+
+
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
         for (ProductoSolicitudTh act : carrito) {
@@ -269,7 +280,8 @@ public class PedidoSucursalThymeleafController {
                 detalle.precioElegido(),
                 precioVendido,
                 productoBD.getPreciocompra(),
-                detalle.obs(),
+                detalle.observacionObligatoria(),
+                isNull(detalle.obs())?"":detalle.obs(),
                 detalle.precioDiferente())
         );
         guardarCarrito(carrito, request);
@@ -432,6 +444,15 @@ public class PedidoSucursalThymeleafController {
         }
 
         log.infoGreen("idCliente->"+idCliente);
+        if(idCliente == 0 ){
+            Clientes c = clientesService.findFirstByNombreAndCia("CONSUMIDOR FINAL",cia);
+            if(isNull(c)){
+                mensajeErrorDetalle(redirectAttrs,"No existe cliente CONSUMIDOR FINAL!",TipoMensaje.INFO);
+                return mav;
+            }
+            idCliente = c.getId().intValue();
+        }
+
 
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 

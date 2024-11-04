@@ -148,11 +148,6 @@
                             class="form-control form-control-lg" required>
                     </div>
 
-                    <!--                    <div class="form-group col-2">-->
-                    <!--                        <label for="obs" class="form-label">Observacion</label>-->
-                    <input th:field="*{obs}" type="text" id="obs"
-                           class="form-control form-control-lg" hidden=>
-                    <!--                    </div>-->
 
                     <div class="form-group col-sm-12 col-md-2 col-lg-2">
                         <label for="cantidad" class="form-label">Cantidad</label>
@@ -262,6 +257,20 @@
                         </div>
                     </div>
 
+                    <input th:field="*{observacionObligatoria}" type="text" id="obs"
+                           class="form-control form-control-lg" hidden>
+
+                    <div class="form-group col-sm-12 col-md-6 col-lg-6"
+                         th:if="${detalle.observacionObligatoria == true}">
+
+                        <input th:field="*{obs}" type="text" id="obsOb"
+                               class="form-control form-control-lg"
+                               oninvalid="alert('Debe ingresar los codigos, separados por coma!');"
+                               required
+                        >
+                        <small id="detalleHelp" class="form-text text-muted">Debe ingresar los codigos, separados por
+                            coma!</small>
+                    </div>
 
 
 

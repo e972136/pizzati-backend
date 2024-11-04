@@ -53,4 +53,6 @@ public interface ClientesService {
     boolean updateClientesWeb(Long id, ClientesWebDao clientesResponseWeb);
 
     List<Clientes> findAllByIdIn(Set<Long> clientesPedido);
+
+    Clientes findFirstByNombreAndCia(String consumidorFinal, Integer cia);
 }

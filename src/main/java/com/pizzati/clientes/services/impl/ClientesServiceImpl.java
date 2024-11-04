@@ -456,6 +456,11 @@ public class ClientesServiceImpl implements ClientesService {
         return clientesRepository.findAllByIdIn(clientesPedido);
     }
 
+    @Override
+    public Clientes findFirstByNombreAndCia(String consumidorFinal, Integer cia) {
+        return clientesRepository.findFirstByNombreAndCia(consumidorFinal,cia);
+    }
+
 //    @Data
 //    @AllArgsConstructor
 //    @NoArgsConstructor
