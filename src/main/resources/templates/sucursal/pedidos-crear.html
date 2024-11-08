@@ -115,7 +115,10 @@
                     <div class="form-group  col-sm-12 col-md-12 col-lg-12">
                         <label for="codigoProducto" class="m-1">Codigo</label>
                         <input autofocus autocomplete="on" type="text" name="codigoProducto"
-                            th:value="${param.codigoProducto}" class="form-control form-control-lg m-1 color-fondo">
+                               th:value="${param.codigoProducto}"
+                               class="form-control form-control-lg m-1 color-fondo"
+                               onchange="cambioColor(this)"
+                        >
                         <button type="submit" class="btn btn-primary btn-lg patito-ancho">
                             <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                                 class="bi bi-search" viewBox="0 0 16 16">
@@ -152,13 +155,18 @@
                     <div class="form-group col-sm-12 col-md-2 col-lg-2">
                         <label for="cantidad" class="form-label">Cantidad</label>
                         <input autofocus autocomplete="on" th:field="*{cantidad}" type="number" id="cantidad" name="cantidad"
-                            class="form-control form-control-lg color-fondo" min="1" required>
+                               class="form-control form-control-lg color-fondo" min="1" required
+                               onchange="cambioColor(this)"
+                        >
                     </div>
 
                     <div th:if="${detalle.precio1!='0.00'}">
                         <div class="form-check">
                             <label for="precio1" th:text=${detalle.precio1}>x</label>
-                            <input type="radio" name="precioElegido" class="form-control" value="1" onchange="cambio1(this)">
+                            <input type="radio" name="precioElegido"
+                                   class="form-control color-fondo"
+                                   value="1"
+                                   onchange="cambio1(this)">
                         </div>
                     </div>
 
@@ -196,7 +204,10 @@
                     <div class="form-group col-sm-12 col-md-2 col-lg-2">
                         <label for="precioDiferente" class="form-label">Precio</label>
                         <input autocomplete="on" th:field="*{precioDiferente}" type="number" id="precioDiferente"
-                            class="form-control form-control-lg color-fondo" step="0.01" min="0" >
+                               class="form-control form-control-lg color-fondo"
+                               step="0.01" min="0"
+                               onchange="cambioColor(this)"
+                        >
                         <small id="precioDiferenteHelp" class="form-text text-muted">Este precio tiene prioridad</small>
                     </div>
 
@@ -264,8 +275,10 @@
                          th:if="${detalle.observacionObligatoria == true}">
 
                         <input th:field="*{obs}" type="text" id="obsOb"
-                               class="form-control form-control-lg"
+                               class="form-control form-control-lg color-fondo"
                                oninvalid="alert('Debe ingresar los codigos, separados por coma!');"
+                               placeholder="xxxx,xxxx..."
+                               onchange="cambioColor(this)"
                                required
                         >
                         <small id="detalleHelp" class="form-text text-muted">Debe ingresar los codigos, separados por

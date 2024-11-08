@@ -1,6 +1,5 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
-import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.Company;
 import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.Vendedor;
@@ -38,17 +37,19 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
 import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
+import static com.pizzati.clientes.utilities.MetodosGeneralesWeb.buscarConsumidorFinal;
+import static com.pizzati.clientes.utilities.MetodosGeneralesWeb.mensajeErrorDetalle;
 import static java.util.Objects.isNull;
 
 @CrossOrigin
 @Controller
 @RequestMapping("/sucursal")
-public class PedidoSucursalThymeleafController {
+public class PedidoSucursalThymeleafController
+        implements ValidaObservacionObligatoria {
     private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final PedidoService pedidoService;
     private final CompanyService companyService;
@@ -59,14 +60,16 @@ public class PedidoSucursalThymeleafController {
 
     private final ClientesService clientesService;
 
+    private final DescripcionesObligatoriasService descripcionesObligatoriasService;
 
-    public PedidoSucursalThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService, CobrosService cobrosService, ClientesService clientesService) {
+    public PedidoSucursalThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService, CobrosService cobrosService, ClientesService clientesService, DescripcionesObligatoriasService descripcionesObligatoriasService) {
         this.pedidoService = pedidoService;
         this.companyService = companyService;
         this.productoService = productoService;
         this.vendedorService = vendedorService;
         this.cobrosService = cobrosService;
         this.clientesService = clientesService;
+        this.descripcionesObligatoriasService = descripcionesObligatoriasService;
     }
 
     @GetMapping()
@@ -230,12 +233,14 @@ public class PedidoSucursalThymeleafController {
             }
         }
 
-        if(detalle.observacionObligatoria()){
-            String[] split = detalle.obs().split(",");
-            if(detalle.cantidad()!=split.length){
-                mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar los codigos, separados por coma cuando la cantidad es mayor a 1", TipoMensaje.WARNING, detalle);
-                return mav;
-            }
+        ModelAndView validarCodigosBateria = validar(
+                detalle,
+                mav,
+                redirectAttrs,
+                descripcionesObligatoriasService
+        );
+        if(!isNull(validarCodigosBateria)){
+            return validarCodigosBateria;
         }
 
 
@@ -434,8 +439,6 @@ public class PedidoSucursalThymeleafController {
             return new ModelAndView("redirect:/sucursal");
         }
 
-
-
         ModelAndView mav = new ModelAndView("redirect:/sucursal/crearPedido");
 
         if (detalleFinal.getIdVendedor() == -1) {
@@ -444,14 +447,15 @@ public class PedidoSucursalThymeleafController {
         }
 
         log.infoGreen("idCliente->"+idCliente);
+
         if(idCliente == 0 ){
-            Clientes c = clientesService.findFirstByNombreAndCia("CONSUMIDOR FINAL",cia);
-            if(isNull(c)){
-                mensajeErrorDetalle(redirectAttrs,"No existe cliente CONSUMIDOR FINAL!",TipoMensaje.INFO);
+            Integer x = buscarConsumidorFinal(cia,clientesService,redirectAttrs);
+            if(isNull(x)){
                 return mav;
             }
-            idCliente = c.getId().intValue();
+            idCliente =  x;
         }
+
 
 
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
@@ -470,7 +474,8 @@ public class PedidoSucursalThymeleafController {
 
 
 
-        DatosGuardado guardado = pedidoService.guardarPedidoSucursal(
+//        DatosGuardado guardado = pedidoService.guardarPedidoSucursal(
+        DatosGuardado guardado = pedidoService.guardarPedido(
                 carrito,
                 InformacionPedido.of(
                         detalleFinal.getNombreCliente()+" _ "+numeroFactura,
@@ -597,25 +602,6 @@ public class PedidoSucursalThymeleafController {
 
     private void guardarCarrito(ArrayList<ProductoSolicitudTh> carrito, HttpServletRequest request) {
         request.getSession().setAttribute("carrito", carrito);
-    }
-
-    private void mensajeErrorDetalle(RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje) {
-        redirectAttrs
-                .addFlashAttribute("mensaje", mensaje)
-                .addFlashAttribute("clase", tipoMensaje.getData());
-    }
-
-
-    private void mensajeErrorDetalle(ModelAndView mav, RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje, ProductoSolicitudTh producto) {
-        redirectAttrs
-                .addFlashAttribute("mensaje", mensaje)
-                .addFlashAttribute("clase", tipoMensaje.getData());
-
-
-        mav.addObject("codigoProducto", producto.codigoProducto());
-        mav.addObject("cantidad", producto.cantidad());
-        mav.addObject("precio", producto.precioVendido());
-        mav.addObject("obs", producto.obs());
     }
 
 
