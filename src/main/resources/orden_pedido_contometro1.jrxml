@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="null" language="groovy" pageWidth="226" pageHeight="792" columnWidth="186" leftMargin="20" rightMargin="20" topMargin="15" bottomMargin="15" uuid="b465133b-a8a0-41d7-90f3-f4efd593c502">
 	<property name="ireport.zoom" value="2.3579476910000023"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="342"/>
+	<property name="ireport.y" value="158"/>
 	<parameter name="pedido" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -22,6 +22,7 @@
 		<![CDATA[SELECT O.IDORDEN AS ID,V.VENDEDOR, O.NUMERO_ORDEN AS NORDEN, CASE O.TIPO WHEN '0' THEN 'PROFORMA' WHEN '1' THEN 'ORIGINAL' END AS TIPO, O.FECHAORDEN AS FECHA_PEDIDO, CASE O.CONDICIONPAGO WHEN '0' THEN 'CRÉDITO' WHEN '1' THEN 'CONTADO' END AS CONDICION_PAGO, C. NOMBRE AS CLIENTE,C.RTN AS RTN, CI.CIUDAD AS CIUDAD, D.DEPARTAMENTO AS DEPTO, P.CODIGO,P.DESCRIPCION,DO.IDPRODUCTO AS IDPROD, DO.CANTIDAD,DO.PRECIOVENDIDO, costo_en_letras(do.costo) AS COSTO, o.total as TOTAL,
 do.cantidad*do.preciovendido as totalparcial,
 p.observacion, case when do.porcentajedescuento>0 then do.precioinicial else '0' end as descu,do.porcentajedescuento as descuento,do.precioinicial as precio2,
+do.observacion as obs_detalle,
 ((case when do.porcentajedescuento>0 then do.precioinicial else do.preciovendido end)-do.preciovendido)*do.cantidad as totdescuento ,u.referencia as ub
 FROM ORDEN_DE_PEDIDO O INNER JOIN DETALLE_ORDEN_DE_PEDIDO DO ON DO.ID_ORDEN_DE_PEDIDO=O.IDORDEN INNER JOIN CLIENTES C ON C.IDCLIENTE=O.IDCLIENTE LEFT JOIN CIUDAD CI ON CI.ID_CIUDAD=C.CIUDAD LEFT JOIN DEPARTAMENTO D ON D.ID_DEPARTAMENTO=C.DEPARTAMENTO INNER JOIN PRODUCTO P ON P.IDPRODUCTO=DO.IDPRODUCTO INNER JOIN VENDEDOR V ON V.ID_VENDEDOR=O.IDVENDEDOR inner join ubicacion u on u.codubicacion=p.ubicación WHERE O.IDORDEN=$P{pedido} AND O.CIA=$P{cia}]]>
 	</queryString>
@@ -63,12 +64,9 @@ FROM ORDEN_DE_PEDIDO O INNER JOIN DETALLE_ORDEN_DE_PEDIDO DO ON DO.ID_ORDEN_DE_P
 		<fieldDescription><![CDATA[]]></fieldDescription>
 	</field>
 	<field name="descu" class="java.lang.String"/>
-	<field name="descuento" class="java.lang.Double">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="precio2" class="java.math.BigDecimal">
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
+	<field name="descuento" class="java.math.BigDecimal"/>
+	<field name="precio2" class="java.math.BigDecimal"/>
+	<field name="obs_detalle" class="java.lang.String"/>
 	<field name="totdescuento" class="java.math.BigDecimal"/>
 	<field name="ub" class="java.lang.String"/>
 	<variable name="totdescuento_1" class="java.lang.Double" calculation="Sum">
@@ -78,53 +76,53 @@ FROM ORDEN_DE_PEDIDO O INNER JOIN DETALLE_ORDEN_DE_PEDIDO DO ON DO.ID_ORDEN_DE_P
 		<band splitType="Stretch"/>
 	</background>
 	<title>
-		<band height="196" splitType="Stretch">
+		<band height="180" splitType="Stretch">
 			<textField>
-				<reportElement x="59" y="40" width="127" height="20" uuid="2798ced1-3f24-4f4e-b8be-0bf2a91a0c79"/>
+				<reportElement x="62" y="40" width="124" height="20" uuid="2798ced1-3f24-4f4e-b8be-0bf2a91a0c79"/>
 				<textFieldExpression><![CDATA[$F{NORDEN}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="0" y="40" width="59" height="20" uuid="a477c740-84f3-4754-90ef-48e5ff045b3b"/>
+				<reportElement x="0" y="40" width="62" height="20" uuid="a477c740-84f3-4754-90ef-48e5ff045b3b"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[N° PEDIDO:]]></text>
 			</staticText>
 			<textField pattern="dd/MM/yyyy">
-				<reportElement x="37" y="98" width="149" height="20" uuid="a0c593ca-31f9-466b-8c8a-8e308591a1d0"/>
+				<reportElement x="62" y="80" width="124" height="20" uuid="a0c593ca-31f9-466b-8c8a-8e308591a1d0"/>
 				<textFieldExpression><![CDATA[$F{FECHA_PEDIDO}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="0" y="98" width="37" height="20" uuid="c0048ca1-4739-4617-b6bd-7812b28e9f2d"/>
+				<reportElement x="0" y="80" width="62" height="20" uuid="c0048ca1-4739-4617-b6bd-7812b28e9f2d"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[FECHA:]]></text>
 			</staticText>
 			<textField>
-				<reportElement x="72" y="118" width="114" height="20" uuid="15aa1e34-829f-4516-9d3b-781a9bbf3937"/>
+				<reportElement x="62" y="100" width="124" height="20" uuid="15aa1e34-829f-4516-9d3b-781a9bbf3937"/>
 				<textFieldExpression><![CDATA[$F{CONDICION_PAGO}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="0" y="118" width="72" height="20" uuid="48f12dab-4b6c-4cc7-93b4-235ce13bea54"/>
+				<reportElement x="0" y="100" width="62" height="20" uuid="48f12dab-4b6c-4cc7-93b4-235ce13bea54"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[TIPO PAGO:]]></text>
 			</staticText>
 			<textField>
-				<reportElement stretchType="RelativeToBandHeight" x="49" y="138" width="137" height="37" uuid="215a3082-79a4-49cb-86db-bfbad3d38bca"/>
+				<reportElement stretchType="RelativeToBandHeight" x="62" y="120" width="124" height="37" uuid="215a3082-79a4-49cb-86db-bfbad3d38bca"/>
 				<textFieldExpression><![CDATA[$F{CLIENTE}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="0" y="138" width="49" height="20" uuid="b5871b7b-c59d-4af9-a994-eb89e16d47da"/>
+				<reportElement x="0" y="120" width="62" height="20" uuid="b5871b7b-c59d-4af9-a994-eb89e16d47da"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[CLIENTE:]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement x="0" y="20" width="186" height="20" isRemoveLineWhenBlank="true" uuid="6fc08acb-0c5e-494c-83b6-95ff33bc1398">
+				<reportElement x="0" y="20" width="186" height="20" isRemoveLineWhenBlank="true" forecolor="#000000" uuid="6fc08acb-0c5e-494c-83b6-95ff33bc1398">
 					<printWhenExpression><![CDATA[$F{TIPO}.equals( "FACTURA" )]]></printWhenExpression>
 				</reportElement>
 				<textElement>
@@ -135,24 +133,26 @@ FROM ORDEN_DE_PEDIDO O INNER JOIN DETALLE_ORDEN_DE_PEDIDO DO ON DO.ID_ORDEN_DE_P
 			<staticText>
 				<reportElement x="0" y="0" width="186" height="20" uuid="c5eb9a03-77ae-4519-ba48-13e4bd56738b"/>
 				<textElement textAlignment="Center">
-					<font isBold="true"/>
+					<font fontName="Tahoma" isBold="true" isUnderline="false"/>
 				</textElement>
 				<text><![CDATA[ORDEN DE PEDIDO]]></text>
 			</staticText>
-
 			<textField>
-				<reportElement x="0" y="175" width="186" height="20" uuid="416de230-b781-4204-ba26-f8c26503f5ef"/>
+				<reportElement x="0" y="157" width="186" height="20" forecolor="#000000" uuid="416de230-b781-4204-ba26-f8c26503f5ef"/>
+				<textElement>
+					<font fontName="Arial Narrow" size="8"/>
+				</textElement>
 				<textFieldExpression><![CDATA[$F{CIUDAD}+", "+$F{DEPTO}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="0" y="80" width="72" height="20" uuid="7565b715-d570-4194-aa6a-3706048294d5"/>
+				<reportElement x="0" y="62" width="62" height="20" uuid="7565b715-d570-4194-aa6a-3706048294d5"/>
 				<textElement>
 					<font isBold="true"/>
 				</textElement>
 				<text><![CDATA[VENDEDOR:]]></text>
 			</staticText>
 			<textField>
-				<reportElement x="62" y="80" width="124" height="20" uuid="4b5997c6-8f40-4e62-979c-dad25421fbbe"/>
+				<reportElement x="62" y="62" width="124" height="20" uuid="4b5997c6-8f40-4e62-979c-dad25421fbbe"/>
 				<textFieldExpression><![CDATA[$F{VENDEDOR}]]></textFieldExpression>
 			</textField>
 		</band>
@@ -224,11 +224,11 @@ FROM ORDEN_DE_PEDIDO O INNER JOIN DETALLE_ORDEN_DE_PEDIDO DO ON DO.ID_ORDEN_DE_P
 				</graphicElement>
 			</line>
 			<textField>
-				<reportElement x="0" y="69" width="186" height="11" isRemoveLineWhenBlank="true" uuid="4275cbe1-0a53-4221-bb8e-440f78f48c77"/>
+				<reportElement x="0" y="69" width="186" height="11" isRemoveLineWhenBlank="true" forecolor="#000000" uuid="4275cbe1-0a53-4221-bb8e-440f78f48c77"/>
 				<textElement textAlignment="Center">
 					<font size="8" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{observacion}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{obs_detalle} + ' ' +(($F{observacion}.equals("VACIO")) ? "" : $F{observacion})]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00">
 				<reportElement x="0" y="45" width="186" height="24" isRemoveLineWhenBlank="true" uuid="c7ef3963-728e-48d3-80f5-bf8c26b2102a">
@@ -299,4 +299,3 @@ FROM ORDEN_DE_PEDIDO O INNER JOIN DETALLE_ORDEN_DE_PEDIDO DO ON DO.ID_ORDEN_DE_P
 		</band>
 	</summary>
 </jasperReport>
-
