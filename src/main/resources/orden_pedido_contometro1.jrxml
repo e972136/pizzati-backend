@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="null" language="groovy" pageWidth="226" pageHeight="792" columnWidth="186" leftMargin="20" rightMargin="20" topMargin="15" bottomMargin="15" uuid="b465133b-a8a0-41d7-90f3-f4efd593c502">
 	<property name="ireport.zoom" value="2.3579476910000023"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="158"/>
+	<property name="ireport.y" value="0"/>
 	<parameter name="pedido" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -133,14 +133,14 @@ FROM ORDEN_DE_PEDIDO O INNER JOIN DETALLE_ORDEN_DE_PEDIDO DO ON DO.ID_ORDEN_DE_P
 			<staticText>
 				<reportElement x="0" y="0" width="186" height="20" uuid="c5eb9a03-77ae-4519-ba48-13e4bd56738b"/>
 				<textElement textAlignment="Center">
-					<font fontName="Tahoma" isBold="true" isUnderline="false"/>
+					<font fontName="SansSerif" isBold="true" isUnderline="false"/>
 				</textElement>
 				<text><![CDATA[ORDEN DE PEDIDO]]></text>
 			</staticText>
 			<textField>
 				<reportElement x="0" y="157" width="186" height="20" forecolor="#000000" uuid="416de230-b781-4204-ba26-f8c26503f5ef"/>
 				<textElement>
-					<font fontName="Arial Narrow" size="8"/>
+					<font fontName="SansSerif" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{CIUDAD}+", "+$F{DEPTO}]]></textFieldExpression>
 			</textField>
