@@ -44,9 +44,10 @@ public class PedidoServiceImpl implements PedidoService {
     private final ClientesService clientesService;
     private final UsuarioService usuarioService;
     private final CompanyService companyService;
+    private final DescripcionesObligatoriasService descripcionesObligatoriasService;
 
 
-    public PedidoServiceImpl(PedidoRepository pedidoRepository, VistaEstadoPedidoRepository vistaEstadoPedidoRepository, VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository, JdbcTemplate jdbcTemplate, VendedorService vendedorService, ProductoService productoService, PedidoDetalleService pedidoDetalleService, ClientesService clientesService, UsuarioService usuarioService, CompanyService companyService) {
+    public PedidoServiceImpl(PedidoRepository pedidoRepository, VistaEstadoPedidoRepository vistaEstadoPedidoRepository, VistaEstadoPedidoDetalleRepository vistaEstadoPedidoDetalleRepository, JdbcTemplate jdbcTemplate, VendedorService vendedorService, ProductoService productoService, PedidoDetalleService pedidoDetalleService, ClientesService clientesService, UsuarioService usuarioService, CompanyService companyService, DescripcionesObligatoriasService descripcionesObligatoriasService) {
         this.pedidoRepository = pedidoRepository;
         this.vistaEstadoPedidoRepository = vistaEstadoPedidoRepository;
         this.vistaEstadoPedidoDetalleRepository = vistaEstadoPedidoDetalleRepository;
@@ -58,6 +59,7 @@ public class PedidoServiceImpl implements PedidoService {
         this.clientesService = clientesService;
         this.usuarioService = usuarioService;
         this.companyService = companyService;
+        this.descripcionesObligatoriasService = descripcionesObligatoriasService;
     }
 
     @Override
@@ -287,14 +289,6 @@ public class PedidoServiceImpl implements PedidoService {
             return new DatosGuardado(0, 0, 0, error);
         }
 
-
-//        List<Usuario>respuesta =  usuarioService.comprobacionUsuarioTabla(detalleFinal.getUsuario(),detalleFinal.getClave());
-//        if(respuesta.isEmpty()){
-//            error.add("Problema autenticacion!");
-//            return error;
-//        }
-
-
         BigDecimal total = carrito.stream().map(e -> e.total()).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
 
 
@@ -339,12 +333,12 @@ public class PedidoServiceImpl implements PedidoService {
                 detalleFinal.getNombreCliente(), null, "", ""
         );
 
-        Pedido save = pedidoRepository.save(p);
+        Pedido pedidoGuardado = pedidoRepository.save(p);
 
         List<PedidoDetalle> list = carrito.stream().map(c ->
                 PedidoDetalle.of(
                         0,
-                        save.getId(),
+                        pedidoGuardado.getId(),
                         c.idProducto(),
                         c.codigoProducto(),
                         BigDecimal.valueOf(c.cantidad()),
@@ -361,10 +355,13 @@ public class PedidoServiceImpl implements PedidoService {
                 )
         ).toList();
 
+        /*Almacenar pedido detalle*/
         pedidoDetalleService.saveDetallePedido(list);
 
+        /*Almacenar las observaciones obligatorias*/
+        descripcionesObligatoriasService.saveObservacionesObligatorias(list);
 
-        return new DatosGuardado(save.getId(), 1, cia, new ArrayList<>());
+        return new DatosGuardado(pedidoGuardado.getId(), 1, cia, new ArrayList<>());
     }
 
     @Override
@@ -390,87 +387,87 @@ public class PedidoServiceImpl implements PedidoService {
                 list);
     }
 
-    @Override
-    public DatosGuardado guardarPedidoSucursal(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia, int idCliente) {
-        ArrayList<String> error = new ArrayList<>();
-
-        int idUsuario = usuarioService.comprobacionUsuario(detalleFinal.getUsuario(), detalleFinal.getClave(), cia);
-        if (idUsuario == -1) {
-            error.add("Problema autenticacion!");
-            return new DatosGuardado(0, 0, 0, error);
-        }
-
-        BigDecimal total = carrito.stream().map(e -> e.total()).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
-
-
-        if (idCliente == 0) {
-            idCliente = 1;
-        } else {
-            //validar disponibilidad de plata
-            Optional<Clientes> byId = clientesService.findClienteById((long) idCliente);
-            if (byId.isEmpty()) {
-                error.add("Cliente no se encuentra!");
-                return new DatosGuardado(0, 0, 0, error);
-            }
-            if (byId.get().getEstado() == 0) {
-                error.add("Cliente no puede facturar, esta inactivo!");
-                return new DatosGuardado(0, 0, 0, error);
-            }
-        }
-
-
-        Vendedor vendedor = new Vendedor();
-        vendedor.setId(detalleFinal.getIdVendedor());
-
-        ValoresFactura v = valoresFactura(total);
-
-        Pedido p = Pedido.of(
-                0,
-                this.getUltimo(),
-                detalleFinal.getTipoCompra(),
-                cia,
-                idCliente,
-                detalleFinal.getIdVendedor(),
-                v.subTotal(),
-                v.isv(),
-                total,
-                new Date(),
-                LocalDateTime.now(),
-                idUsuario,
-                "",
-                Integer.parseInt(detalleFinal.getCondicionpago()),
-                1,
-                0,
-                detalleFinal.getNombreCliente(), null, "", ""
-        );
-
-        Pedido save = pedidoRepository.save(p);
-
-        List<PedidoDetalle> list = carrito.stream().map(c ->
-                PedidoDetalle.of(
-                        0,
-                        save.getId(),
-                        c.idProducto(),
-                        c.codigoProducto(),
-                        BigDecimal.valueOf(c.cantidad()),
-                        c.precioCompra(),
-                        c.precioVendido(),
-                        c.precioElegido(),
-                        c.precioCompra(),
-                        c.total(),
-                        new Date(),
-                        idUsuario,
-                        c.obs(),
-                        1,
-                        cia, null, null
-                )
-        ).toList();
-
-        pedidoDetalleService.saveDetallePedido(list);
-
-
-        return new DatosGuardado(save.getId(), 1, cia, new ArrayList<>());
-    }
+//    @Override
+//    public DatosGuardado guardarPedidoSucursal(ArrayList<ProductoSolicitudTh> carrito, InformacionPedido detalleFinal, Integer cia, int idCliente) {
+//        ArrayList<String> error = new ArrayList<>();
+//
+//        int idUsuario = usuarioService.comprobacionUsuario(detalleFinal.getUsuario(), detalleFinal.getClave(), cia);
+//        if (idUsuario == -1) {
+//            error.add("Problema autenticacion!");
+//            return new DatosGuardado(0, 0, 0, error);
+//        }
+//
+//        BigDecimal total = carrito.stream().map(e -> e.total()).reduce(BigDecimal.ZERO, (st, ele) -> st.add(ele));
+//
+//
+//        if (idCliente == 0) {
+//            idCliente = 1;
+//        } else {
+//            //validar disponibilidad de plata
+//            Optional<Clientes> byId = clientesService.findClienteById((long) idCliente);
+//            if (byId.isEmpty()) {
+//                error.add("Cliente no se encuentra!");
+//                return new DatosGuardado(0, 0, 0, error);
+//            }
+//            if (byId.get().getEstado() == 0) {
+//                error.add("Cliente no puede facturar, esta inactivo!");
+//                return new DatosGuardado(0, 0, 0, error);
+//            }
+//        }
+//
+//
+//        Vendedor vendedor = new Vendedor();
+//        vendedor.setId(detalleFinal.getIdVendedor());
+//
+//        ValoresFactura v = valoresFactura(total);
+//
+//        Pedido p = Pedido.of(
+//                0,
+//                this.getUltimo(),
+//                detalleFinal.getTipoCompra(),
+//                cia,
+//                idCliente,
+//                detalleFinal.getIdVendedor(),
+//                v.subTotal(),
+//                v.isv(),
+//                total,
+//                new Date(),
+//                LocalDateTime.now(),
+//                idUsuario,
+//                "",
+//                Integer.parseInt(detalleFinal.getCondicionpago()),
+//                1,
+//                0,
+//                detalleFinal.getNombreCliente(), null, "", ""
+//        );
+//
+//        Pedido save = pedidoRepository.save(p);
+//
+//        List<PedidoDetalle> list = carrito.stream().map(c ->
+//                PedidoDetalle.of(
+//                        0,
+//                        save.getId(),
+//                        c.idProducto(),
+//                        c.codigoProducto(),
+//                        BigDecimal.valueOf(c.cantidad()),
+//                        c.precioCompra(),
+//                        c.precioVendido(),
+//                        c.precioElegido(),
+//                        c.precioCompra(),
+//                        c.total(),
+//                        new Date(),
+//                        idUsuario,
+//                        c.obs(),
+//                        1,
+//                        cia, null, null
+//                )
+//        ).toList();
+//
+//        pedidoDetalleService.saveDetallePedido(list);
+//
+//
+//        return new DatosGuardado(save.getId(), 1, cia, new ArrayList<>());
+//    }
 
     @Override
     public List<Pedido> findAllIngresadoChequeado() {

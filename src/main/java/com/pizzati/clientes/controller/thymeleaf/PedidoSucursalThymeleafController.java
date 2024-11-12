@@ -37,17 +37,19 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
 import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
+import static com.pizzati.clientes.utilities.MetodosGeneralesWeb.buscarConsumidorFinal;
+import static com.pizzati.clientes.utilities.MetodosGeneralesWeb.mensajeErrorDetalle;
 import static java.util.Objects.isNull;
 
 @CrossOrigin
 @Controller
 @RequestMapping("/sucursal")
-public class PedidoSucursalThymeleafController {
+public class PedidoSucursalThymeleafController
+        implements ValidaObservacionObligatoria {
     private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final PedidoService pedidoService;
     private final CompanyService companyService;
@@ -58,14 +60,16 @@ public class PedidoSucursalThymeleafController {
 
     private final ClientesService clientesService;
 
+    private final DescripcionesObligatoriasService descripcionesObligatoriasService;
 
-    public PedidoSucursalThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService, CobrosService cobrosService, ClientesService clientesService) {
+    public PedidoSucursalThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService, CobrosService cobrosService, ClientesService clientesService, DescripcionesObligatoriasService descripcionesObligatoriasService) {
         this.pedidoService = pedidoService;
         this.companyService = companyService;
         this.productoService = productoService;
         this.vendedorService = vendedorService;
         this.cobrosService = cobrosService;
         this.clientesService = clientesService;
+        this.descripcionesObligatoriasService = descripcionesObligatoriasService;
     }
 
     @GetMapping()
@@ -147,13 +151,14 @@ public class PedidoSucursalThymeleafController {
                         detalle.precioElegido(),
                         detalle.precioVendido(),
                         bd.getPreciocompra(),
+                        bd.getCategoria().getObservacionObligatoria(),
                         detalle.obs(),
                         detalle.precioDiferente());
             }else{
-                detalle = new ProductoSolicitudTh(null, null, "Codigo no se encuentra, usar listado!", null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, null, null);
+                detalle = new ProductoSolicitudTh(null, null, "Codigo no se encuentra, usar listado!", null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, false,null, null);
             }
         } else {
-            detalle = new ProductoSolicitudTh(null, null, null, null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, null, null);
+            detalle = new ProductoSolicitudTh(null, null, null, null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, false,null, null);
         }
 
         mav.addObject("detalle", detalle);
@@ -228,6 +233,17 @@ public class PedidoSucursalThymeleafController {
             }
         }
 
+        ModelAndView validarCodigosBateria = validar(
+                detalle,
+                mav,
+                redirectAttrs,
+                descripcionesObligatoriasService
+        );
+        if(!isNull(validarCodigosBateria)){
+            return validarCodigosBateria;
+        }
+
+
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
         for (ProductoSolicitudTh act : carrito) {
@@ -269,7 +285,8 @@ public class PedidoSucursalThymeleafController {
                 detalle.precioElegido(),
                 precioVendido,
                 productoBD.getPreciocompra(),
-                detalle.obs(),
+                detalle.observacionObligatoria(),
+                isNull(detalle.obs())?"":detalle.obs(),
                 detalle.precioDiferente())
         );
         guardarCarrito(carrito, request);
@@ -422,8 +439,6 @@ public class PedidoSucursalThymeleafController {
             return new ModelAndView("redirect:/sucursal");
         }
 
-
-
         ModelAndView mav = new ModelAndView("redirect:/sucursal/crearPedido");
 
         if (detalleFinal.getIdVendedor() == -1) {
@@ -432,6 +447,16 @@ public class PedidoSucursalThymeleafController {
         }
 
         log.infoGreen("idCliente->"+idCliente);
+
+        if(idCliente == 0 ){
+            Integer x = buscarConsumidorFinal(cia,clientesService,redirectAttrs);
+            if(isNull(x)){
+                return mav;
+            }
+            idCliente =  x;
+        }
+
+
 
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
@@ -449,7 +474,8 @@ public class PedidoSucursalThymeleafController {
 
 
 
-        DatosGuardado guardado = pedidoService.guardarPedidoSucursal(
+//        DatosGuardado guardado = pedidoService.guardarPedidoSucursal(
+        DatosGuardado guardado = pedidoService.guardarPedido(
                 carrito,
                 InformacionPedido.of(
                         detalleFinal.getNombreCliente()+" _ "+numeroFactura,
@@ -576,25 +602,6 @@ public class PedidoSucursalThymeleafController {
 
     private void guardarCarrito(ArrayList<ProductoSolicitudTh> carrito, HttpServletRequest request) {
         request.getSession().setAttribute("carrito", carrito);
-    }
-
-    private void mensajeErrorDetalle(RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje) {
-        redirectAttrs
-                .addFlashAttribute("mensaje", mensaje)
-                .addFlashAttribute("clase", tipoMensaje.getData());
-    }
-
-
-    private void mensajeErrorDetalle(ModelAndView mav, RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje, ProductoSolicitudTh producto) {
-        redirectAttrs
-                .addFlashAttribute("mensaje", mensaje)
-                .addFlashAttribute("clase", tipoMensaje.getData());
-
-
-        mav.addObject("codigoProducto", producto.codigoProducto());
-        mav.addObject("cantidad", producto.cantidad());
-        mav.addObject("precio", producto.precioVendido());
-        mav.addObject("obs", producto.obs());
     }
 
 

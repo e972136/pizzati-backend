@@ -8,6 +8,7 @@ import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.LoggerColor;
 import com.pizzati.clientes.utilities.TipoMensaje;
+import lombok.Data;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
@@ -20,6 +21,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
+import java.text.DateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,13 +45,16 @@ public class ClientesThymeleafController {
 
     private final CiudadeService ciudadeService;
 
-    public ClientesThymeleafController(CompanyService companyService, ClientesService clientesservice, VendedorService vendedorService, GiraService giraService, DepartamentoService departamentoService, CiudadeService ciudadeService) {
+    private final FacturaService facturaService;
+
+    public ClientesThymeleafController(CompanyService companyService, ClientesService clientesservice, VendedorService vendedorService, GiraService giraService, DepartamentoService departamentoService, CiudadeService ciudadeService, FacturaService facturaService) {
         this.companyService = companyService;
         this.clientesservice = clientesservice;
         this.vendedorService = vendedorService;
         this.giraService = giraService;
         this.departamentoService = departamentoService;
         this.ciudadeService = ciudadeService;
+        this.facturaService = facturaService;
     }
 
 
@@ -105,14 +112,36 @@ public class ClientesThymeleafController {
         List<Departamento> departamentos = departamentoService.findAll();
         List<Ciudad> ciudades = ciudadeService.findAllByIdDepartamento(clientesResponse.getDepartamento());
         List<Ciudad> ciudadesTodas = ciudadeService.findAll();
-        List<Gira> giras = giraService.findAllByCia(clientesResponse.getCia());
+        List<Gira> giras = giraService.findAllByCia(clientesResponse.getCia())
+                .stream().sorted((e,f)->e.getGira().compareTo(f.getGira()))
+                .toList();
+
+
+        List<FacturasPorCliente> facturasClientes = facturaService.findAllByIdClienteOrderByFechafacturaDesc(id)
+                .stream()
+                .map(e->new FacturasPorCliente(e))
+                .limit(10).toList();
+
+        System.out.println(facturasClientes);
+
+        BigDecimal saldoTotal = facturasClientes.stream().map(e -> new BigDecimal(e.getSaldo().replace(",","")))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        System.out.println(saldoTotal);
+
+        //BigDecimal reduce = ventas.stream().map(VendedorVentasDto::getVenta).reduce(BigDecimal.ZERO, (subtotal, element) -> subtotal.add(element));
+
+
 
         mav.addObject("giras", giras);
         mav.addObject("departamentos", departamentos);
         mav.addObject("cliente",clientesResponse);
         mav.addObject("ciudades",ciudades);
         mav.addObject("ciudadesTodas",ciudadesTodas);
+        mav.addObject("facturasClientes",facturasClientes);
+        mav.addObject("saldoTotal",cambioFormatoAEstandar(saldoTotal.toString()));
         //guardar , guardar y regresar, regresar
+
         return mav;
     }
 
@@ -205,4 +234,20 @@ public class ClientesThymeleafController {
                 .addFlashAttribute("clase", tipoMensaje.getData());
     }
 
+    @Data
+    private class FacturasPorCliente {
+        String nombreVendedor;
+        String fechaFactura;
+        String numeroFactura;
+        String total;
+        String saldo;
+
+        public FacturasPorCliente(FacturaResponse e) {
+            nombreVendedor = e.getIdVendedor().getNombreVendedor()+"";
+            numeroFactura = e.getNumeroFactura();
+            fechaFactura = e.getFechafactura().toString().substring(0,10);
+            total = cambioFormatoAEstandar(e.getTotal().toString());
+            saldo = cambioFormatoAEstandar(e.getSaldo().toString());
+        }
+    }
 }

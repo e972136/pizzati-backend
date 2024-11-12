@@ -26,5 +26,8 @@ public class Categoria {
     @Column(name = "comisión")
     BigDecimal comision;
 
+    @Column(name = "observacionobligatoria")
+    Boolean observacionObligatoria;
+
     int estado;
 }

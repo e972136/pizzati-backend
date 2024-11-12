@@ -23,6 +23,7 @@ public record ProductoSolicitudTh (
         BigDecimal precioVendido,
 
         BigDecimal precioCompra,
+        Boolean observacionObligatoria,
         String obs,
         String precioDiferente
 )implements Serializable {

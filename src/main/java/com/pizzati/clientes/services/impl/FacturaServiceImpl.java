@@ -73,6 +73,7 @@ public class FacturaServiceImpl implements FacturaService {
         @SuppressWarnings("LombokBuilder") List<FacturaResponse> list = facturas.stream().map(f -> FacturaResponse.builder()
                         .id(f.getId())
                         .numeroFactura(f.getNumeroFactura())
+                        .idVendedor(f.getIdVendedor())
 //                .idcliente(f.getCliente())
                         .total(f.getTotal())
                         .saldo(f.getSaldo())

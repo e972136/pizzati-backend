@@ -28,4 +28,6 @@ public interface ClientesRepository extends JpaRepository<Clientes, Long> {
     Clientes findByRtnAndNombreAndCia(String rtnCliente,String nombreCliente, Integer cia);
 
     List<Clientes> findAllByIdIn(Set<Long> clientesPedido);
+
+    Clientes findFirstByNombreAndCia(String consumidorFinal, Integer cia);
 }

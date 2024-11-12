@@ -18,6 +18,21 @@
 </head>
 
 <body>
+
+<div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <a class="navbar-brand" href="#" th:text="${session.ciaNombre}">Navbar</a>
+        <!-- Links -->
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{'/cliente/cia/'+${session.cia}}">Inicio</a>
+            </li>
+
+        </ul>
+
+    </nav>
+</div>
+
 <div class="container-fluid">
     <div class="row">
         <div class="col-lg-6 col-md-6 col-sm-6 container justify-content-center card">
@@ -159,6 +174,30 @@
                 </form>
             </div>
         </div>
+    </div>
+    <div class="row">
+        <table class="table table-dark table-striped table-sm" id="pedidoTabla">
+            <h2 th:text="${'Saldo Total: '+ saldoTotal}">List of users</h2>
+            <caption th:text="${'Saldo Total: '+ saldoTotal}">List of users</caption>
+            <thead>
+            <tr>
+                <th>Vendedor</th>
+                <th>numeroFactura</th>
+                <th>fechaFactura</th>
+                <th>total</th>
+                <th>saldo</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="pedido: ${facturasClientes}">
+                <td th:text="${pedido.nombreVendedor}"></td>
+                <td th:text="${pedido.numeroFactura}"></td>
+                <td th:text="${pedido.fechaFactura}"></td>
+                <td th:text="${pedido.total}"></td>
+                <td th:text="${pedido.saldo}"></td>
+            </tr>
+            </tbody>
+        </table>
     </div>
 </div>
 <script th:inline="javascript">

@@ -29,6 +29,8 @@ import java.util.stream.Collectors;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
 import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
+import static com.pizzati.clientes.utilities.MetodosGeneralesWeb.buscarConsumidorFinal;
+import static com.pizzati.clientes.utilities.MetodosGeneralesWeb.mensajeErrorDetalle;
 import static java.util.Objects.isNull;
 
 import java.io.File;
@@ -37,7 +39,8 @@ import org.springframework.http.HttpHeaders;
 @CrossOrigin
 @Controller
 @RequestMapping("/pedido")
-public class PedidoThymeleafController {
+public class PedidoThymeleafController
+        implements ValidaObservacionObligatoria {
     private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
     private final PedidoService pedidoService;
     private final CompanyService companyService;
@@ -48,13 +51,16 @@ public class PedidoThymeleafController {
 
     private final ClientesService clientesService;
 
-    public PedidoThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService, CobrosService cobrosService, ClientesService clientesService) {
+    private final DescripcionesObligatoriasService descripcionesObligatoriasService;
+
+    public PedidoThymeleafController(PedidoService pedidoService, CompanyService companyService, ProductoService productoService, VendedorService vendedorService, CobrosService cobrosService, ClientesService clientesService, DescripcionesObligatoriasService descripcionesObligatoriasService) {
         this.pedidoService = pedidoService;
         this.companyService = companyService;
         this.productoService = productoService;
         this.vendedorService = vendedorService;
         this.cobrosService = cobrosService;
         this.clientesService = clientesService;
+        this.descripcionesObligatoriasService = descripcionesObligatoriasService;
     }
 
     @GetMapping()
@@ -179,13 +185,14 @@ public class PedidoThymeleafController {
                         detalle.precioElegido(),
                         detalle.precioVendido(),
                         bd.getPreciocompra(),
+                        bd.getCategoria().getObservacionObligatoria(),
                         detalle.obs(),
                         detalle.precioDiferente());
             }else{
-                detalle = new ProductoSolicitudTh(null, null, "Codigo no se encuentra, usar listado!", null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, null, null);
+                detalle = new ProductoSolicitudTh(null, null, "Codigo no se encuentra, usar listado!", null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, false,null, null);
             }
         } else {
-            detalle = new ProductoSolicitudTh(null, null, null, null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, null, null);
+            detalle = new ProductoSolicitudTh(null, null, null, null, "0.00", "0.00", "0.00", "0.00", "0.00", 0,null, null, false,null, null);
         }
 
         mav.addObject("detalle", detalle);
@@ -260,6 +267,37 @@ public class PedidoThymeleafController {
             }
         }
 
+        ModelAndView validarCodigosBateria = validar(
+                detalle,
+                mav,
+                redirectAttrs,
+                descripcionesObligatoriasService
+        );
+        if(!isNull(validarCodigosBateria)){
+            return validarCodigosBateria;
+        }
+
+
+//        if(detalle.observacionObligatoria()){
+//            String[] split = detalle.obs().split(",");
+//            Set<String> codigos;
+//
+//            try{
+//                codigos = Set.of(split);
+//            }catch (Exception e){
+//                mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar los codigos sin repetir de cada producto, separados por coma cuando la cantidad es mayor a 1", TipoMensaje.WARNING, detalle);
+//                return mav;
+//            }
+//
+//            if(detalle.cantidad()!=codigos.size()){
+//                mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar los codigos de cada producto, separados por coma cuando la cantidad es mayor a 1", TipoMensaje.WARNING, detalle);
+//                return mav;
+//            }
+//
+//            List<DescripcionesObligatorias> yaVendidos = descripcionesObligatoriasService.productosVendidos(codigos);
+//            System.out.println(yaVendidos);
+//        }
+
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
         for (ProductoSolicitudTh act : carrito) {
@@ -287,7 +325,6 @@ public class PedidoThymeleafController {
             mensajeErrorDetalle(mav, redirectAttrs, "Problema con el precio de venta!", TipoMensaje.WARNING, detalle);
             return mav;
         }
-
         carrito.add(new ProductoSolicitudTh(
                 productoBD.getId(),
                 detalle.codigoProducto(),
@@ -301,7 +338,8 @@ public class PedidoThymeleafController {
                 detalle.precioElegido(),
                 precioVendido,
                 productoBD.getPreciocompra(),
-                detalle.obs(),
+                detalle.observacionObligatoria(),
+                isNull(detalle.obs())?"":detalle.obs(),
                 detalle.precioDiferente())
         );
         guardarCarrito(carrito, request);
@@ -342,26 +380,35 @@ public class PedidoThymeleafController {
 
         if (detalleFinal.getIdVendedor() == -1) {
             mensajeErrorDetalle(redirectAttrs,"Debe elegir un vendedor!",TipoMensaje.WARNING);
-//            *redirectAttrs
-//                    .addFlashAttribute("mensaje", "Debe elegir un vendedor!")
-//                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
             return mav;
         }
 
         log.infoGreen("idCliente->"+idCliente);
+        if(idCliente == 0 ){
+            Integer x = buscarConsumidorFinal(cia,clientesService,redirectAttrs);
+            if(isNull(x)){
+                return mav;
+            }
+            idCliente =  x;
+        }
+
+
 
         ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
         if (carrito.isEmpty()) {
             mensajeErrorDetalle(redirectAttrs,"No hay productos elegidos!",TipoMensaje.INFO);
-//            redirectAttrs
-//                    .addFlashAttribute("mensaje", "No hay productos elegidos!")
-//                    .addFlashAttribute("clase", TipoMensaje.WARNING.getData());
             return mav;
         }
 
 
-        DatosGuardado guardado = pedidoService.guardarPedido(carrito, detalleFinal, cia,idCliente);
+
+        DatosGuardado guardado = pedidoService.guardarPedido(
+                carrito,
+                detalleFinal,
+                cia,
+                idCliente
+        );
 
 
         if (guardado.errores().isEmpty()) {
@@ -440,23 +487,23 @@ public class PedidoThymeleafController {
         request.getSession().setAttribute("carrito", carrito);
     }
 
-    private void mensajeErrorDetalle(RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje) {
-        redirectAttrs
-                .addFlashAttribute("mensaje", mensaje)
-                .addFlashAttribute("clase", tipoMensaje.getData());
-    }
-
-
-    private void mensajeErrorDetalle(ModelAndView mav, RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje, ProductoSolicitudTh producto) {
-        redirectAttrs
-                .addFlashAttribute("mensaje", mensaje)
-                .addFlashAttribute("clase", tipoMensaje.getData());
-
-
-        mav.addObject("codigoProducto", producto.codigoProducto());
-        mav.addObject("cantidad", producto.cantidad());
-        mav.addObject("precio", producto.precioVendido());
-        mav.addObject("obs", producto.obs());
-    }
+//    private void mensajeErrorDetalle(RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje) {
+//        redirectAttrs
+//                .addFlashAttribute("mensaje", mensaje)
+//                .addFlashAttribute("clase", tipoMensaje.getData());
+//    }
+//
+//
+//    private void mensajeErrorDetalle(ModelAndView mav, RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje, ProductoSolicitudTh producto) {
+//        redirectAttrs
+//                .addFlashAttribute("mensaje", mensaje)
+//                .addFlashAttribute("clase", tipoMensaje.getData());
+//
+//
+//        mav.addObject("codigoProducto", producto.codigoProducto());
+//        mav.addObject("cantidad", producto.cantidad());
+//        mav.addObject("precio", producto.precioVendido());
+//        mav.addObject("obs", producto.obs());
+//    }
 
 }
