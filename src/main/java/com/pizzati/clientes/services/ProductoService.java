@@ -7,8 +7,10 @@ import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import net.sf.jasperreports.engine.JRException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -34,4 +36,9 @@ public interface ProductoService {
     Producto getProducto(String codigoProducto);
 
     ConsultaProducto consultaProducto(int idproducto, int cia, int codUser);
+    List<byte[]> ObtenerImagenEstablecimiento(int idproducto) throws IOException;
+    byte[] ObtenerImagenEstablecimientouna(String filepath) throws IOException;
+    String SubirImagenEstablecimiento(int id, MultipartFile file) throws IOException;
+    String modificarimagenestablecimiento(int id,String name, MultipartFile file) throws IOException;
+    String eliminarimagenestablecimiento(int id,String name) throws IOException;
 }

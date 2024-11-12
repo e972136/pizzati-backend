@@ -19,9 +19,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -126,6 +128,31 @@ public class ProductoController {
         @RequestParam("cod_user") int codUser
     ){
         return productoService.consultaProducto(idproducto,cia,codUser);
+    }
+    @GetMapping("/obtenerimagen")
+    public List<byte[]> obtenerimagen(@RequestParam("idproducto") int idproducto) throws IOException {
+        System.out.println("hola"+1);
+        return productoService.ObtenerImagenEstablecimiento(idproducto);
+    }
+
+    @PostMapping(value="/guardarimagen",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public String guardarimagen(@RequestParam("idproducto") int idproducto,@RequestParam("multipart") MultipartFile multipart) throws IOException {
+        System.out.println("hola");
+        return productoService.SubirImagenEstablecimiento(idproducto,multipart);
+    }
+    @PostMapping(value="/modificarimagen",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public String modificarimagen(@RequestParam("idproducto") int idproducto,@RequestParam("name") String name,@RequestParam("multipart") MultipartFile multipart) throws IOException {
+        System.out.println("hola");
+        return productoService.modificarimagenestablecimiento(idproducto,name,multipart);
+    }
+    @PostMapping(value="/eliminarimagen")
+    public String eliminarimagen(@RequestParam("idproducto") int idproducto,@RequestParam("name") String name) throws IOException {
+        System.out.println("hola");
+        return productoService.eliminarimagenestablecimiento(idproducto,name);
+    }
+    @GetMapping(value="/obtenerunaimagen")
+    public byte[] obtenerunaimagen(@RequestParam("filepath") String filepath) throws IOException {
+        return productoService.ObtenerImagenEstablecimientouna(filepath);
     }
 
 }

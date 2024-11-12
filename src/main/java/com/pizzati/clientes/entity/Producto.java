@@ -50,6 +50,9 @@ public class Producto {
     String idregalar;
     String cantidadregalar;
     String requisito;
+    String nameimg;
+    String typeimg;
+    String filepathimg;
 
     @ManyToOne
     @JoinColumn(name="marca", nullable=false)

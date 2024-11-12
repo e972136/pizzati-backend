@@ -11,6 +11,8 @@ import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.repository.*;
 import com.pizzati.clientes.services.ProductoService;
 import com.pizzati.clientes.utilities.LoggerColor;
+
+import org.springframework.beans.factory.annotation.Value;
 import net.sf.jasperreports.engine.*;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 import org.springframework.data.domain.Page;
@@ -21,12 +23,16 @@ import org.springframework.util.ResourceUtils;
 import javax.transaction.Transactional;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.file.Files;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import org.slf4j.LoggerFactory;
+import org.springframework.web.multipart.MultipartFile;
+
 @Service
 @Transactional
 
@@ -297,6 +303,149 @@ public class ProductoServiceImpl implements ProductoService {
 
 
         return consultaProducto;
+    }
+    @Value("${img.path2}")
+    private String imgPath;
+    @Override
+    public List<byte[]> ObtenerImagenEstablecimiento(int idproducto) throws IOException {
+        Producto producto = productoRepository.findById(idproducto).orElse(null);
+        String filePath = producto.getFilepathimg();
+        if (filePath != null) {
+            String[] x = filePath.split(",");
+
+            List<byte[]> re = new ArrayList<>();
+            for (String g : x) {
+                System.out.println(g);
+                byte[] images = Files.readAllBytes(new File(g).toPath());
+                re.add(images);
+            }
+
+            return re;
+
+        }
+        return new ArrayList<>();
+    }
+
+    @Override
+    public byte[]  ObtenerImagenEstablecimientouna(String filepath) throws IOException {
+        return Files.readAllBytes(new File(imgPath+filepath).toPath());
+    }
+
+
+
+
+    @Override
+    public String SubirImagenEstablecimiento(int id, MultipartFile multipart) throws IOException {
+        String[] x = multipart.getContentType().split("/");
+        String filePath = imgPath + "producto" + id + "_1." + x[1];
+        Producto producto = productoRepository.findById(id).orElse(null);
+        if ((producto.getNameimg() == null) || producto.getNameimg().isEmpty()) {
+
+            producto.setNameimg("producto" + id + "_1." + x[1]);
+            producto.setTypeimg(multipart.getContentType());
+            producto.setFilepathimg(filePath);
+            productoRepository.save(producto);
+
+        } else {
+            String[] first = producto.getNameimg().split(",");
+            System.out.println(first[first.length - 1]);
+            String[] second = first[first.length - 1].split("\\.");
+            System.out.println(second[0]);
+            String[] third = second[0].split("_");
+            int valor = Integer.parseInt(third[1]) + 1;
+            producto.setNameimg(producto.getNameimg() + "," + "producto" + id + "_" + valor + "." + x[1]);
+            filePath = imgPath + "producto" + id + "_" + valor + "." + x[1];
+            producto.setTypeimg(producto.getTypeimg() + "," + multipart.getContentType());
+            producto.setFilepathimg(producto.getFilepathimg() + "," + filePath);
+        }
+        try {
+            multipart.transferTo(new File(filePath));
+        } catch (IOException e) {
+            System.err.println(e);
+        }
+
+        if (multipart != null) {
+            return filePath;
+        }
+        return null;
+    }
+
+    public String modificarimagenestablecimiento(int id, String name, MultipartFile multipart) throws IOException {
+        String[] x = multipart.getContentType().split("/");
+        Producto producto = productoRepository.findById(id).orElse(null);
+        int ubicacion = -1;
+        String[] first = producto.getNameimg().split(",");
+        for (int i = 0; i < first.length; i++) {
+            if (first[i].equals(name))
+                ubicacion = i;
+        }
+        first[ubicacion] = name.split("\\.")[0] + "." + x[1];
+        String nameimg = List.of(first).stream().collect(Collectors.joining(","));
+        String[] second = producto.getTypeimg().split(",");
+        second[ubicacion] = multipart.getContentType();
+        String typeimg = List.of(second).stream().collect(Collectors.joining(","));
+        String[] third = producto.getFilepathimg().split(",");
+        third[ubicacion] = imgPath + name.split("\\.")[0] + "." + x[1];
+        String ruta = List.of(third).stream().collect(Collectors.joining(","));
+        producto.setNameimg(nameimg);
+        producto.setTypeimg(typeimg);
+        producto.setFilepathimg(ruta);
+        productoRepository.save(producto);
+        try {
+            String filep = imgPath + name;
+            File fileToDelete = new File(filep);
+            if (fileToDelete.exists()) {
+                if (fileToDelete.delete()) {
+                    System.out.println("El archivo fue eliminado con éxito.");
+                } else {
+                    System.err.println("Error: No se pudo eliminar el archivo.");
+                }
+            } else {
+                System.err.println("Error: El archivo no existe.");
+            }
+            multipart.transferTo(new File(imgPath + name.split("\\.")[0] + "." + x[1]));
+        } catch (IOException e) {
+            System.err.println(e);
+        }
+        if (multipart != null) {
+            return imgPath + name.split("\\.")[0] + "." + x[1];
+        }
+        return null;
+    }
+
+    public String eliminarimagenestablecimiento(int id, String name) throws IOException {
+        Producto producto = productoRepository.findById(id).orElse(null);
+        int ubicacion = -1;
+        String[] first = producto.getNameimg().split(",");
+        for (int i = 0; i < first.length; i++) {
+            if (first[i].equals(name))
+                ubicacion = i;
+        }
+        first[ubicacion] = "";
+        String nameimg = List.of(first).stream().filter(c -> !c.isEmpty()).collect(Collectors.joining(","));
+        String[] second = producto.getTypeimg().split(",");
+        second[ubicacion] = "";
+        String typeimg = List.of(second).stream().filter(c -> !c.isEmpty()).collect(Collectors.joining(","));
+        String[] third = producto.getFilepathimg().split(",");
+        third[ubicacion] = "";
+        String ruta = List.of(third).stream().filter(c -> !c.isEmpty()).collect(Collectors.joining(","));
+        producto.setNameimg(nameimg);
+        producto.setTypeimg(typeimg);
+        producto.setFilepathimg(ruta);
+        productoRepository.save(producto);
+        String filep = imgPath + name;
+        File fileToDelete = new File(filep);
+        if (fileToDelete.exists()) {
+            if (fileToDelete.delete()) {
+                System.out.println("El archivo fue eliminado con éxito.");
+            } else {
+                System.err.println("Error: No se pudo eliminar el archivo.");
+            }
+        } else {
+            System.err.println("Error: El archivo no existe.");
+        }
+
+        return null;
     }
 
 }
