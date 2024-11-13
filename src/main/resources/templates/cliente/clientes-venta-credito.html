@@ -47,7 +47,7 @@
             <button class="btn btn-primary" type="submit" id="button-addon1">
                 <i class="fa fa-search"></i>
             </button>
-            <input type="text" name="busqueda" class="form-control" placeholder="Buscar por IDENTIDAD o NOMBRE"
+            <input type="text" name="busqueda" class="form-control color-fondo" placeholder="Buscar por IDENTIDAD o NOMBRE"
                 th:value="${param.busqueda}">
         </div>
     </form>
@@ -174,8 +174,11 @@
 
                         <div class="form-group">
                             <label for="nombreCliente">Numero de factura</label>
-                            <input th:field="*{nombreCliente}" type="text" class="form-control" id="nombreCliente"
-                                required>
+                            <input th:field="*{nombreCliente}" type="text" class="form-control color-fondo"
+                                   id="nombreCliente"
+                                   onchange="cambioColor(this)"
+                                   required
+                            >
                         </div>
 
 
@@ -183,7 +186,7 @@
                             <div class="row">
                                 <div class="container col-5" hidden>
                                     <div class="form-check">
-                                        <input th:field="*{tipoCompra}" class="form-check-input" type="radio"
+                                        <input th:field="*{tipoCompra}" class="form-check-input color-fondo" type="radio"
                                             name="tipoCompra" id="tipoCompra1" value="0" >
                                         <label class="form-check-label" for="tipoCompra1">
                                             CP
@@ -222,7 +225,12 @@
 
                         <div class="form-group">
                             <label for="vendedor">Vendedor</label>
-                            <select th:field="*{idVendedor}" class="form-control" name="" id="vendedor" th:required="true">
+                            <select th:field="*{idVendedor}" class="form-control color-fondo"
+                                    name=""
+                                    id="vendedor"
+                                    th:required="true"
+                                    onchange="cambioColor(this)"
+                            >
                                 <option value="" >Seleccione un vendedor</option>
                                 vendedores
                                 <option th:each="option : ${vendedores}" th:value="${option.id}"
@@ -232,12 +240,21 @@
 
                         <div class="form-group">
                             <label for="Usuario">Usuario</label>
-                            <input th:field="*{Usuario}" type="text" class="form-control" id="Usuario" required>
+                            <input th:field="*{Usuario}" type="text" class="form-control color-fondo"
+                                   id="Usuario"
+                                   onchange="cambioColor(this)"
+                                   required
+                            >
                         </div>
 
                         <div class="form-group">
                             <label for="clave">Clave</label>
-                            <input th:field="*{clave}" type="password" class="form-control" id="clave" required>
+                            <input th:field="*{clave}" type="password"
+                                   class="form-control color-fondo"
+                                   id="clave"
+                                   onchange="cambioColor(this)"
+                                   required
+                            >
                         </div>
 
                     </div>
@@ -274,6 +291,10 @@
             var experimento = document.getElementById("experimento");
             var vars = este.value;
             experimento.action = "/pedido/detalle-final?idCliente="+vars;
+        }
+
+        function cambioColor(este) {
+            este.style.backgroundColor = "#eff5a2";
         }
 
 /*    $("#patito").click(function () {
