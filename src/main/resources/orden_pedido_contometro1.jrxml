@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="null" language="groovy" pageWidth="226" pageHeight="792" columnWidth="186" leftMargin="20" rightMargin="20" topMargin="15" bottomMargin="15" uuid="b465133b-a8a0-41d7-90f3-f4efd593c502">
 	<property name="ireport.zoom" value="2.3579476910000023"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="412"/>
+	<property name="ireport.y" value="240"/>
 	<parameter name="pedido" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -236,9 +236,9 @@ FROM ORDEN_DE_PEDIDO O INNER JOIN DETALLE_ORDEN_DE_PEDIDO DO ON DO.ID_ORDEN_DE_P
 				</graphicElement>
 			</line>
 			<textField>
-				<reportElement x="0" y="69" width="186" height="11" isRemoveLineWhenBlank="true" forecolor="#000000" uuid="4275cbe1-0a53-4221-bb8e-440f78f48c77"/>
+				<reportElement x="0" y="69" width="186" height="13" isRemoveLineWhenBlank="true" forecolor="#000000" uuid="4275cbe1-0a53-4221-bb8e-440f78f48c77"/>
 				<textElement textAlignment="Center">
-					<font size="8" isBold="true"/>
+					<font size="10" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{obs_detalle}.toUpperCase() + ' ' +(($F{observacion}.equals("VACIO")) ? "" : $F{observacion})]]></textFieldExpression>
 			</textField>
