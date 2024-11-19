@@ -233,10 +233,13 @@ public class PedidoSucursalThymeleafController
             }
         }
 
+        ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
+
         ModelAndView validarCodigosBateria = validar(
                 detalle,
                 mav,
                 redirectAttrs,
+                carrito,
                 descripcionesObligatoriasService
         );
         if(!isNull(validarCodigosBateria)){
@@ -244,7 +247,7 @@ public class PedidoSucursalThymeleafController
         }
 
 
-        ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
+
 
         for (ProductoSolicitudTh act : carrito) {
             if (act.idProducto().equals(detalle.idProducto())) {
@@ -275,7 +278,7 @@ public class PedidoSucursalThymeleafController
         carrito.add(new ProductoSolicitudTh(
                 productoBD.getId(),
                 detalle.codigoProducto(),
-                productoBD.getDescripcion(),
+                productoBD.getDescripcion()+ (isNull(detalle.obs())?"":" ("+detalle.obs()+")"),
                 detalle.cantidad(),
                 detalle.precio1(),
                 detalle.precio2(),

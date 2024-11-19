@@ -267,38 +267,18 @@ public class PedidoThymeleafController
             }
         }
 
+        ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
+
         ModelAndView validarCodigosBateria = validar(
                 detalle,
                 mav,
                 redirectAttrs,
+                carrito,
                 descripcionesObligatoriasService
         );
         if(!isNull(validarCodigosBateria)){
             return validarCodigosBateria;
         }
-
-
-//        if(detalle.observacionObligatoria()){
-//            String[] split = detalle.obs().split(",");
-//            Set<String> codigos;
-//
-//            try{
-//                codigos = Set.of(split);
-//            }catch (Exception e){
-//                mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar los codigos sin repetir de cada producto, separados por coma cuando la cantidad es mayor a 1", TipoMensaje.WARNING, detalle);
-//                return mav;
-//            }
-//
-//            if(detalle.cantidad()!=codigos.size()){
-//                mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar los codigos de cada producto, separados por coma cuando la cantidad es mayor a 1", TipoMensaje.WARNING, detalle);
-//                return mav;
-//            }
-//
-//            List<DescripcionesObligatorias> yaVendidos = descripcionesObligatoriasService.productosVendidos(codigos);
-//            System.out.println(yaVendidos);
-//        }
-
-        ArrayList<ProductoSolicitudTh> carrito = obtenerCarrito(request);
 
         for (ProductoSolicitudTh act : carrito) {
             if (act.idProducto().equals(detalle.idProducto())) {
@@ -328,7 +308,7 @@ public class PedidoThymeleafController
         carrito.add(new ProductoSolicitudTh(
                 productoBD.getId(),
                 detalle.codigoProducto(),
-                productoBD.getDescripcion(),
+                productoBD.getDescripcion()+ (isNull(detalle.obs())?"":" ("+detalle.obs()+")"),
                 detalle.cantidad(),
                 detalle.precio1(),
                 detalle.precio2(),

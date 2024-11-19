@@ -7,6 +7,7 @@ import com.pizzati.clientes.utilities.TipoMensaje;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -17,6 +18,7 @@ public interface ValidaObservacionObligatoria {
     default ModelAndView validar(ProductoSolicitudTh detalle,
                          ModelAndView mav,
                          RedirectAttributes redirectAttrs,
+                         ArrayList<ProductoSolicitudTh> carrito,
                          DescripcionesObligatoriasService descripcionesObligatoriasService
     ){
         if(detalle.observacionObligatoria()){
@@ -28,6 +30,18 @@ public interface ValidaObservacionObligatoria {
             }catch (Exception e){
                 mensajeErrorDetalle(mav, redirectAttrs, "Debe ingresar los codigos sin repetir de cada producto, separados por coma cuando la cantidad es mayor a 1", TipoMensaje.WARNING, detalle);
                 return mav;
+            }
+
+//            * valida que no este dentro del mismo carrito *
+            for (ProductoSolicitudTh car: carrito){
+                if(car.observacionObligatoria()){
+                    for(String act:codigos){
+                        if(car.obs().toUpperCase().contains(act.toUpperCase())){
+                            mensajeErrorDetalle(mav, redirectAttrs, "Codigo de bateria ya se encuentra en la lista! ("+act.toUpperCase()+")", TipoMensaje.WARNING, detalle);
+                            return mav;
+                        }
+                    }
+                }
             }
 
             if(detalle.cantidad()!=codigos.size()){

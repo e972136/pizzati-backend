@@ -160,10 +160,10 @@ public class ProductoServiceImpl implements ProductoService {
         {
             busquedaIndividual[i]=busquedaIndividual[i].trim();
         }
-        log.infoGreen(busquedaIndividual.length+"");
-        for(String s : busquedaIndividual){
-            log.infoGreen("s->"+s+"<-");
-        }
+//        log.infoGreen(busquedaIndividual.length+"");
+//        for(String s : busquedaIndividual){
+//            log.infoGreen("s->"+s+"<-");
+//        }
         switch (busquedaIndividual.length){
             case 1:
                 return vistaProductosDisponiblesRepository.searchByCiaAndBusqueda(cia,busqueda,page);
