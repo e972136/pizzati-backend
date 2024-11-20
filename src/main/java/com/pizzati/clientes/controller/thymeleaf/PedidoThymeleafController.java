@@ -393,6 +393,7 @@ public class PedidoThymeleafController
 
         if (guardado.errores().isEmpty()) {
             String format = MessageFormat.format("/pedido/reportes/orden/{0}/{1}/{2}", guardado.pedido()+"", guardado.usuario(), guardado.cia());
+            log.infoBlue(format);
             mav.addObject("url",format);
             mensajeErrorDetalle(redirectAttrs,"Exito!",TipoMensaje.SUCCESS);
 //            redirectAttrs

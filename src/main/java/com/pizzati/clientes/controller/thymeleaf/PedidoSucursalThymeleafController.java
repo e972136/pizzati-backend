@@ -494,6 +494,7 @@ public class PedidoSucursalThymeleafController
 
         if (guardado.errores().isEmpty()) {
             String format = MessageFormat.format("/sucursal/reportes/orden/{0}/{1}/{2}", guardado.pedido()+"", guardado.usuario(), guardado.cia());
+            log.infoBlue(format);
             mav.addObject("url",format);
             mensajeErrorDetalle(redirectAttrs,"Exito!",TipoMensaje.SUCCESS);
             guardarCarrito(new ArrayList<>(), request);
