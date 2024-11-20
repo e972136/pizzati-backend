@@ -1,6 +1,7 @@
 package com.pizzati.clientes.services;
 
 import com.pizzati.clientes.entity.Producto;
+import com.pizzati.clientes.entity.ProductoApp;
 import com.pizzati.clientes.entity.dao.ConsultaProducto;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
@@ -41,4 +42,5 @@ public interface ProductoService {
     String SubirImagenEstablecimiento(int id, MultipartFile file) throws IOException;
     String modificarimagenestablecimiento(int id,String name, MultipartFile file) throws IOException;
     String eliminarimagenestablecimiento(int id,String name) throws IOException;
+    ProductoApp saveProducto(ProductoApp producto);
 }

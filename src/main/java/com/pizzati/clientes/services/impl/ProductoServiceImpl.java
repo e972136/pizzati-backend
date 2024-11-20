@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.file.Files;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -50,18 +51,20 @@ public class ProductoServiceImpl implements ProductoService {
     private final UnidadRepository unidadRepository;
 
     private final ProveedorRepository proveedorRepository;
+    private final ProductoAppRepository productoAppRepository;
 
     private final UsuarioRepository usuarioRepository;
 
     private final CompanyRepository companyRepository;
 
-    public ProductoServiceImpl(ProductoRepository productoRepository, VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository, VistaProductosRepository vistaProductosRepository, UbicacionRepository ubicacionRepository, UnidadRepository unidadRepository, ProveedorRepository proveedorRepository, UsuarioRepository usuarioRepository, CompanyRepository companyRepository) {
+    public ProductoServiceImpl(ProductoRepository productoRepository, VistaProductosDisponiblesRepository vistaProductosDisponiblesRepository, VistaProductosRepository vistaProductosRepository, UbicacionRepository ubicacionRepository, UnidadRepository unidadRepository, ProveedorRepository proveedorRepository, ProductoAppRepository productoAppRepository, UsuarioRepository usuarioRepository, CompanyRepository companyRepository) {
         this.productoRepository = productoRepository;
         this.vistaProductosDisponiblesRepository = vistaProductosDisponiblesRepository;
         this.vistaProductosRepository = vistaProductosRepository;
         this.ubicacionRepository = ubicacionRepository;
         this.unidadRepository = unidadRepository;
         this.proveedorRepository = proveedorRepository;
+        this.productoAppRepository = productoAppRepository;
         this.usuarioRepository = usuarioRepository;
         this.companyRepository = companyRepository;
     }
@@ -446,6 +449,14 @@ public class ProductoServiceImpl implements ProductoService {
         }
 
         return null;
+    }
+
+    @Override
+    public ProductoApp saveProducto(ProductoApp producto) {
+        producto.setFechacreacion(""+ LocalDateTime.now());
+        producto.setPrecioinicial(null);
+        producto.setCostoenletras(productoAppRepository.obtenerCostoEnLetras(producto.getPreciocompra().doubleValue()));
+        return productoAppRepository.save(producto);
     }
 
 }

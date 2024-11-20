@@ -1,6 +1,7 @@
 package com.pizzati.clientes.controller;
 
 import com.pizzati.clientes.entity.Producto;
+import com.pizzati.clientes.entity.ProductoApp;
 import com.pizzati.clientes.entity.dao.ConsultaProducto;
 import com.pizzati.clientes.entity.dao.ProductoResponse;
 import com.pizzati.clientes.entity.vistas.VistaProductos;
@@ -8,6 +9,7 @@ import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.services.ProductoService;
 import com.pizzati.clientes.services.VistaProductosService;
 import com.pizzati.clientes.utilities.LoggerColor;
+import com.pizzati.clientes.utilities.ObjetoProductoResponse;
 import net.sf.jasperreports.engine.JRException;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.FileSystemResource;
@@ -149,6 +151,17 @@ public class ProductoController {
     public String eliminarimagen(@RequestParam("idproducto") int idproducto,@RequestParam("name") String name) throws IOException {
         System.out.println("hola");
         return productoService.eliminarimagenestablecimiento(idproducto,name);
+    }
+    @PostMapping(value = "/guardarproducto")
+    public ObjetoProductoResponse guardarProducto(@RequestBody ProductoApp producto) throws IOException {
+        if (productoService.getProducto(producto.getCodigo(), producto.getCia()) == null) {
+            Integer i = productoService.saveProducto(producto).getId();
+            ObjetoProductoResponse obj = new ObjetoProductoResponse(i, i == 0 ? "No se pudo ingresar el producto, ha ocurrido un error!" : "Producto ingresado satisfactoriamente!");
+            return obj;
+        } else {
+            ObjetoProductoResponse obj = new ObjetoProductoResponse(0, "No se pudo ingresar el producto, este código ya existe!");
+            return obj;
+        }
     }
     @GetMapping(value="/obtenerunaimagen")
     public byte[] obtenerunaimagen(@RequestParam("filepath") String filepath) throws IOException {
