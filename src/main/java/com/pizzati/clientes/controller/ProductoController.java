@@ -156,6 +156,8 @@ public class ProductoController {
     public ObjetoProductoResponse guardarProducto(@RequestBody ProductoApp producto) throws IOException {
         if (productoService.getProducto(producto.getCodigo(), producto.getCia()) == null) {
             Integer i = productoService.saveProducto(producto).getId();
+            if(i!=0)
+                log.infoGreen("Producto ingresado satisfactoriamente con id: "+i);
             ObjetoProductoResponse obj = new ObjetoProductoResponse(i, i == 0 ? "No se pudo ingresar el producto, ha ocurrido un error!" : "Producto ingresado satisfactoriamente!");
             return obj;
         } else {
