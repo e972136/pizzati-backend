@@ -25,6 +25,7 @@ import java.text.DateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
@@ -103,7 +104,7 @@ public class ClientesThymeleafController {
     public ModelAndView editarClienteFormulario(
             @PathVariable Long id
     ){
-        log.infoRed("/editar/{id}"+id);
+        log.infoRed("/editar/"+id);
         ModelAndView mav = new ModelAndView("./cliente/clientesEditar");
 
         ClientesWebDao clientesResponse = clientesservice.findById(id)
@@ -113,7 +114,7 @@ public class ClientesThymeleafController {
         List<Ciudad> ciudades = ciudadeService.findAllByIdDepartamento(clientesResponse.getDepartamento());
         List<Ciudad> ciudadesTodas = ciudadeService.findAll();
         List<Gira> giras = giraService.findAllByCia(clientesResponse.getCia())
-                .stream().sorted((e,f)->e.getGira().compareTo(f.getGira()))
+                .stream().sorted(Comparator.comparing(Gira::getGira))
                 .toList();
 
 
@@ -122,16 +123,10 @@ public class ClientesThymeleafController {
                 .map(e->new FacturasPorCliente(e))
                 .limit(10).toList();
 
-        System.out.println(facturasClientes);
-
         BigDecimal saldoTotal = facturasClientes.stream().map(e -> new BigDecimal(e.getSaldo().replace(",","")))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        System.out.println(saldoTotal);
-
         //BigDecimal reduce = ventas.stream().map(VendedorVentasDto::getVenta).reduce(BigDecimal.ZERO, (subtotal, element) -> subtotal.add(element));
-
-
 
         mav.addObject("giras", giras);
         mav.addObject("departamentos", departamentos);
@@ -187,7 +182,7 @@ public class ClientesThymeleafController {
             @ModelAttribute("cliente") ClientesWebDao cliente,
             RedirectAttributes redirectAttrs
     ){
-        log.infoRed("/guardar/{id}"+cliente.toString());
+        log.infoRed("/guardar/"+cliente.getId());
         clientesservice.updateClientesWeb(id,cliente);
         mensajeErrorDetalle(redirectAttrs, "Guardado "+cliente.getNombre(), TipoMensaje.WARNING);
         return new ModelAndView("redirect:/cliente/editar/"+id);
