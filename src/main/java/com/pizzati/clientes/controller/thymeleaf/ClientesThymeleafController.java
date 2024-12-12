@@ -128,7 +128,7 @@ public class ClientesThymeleafController {
 
         List<FacturasPorCliente> facturasClientes = facturaService.findAllByIdClienteOrderByFechafacturaDesc(id)
                 .stream()
-                .map(e->new FacturasPorCliente(e))
+                .map(e-> new FacturasPorCliente(e))
                 .limit(10).toList();
 
         OptionalDouble average = facturasClientes.stream().filter(e -> e.diasPago >= 0).mapToInt(e -> e.getDiasPago()).average();
@@ -227,7 +227,7 @@ public class ClientesThymeleafController {
     }
 
     @Data
-    private class FacturasPorCliente {
+    private static class FacturasPorCliente {
         String nombreVendedor;
         String fechaFactura;
         String fechaFacturaPago;
