@@ -65,6 +65,8 @@
             <th>DEPARTAMENTO</th>
             <th>GIRA</th>
             <th>VENDEDOR</th>
+            <th>SALDO</th>
+            <th>FACTURAS PENDIENTES</th>
             <th>ACCION</th>
         </tr>
         </thead>
@@ -77,10 +79,12 @@
             <td th:text="${cliente.departamento}"></td>
             <td th:text="${cliente.giraNombre}"></td>
             <td th:text="${cliente.vendedor}"></td>
+            <td th:text="${cliente.saldoActual}"></td>
+            <td th:text="${cliente.cantidadFacturasDeben}"></td>
             <td hidden th:text="${cia}"></td>
             <td>
-                <a th:href="@{/cliente/editar/{id}(id=${cliente.id})}" class="btn btn-warning">editar <i
-                        class="fa fa-pencil-square-o" aria-hidden="true"></i></a> |
+                <a th:href="@{/cliente/editar/{id}(id=${cliente.id})}" class="btn btn-warning">editar<i
+                        class="fa fa-pencil-square-o" aria-hidden="true"></i></a>
                 <!--                        <a th:href="@{/cliente/editar/{id}(id=${cliente.id})}" class="btn btn-danger">borrar <i-->
                 <!--                                class="fa fa-trash-o" aria-hidden="true"></i></a>-->
             </td>

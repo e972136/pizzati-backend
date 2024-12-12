@@ -47,6 +47,9 @@ public class Factura {
     @JsonFormat(pattern="yyyy-MM-dd")
     Date fechaingreso;
 
+    @JsonFormat(pattern="yyyy-MM-dd")
+    Date fechapago;
+
     BigDecimal saldo;
 
     int idusuario;

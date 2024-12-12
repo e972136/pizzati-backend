@@ -5,6 +5,7 @@ import com.pizzati.clientes.entity.Company;
 import com.pizzati.clientes.entity.Departamento;
 import com.pizzati.clientes.entity.Gira;
 import com.pizzati.clientes.entity.dao.*;
+import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.LoggerColor;
 import com.pizzati.clientes.utilities.TipoMensaje;
@@ -24,9 +25,9 @@ import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
 import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
@@ -92,9 +93,16 @@ public class ClientesThymeleafController {
             allByCia = clientesservice.obtenerListadoClientesPorGira(busqueda, cia,gira,page);
         }
 
+        Map<Long, VistaClientesSaldo> infoSaldoClientes = clientesservice.findAllByCiaOrderByNombre(cia)
+                .stream()
+                .collect(Collectors.toMap(e -> e.getId(), Function.identity()));
+
+        Page<ClientesListadoSaldo> map = allByCia.map(e -> ClientesListadoSaldo.fromEntity(e, infoSaldoClientes.get(Long.valueOf(e.id()))));
+
+
         List<String> giras = clientesservice.obtenerGirasPorCia(cia);
 
-        mav.addObject("clientes",allByCia);
+        mav.addObject("clientes",map);
         mav.addObject("giras",giras);
         mav.addObject("cia",cia);
         return mav;
@@ -123,6 +131,13 @@ public class ClientesThymeleafController {
                 .map(e->new FacturasPorCliente(e))
                 .limit(10).toList();
 
+        OptionalDouble average = facturasClientes.stream().filter(e -> e.diasPago >= 0).mapToInt(e -> e.getDiasPago()).average();
+        Double diasPromedio = 0.0;
+        if(average.isPresent())
+        {
+            diasPromedio = average.getAsDouble();
+        }
+
         BigDecimal saldoTotal = facturasClientes.stream().map(e -> new BigDecimal(e.getSaldo().replace(",","")))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -135,6 +150,7 @@ public class ClientesThymeleafController {
         mav.addObject("ciudadesTodas",ciudadesTodas);
         mav.addObject("facturasClientes",facturasClientes);
         mav.addObject("saldoTotal",cambioFormatoAEstandar(saldoTotal.toString()));
+        mav.addObject("diasPromedio",cambioFormatoAEstandar(diasPromedio+""));
         //guardar , guardar y regresar, regresar
 
         return mav;
@@ -190,25 +206,6 @@ public class ClientesThymeleafController {
     }
 
 
-//    @GetMapping("/crear/{cia}")
-//    public String crearClienteFormulario(Model modelo,@PathVariable Integer cia){
-//        System.err.println(cia);
-//        ClientesRequest cliente=new ClientesRequest();
-//     cliente.setCia(cia);
-//        modelo.addAttribute("cliente",cliente);
-//
-//        return "clientesCrear";
-//    }
-//
-//
-//    @PostMapping("/crear")
-//    public String crearClienteAccion(@ModelAttribute("cliente") ClientesRequest cliente,@ModelAttribute("cia") Integer cia){
-//
-//        System.err.println("entró");
-//        cliente.setCia(cia);
-//        clientesservice.saveClientes(cliente);
-//        return "redirect:/"+cia;
-//    }
 
     private ArrayList<ProductoSolicitudTh> obtenerCarrito(HttpServletRequest request) {
         ArrayList<ProductoSolicitudTh> carrito = (ArrayList<ProductoSolicitudTh>) request.getSession().getAttribute("carrito");
@@ -233,6 +230,8 @@ public class ClientesThymeleafController {
     private class FacturasPorCliente {
         String nombreVendedor;
         String fechaFactura;
+        String fechaFacturaPago;
+        int diasPago;
         String numeroFactura;
         String total;
         String saldo;
@@ -241,8 +240,54 @@ public class ClientesThymeleafController {
             nombreVendedor = e.getIdVendedor().getNombreVendedor()+"";
             numeroFactura = e.getNumeroFactura();
             fechaFactura = e.getFechafactura().toString().substring(0,10);
+            if(!isNull(e.getFechapago())){
+                int milisecondsByDay = 86400000;
+                diasPago=(int)((e.getFechapago().getTime()-e.getFechafactura().getTime()) / milisecondsByDay);
+                fechaFacturaPago = e.getFechapago().toString().substring(0,10)+"("+diasPago+" dias)";
+            }else{
+                diasPago = -1;
+                fechaFacturaPago = null;
+            }
+
             total = cambioFormatoAEstandar(e.getTotal().toString());
             saldo = cambioFormatoAEstandar(e.getSaldo().toString());
+        }
+    }
+
+    public record ClientesListadoSaldo(
+            String id,
+            String nombre,
+            String rtn,
+            String cia,
+            String ciudad,
+            String departamento,
+            String giraNombre,
+            String vendedor,
+            String saldoActual,
+            int cantidadFacturasDeben
+    ){
+        public static ClientesListadoSaldo fromEntity(
+                ClientesListado clientesListado,VistaClientesSaldo vistaClientesSaldo
+        ){
+            String saldoActual = "0.0";
+            int cantidadFacturas = 0;
+            if(!isNull(vistaClientesSaldo)) {
+                saldoActual = cambioFormatoAEstandar(vistaClientesSaldo.getSaldoActual() + "");
+                cantidadFacturas = vistaClientesSaldo.getCantidadFacturasDeben();
+            }
+
+            return new ClientesListadoSaldo(
+                    clientesListado.id(),
+                    clientesListado.nombre(),
+                    clientesListado.rtn(),
+                    clientesListado.cia(),
+                    clientesListado.ciudad(),
+                    clientesListado.departamento(),
+                    clientesListado.giraNombre(),
+                    clientesListado.vendedor(),
+                    saldoActual,
+                    cantidadFacturas
+            );
         }
     }
 }
