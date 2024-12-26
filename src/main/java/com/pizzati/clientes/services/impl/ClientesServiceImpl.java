@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pizzati.clientes.controller.thymeleaf.PedidoSucursalThymeleafController;
 import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.dao.*;
+import com.pizzati.clientes.entity.vistas.VistaClientesDisponible;
 import com.pizzati.clientes.entity.vistas.VistaClientesInfo;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.repository.*;
@@ -38,16 +39,18 @@ public class ClientesServiceImpl implements ClientesService {
 
     private final ExtraRepository extraRepository;
     private final DescuentoRepository descuentoRepository;
+    private final VistaClientesDisponibleRepository vistaClientesDisponibleRepository;
 
 
     private final GiraRepository giraRepository;
 
-    public ClientesServiceImpl(ClientesRepository clientesRepository, VistaClientesSaldoRepository vistaClientesSaldoRepository, VistaClientesInfoRepository vistaClientesInfoRepository, ExtraRepository extraRepository, DescuentoRepository descuentoRepository, GiraRepository giraRepository, ObjectMapper objectMapper, TablasRepository tablasRepository) {
+    public ClientesServiceImpl(ClientesRepository clientesRepository, VistaClientesSaldoRepository vistaClientesSaldoRepository, VistaClientesInfoRepository vistaClientesInfoRepository, ExtraRepository extraRepository, DescuentoRepository descuentoRepository, VistaClientesDisponibleRepository vistaClientesDisponibleRepository, GiraRepository giraRepository, ObjectMapper objectMapper, TablasRepository tablasRepository) {
         this.clientesRepository = clientesRepository;
         this.vistaClientesSaldoRepository = vistaClientesSaldoRepository;
         this.vistaClientesInfoRepository = vistaClientesInfoRepository;
         this.extraRepository = extraRepository;
         this.descuentoRepository = descuentoRepository;
+        this.vistaClientesDisponibleRepository = vistaClientesDisponibleRepository;
         this.giraRepository = giraRepository;
         this.objectMapper = objectMapper;
 
@@ -460,6 +463,12 @@ public class ClientesServiceImpl implements ClientesService {
     public Clientes findFirstByNombreAndCia(String consumidorFinal, Integer cia) {
         return clientesRepository.findFirstByNombreAndCia(consumidorFinal,cia);
     }
+
+    @Override
+    public VistaClientesDisponible findById(int id) {
+        return vistaClientesDisponibleRepository.findById(id);
+    }
+
 
 //    @Data
 //    @AllArgsConstructor

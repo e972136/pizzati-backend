@@ -3,6 +3,7 @@ package com.pizzati.clientes.services;
 import com.pizzati.clientes.controller.thymeleaf.PedidoSucursalThymeleafController;
 import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.dao.*;
+import com.pizzati.clientes.entity.vistas.VistaClientesDisponible;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.utilities.ClienteRetrofit;
 import org.springframework.data.domain.Page;
@@ -55,4 +56,6 @@ public interface ClientesService {
     List<Clientes> findAllByIdIn(Set<Long> clientesPedido);
 
     Clientes findFirstByNombreAndCia(String consumidorFinal, Integer cia);
+
+    VistaClientesDisponible findById(int id);
 }

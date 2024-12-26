@@ -82,6 +82,7 @@ public class PedidoServiceImpl implements PedidoService {
         Pedido pedido = p.getPedido();
         Long clienteid = Long.parseLong("" + pedido.getIdcliente());
         VistaClientesSaldo vcs = clientesService.obtenerclienteporid(clienteid).get();
+        VistaClientesDisponible vcd =clientesService.findById(pedido.getIdcliente());
         List<PedidoDetalle> pedidoDetalle = p.getPedidoDetalle();
         List<PedidoDetalle> newPedidoDetalles = new ArrayList<>();
 
@@ -160,13 +161,11 @@ public class PedidoServiceImpl implements PedidoService {
             guardarPedidoObject.setCadena("No se puede enviar este pedido; el pedido contiene mas items de los permitidos");
             return guardarPedidoObject;
         }
-        if ((vcs.getLimite().doubleValue() - vcs.getSaldoActual().doubleValue()) < pedido.getTotal().doubleValue() && pedido.getCondicionpago() == 0) {
-            Double excendencia = pedido.getTotal().doubleValue() - (vcs.getLimite().doubleValue() - vcs.getSaldoActual().doubleValue());
+        if (vcd.getDisponible().doubleValue() < pedido.getTotal().doubleValue() && pedido.getCondicionpago() == 0) {
+            Double excendencia = pedido.getTotal().doubleValue() - (vcd.getDisponible().doubleValue());
             guardarPedidoObject.setCadena("No se puede enviar este pedido; el límite de crédito se excedió por: " + excendencia);
             return guardarPedidoObject;
         }
-
-
         List<VistaProductosDisponibles> vistaProductosDisponibles = productoService.findAllByCia(pedido.getCia());
         List<VistaProductosDisponibles> collect = vistaProductosDisponibles.stream().filter(c -> {
             for (PedidoDetalle pd : pedidoDetalle) {
@@ -176,8 +175,6 @@ public class PedidoServiceImpl implements PedidoService {
             }
             return false;
         }).collect(Collectors.toList());
-
-
         //añadir regalía
 
         ////
