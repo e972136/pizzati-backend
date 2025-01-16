@@ -19,6 +19,7 @@ public interface PedidoService {
     Integer getUltimo();
     GuardarPedidoObject guardarPedido(Para_retrofit para_retrofit);
     List<VistaEstadoPedido> getEstadoPedido(int cia, int usuario);
+    List<VistaEstadoPedido> PedidoChequeo(int cia);
     List<VistaEstadoPedidoDetalle> getEstadoPedidoDetalle(int idpedido, int cia);
 
 

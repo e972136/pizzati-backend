@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface VistaEstadoPedidoRepository extends JpaRepository<VistaEstadoPedido, Integer> {
     List<VistaEstadoPedido> findAllByCiaAndUsuarioOrderByFechaDesc(int cia, int usuario);
+    List<VistaEstadoPedido> findAllByCiaOrderByFechaDesc(int cia);
 }

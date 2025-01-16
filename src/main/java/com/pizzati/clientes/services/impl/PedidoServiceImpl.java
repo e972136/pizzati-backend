@@ -264,6 +264,10 @@ public class PedidoServiceImpl implements PedidoService {
     public List<VistaEstadoPedido> getEstadoPedido(int cia, int usuario) {
         return vistaEstadoPedidoRepository.findAllByCiaAndUsuarioOrderByFechaDesc(cia, usuario);
     }
+    @Override
+    public List<VistaEstadoPedido> PedidoChequeo(int cia) {
+        return vistaEstadoPedidoRepository.findAllByCiaOrderByFechaDesc(cia);
+    }
 
     @Override
     public List<VistaEstadoPedidoDetalle> getEstadoPedidoDetalle(int idpedido, int cia) {

@@ -31,11 +31,13 @@ public class PedidoController {
     public List<VistaEstadoPedido> EstadoPedido(@RequestParam int cia, @RequestParam int usuario){
         return pedidoService.getEstadoPedido(cia,usuario);
     }
+    @GetMapping("/pedidochequeo")
+    public List<VistaEstadoPedido> PedidoChequeo(@RequestParam int cia) {
+        System.out.println("hello me usan");
+        return pedidoService.PedidoChequeo(cia).stream().filter(c -> c.getEstado().equals("EN ESPERA")).toList();
+    }
     @GetMapping("/estadopedidodetalle")
     public List<VistaEstadoPedidoDetalle> EstadoPedidoDetalle(@RequestParam int idpedido, @RequestParam int cia){
         return pedidoService.getEstadoPedidoDetalle(idpedido,cia);
     }
-
-
-
 }
