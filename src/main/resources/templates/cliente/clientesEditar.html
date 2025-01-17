@@ -178,13 +178,14 @@
     </div>
     <div class="row">
         <table class="table table-dark table-striped table-sm" id="pedidoTabla">
-            <h2 th:text="${'Saldo Total: '+ saldoTotal}">List of users</h2>
+            <h2 th:text="${'Saldo Total: '+ saldoTotal + ', Dias promedio en deuda: ' + diasPromedio}">List of users</h2>
             <caption th:text="${'Saldo Total: '+ saldoTotal}">List of users</caption>
             <thead>
             <tr>
                 <th>Vendedor</th>
-                <th>numeroFactura</th>
-                <th>fechaFactura</th>
+                <th>Numero Factura</th>
+                <th>Fecha Factura</th>
+                <th>Fecha Pago</th>
                 <th>total</th>
                 <th>saldo</th>
             </tr>
@@ -194,6 +195,7 @@
                 <td th:text="${pedido.nombreVendedor}"></td>
                 <td th:text="${pedido.numeroFactura}"></td>
                 <td th:text="${pedido.fechaFactura}"></td>
+                <td th:text="${pedido.fechaFacturaPago}"></td>
                 <td th:text="${pedido.total}"></td>
                 <td th:text="${pedido.saldo}"></td>
             </tr>

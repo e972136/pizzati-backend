@@ -79,6 +79,7 @@ public class FacturaServiceImpl implements FacturaService {
                         .saldo(f.getSaldo())
                         .estado(f.getEstado())
                         .fechafactura(f.getFechafactura())
+                        .fechapago(f.getFechapago())
                         .build()
         ).toList();
         return list;
@@ -124,6 +125,7 @@ public class FacturaServiceImpl implements FacturaService {
                 total,
                 new Date(),
                 new Date(),
+                null,
                 total,
                 1,
                 "",
