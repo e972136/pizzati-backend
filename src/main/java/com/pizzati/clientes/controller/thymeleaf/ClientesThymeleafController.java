@@ -78,7 +78,7 @@ public class ClientesThymeleafController {
             @PageableDefault(size = 20,sort = "nombre",direction = Sort.Direction.ASC) Pageable page,
             HttpServletRequest request
     ){
-        log.infoGreen("listarClientes");
+//        log.infoGreen("listarClientes");
 
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {

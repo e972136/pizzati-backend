@@ -43,4 +43,7 @@ public interface ProductoService {
     String modificarimagenestablecimiento(int id,String name, MultipartFile file) throws IOException;
     String eliminarimagenestablecimiento(int id,String name) throws IOException;
     ProductoApp saveProducto(ProductoApp producto);
+
+    Page<Producto> findAllProductsByCia(int cia, Pageable page);
+    Page<Producto> findAllProductsByCiaAndBusqueda(int cia,String busqueda, Pageable page);
 }

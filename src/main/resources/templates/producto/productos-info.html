@@ -24,8 +24,8 @@
 
 <body class="container-fluid">
 
-    <a th:href="@{/producto}" class="btn btn-success mr-1 btn-lg">
-        Regresar a companias
+    <a th:href="@{/menu}" class="btn btn-success mr-1 btn-lg">
+        Regresar a menu
         <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
             class="bi bi-receipt" viewBox="0 0 16 16">
             <path
@@ -57,7 +57,8 @@
             <tr>
                 <th>Codigo</th>
                 <th>Descripcion</th>
-                <th>Existencia</th>
+                <th>existencia</th>
+                <th>reserva</th>
                 <th>Costo</th>
                 <th>precio 1</th>
                 <th>precio 2</th>
@@ -66,13 +67,14 @@
             </thead>
             <tbody>
             <tr th:each="ob:${productos}">
-                <td th:text="${ob.codigo}" class="form-control-lg col-2"></td>
-                <td th:text="${ob.descripcion}" class="form-control-lg col-5"></td>
-                <td th:text="${ob.existenciatotal}" class="form-control-lg col-1"></td>
-                <td th:text="${ob.costoLetras}" class="form-control-lg col-1"></td>
-                <td th:text="${ob.precio1}" class="form-control-lg col-1"></td>
-                <td th:text="${ob.precio2}" class="form-control-lg col-1"></td>
-                <td th:text="${ob.precio3}" class="form-control-lg col-1"></td>
+                <td th:text="${ob.codigo}" class="form-control-lg"></td>
+                <td th:text="${ob.descripcion}" class="form-control-lg"></td>
+                <td th:text="${ob.existencia}" class="form-control-lg"></td>
+                <td th:text="${ob.reserva}" class="form-control-lg"></td>
+                <td th:text="${ob.costoenletras}" class="form-control-lg"></td>
+                <td th:text="${ob.precio1}" class="form-control-lg"></td>
+                <td th:text="${ob.precio2}" class="form-control-lg"></td>
+                <td th:text="${ob.precio3}" class="form-control-lg"></td>
             </tr>
             </tbody>
         </table>

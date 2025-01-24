@@ -163,10 +163,7 @@ public class ProductoServiceImpl implements ProductoService {
         {
             busquedaIndividual[i]=busquedaIndividual[i].trim();
         }
-//        log.infoGreen(busquedaIndividual.length+"");
-//        for(String s : busquedaIndividual){
-//            log.infoGreen("s->"+s+"<-");
-//        }
+
         switch (busquedaIndividual.length){
             case 1:
                 return vistaProductosDisponiblesRepository.searchByCiaAndBusqueda(cia,busqueda,page);
@@ -457,6 +454,32 @@ public class ProductoServiceImpl implements ProductoService {
         producto.setPrecioinicial(null);
         producto.setCostoenletras(productoAppRepository.obtenerCostoEnLetras(producto.getPreciocompra().doubleValue()));
         return productoAppRepository.save(producto);
+    }
+
+    @Override
+    public Page<Producto> findAllProductsByCia(int cia, Pageable page) {
+        return productoRepository.findAllByCia(cia,page);
+    }
+
+    @Override
+    public Page<Producto> findAllProductsByCiaAndBusqueda(int cia, String busqueda, Pageable page) {
+        String[] busquedaIndividual = busqueda.split(" ");
+        for(int i=0;i<busquedaIndividual.length;i++)
+        {
+            busquedaIndividual[i]=busquedaIndividual[i].trim();
+        }
+        switch (busquedaIndividual.length){
+            case 1:
+                return productoRepository.searchByCiaAndBusqueda(cia,busqueda,page);
+            case 2:
+                return productoRepository.searchByCiaAndBusqueda1AndBusqueda2(cia,busquedaIndividual[0],busquedaIndividual[1],page);
+            case 3:
+                return productoRepository.searchByCiaAndBusqueda1AndBusqueda2AndBusqueda3(cia,busquedaIndividual[0],busquedaIndividual[1],busquedaIndividual[2],page);
+            case 4:
+                return productoRepository.searchByCiaAndBusqueda1AndBusqueda2AndBusqueda3AndBusqueda4(cia,busquedaIndividual[0],busquedaIndividual[1],busquedaIndividual[2],busquedaIndividual[3],page);
+            default:
+                return productoRepository.searchByCiaAndBusqueda(cia,busqueda,page);
+        }
     }
 
 }

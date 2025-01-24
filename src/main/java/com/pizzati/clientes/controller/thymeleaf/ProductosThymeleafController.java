@@ -1,6 +1,7 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
 import com.pizzati.clientes.entity.Company;
+import com.pizzati.clientes.entity.Producto;
 import com.pizzati.clientes.entity.vistas.VistaProductosDisponibles;
 import com.pizzati.clientes.services.CompanyService;
 import com.pizzati.clientes.services.ProductoService;
@@ -88,26 +89,26 @@ public class ProductosThymeleafController {
 
     @GetMapping("/info")
     public ModelAndView getProductInfo(
-            @RequestParam Integer cia,
             @RequestParam(required = false) String busqueda,
             @PageableDefault(size = 25)
             @SortDefault.SortDefaults({
-                    @SortDefault(sort = "existe", direction = Sort.Direction.DESC),
+                    @SortDefault(sort = "existencia", direction = Sort.Direction.DESC),
                     @SortDefault(sort = "descripcion", direction = Sort.Direction.ASC)
             }) Pageable page,
             HttpServletRequest request
     ){
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/");
+        }
 
         ModelAndView mav = new ModelAndView("./producto/productos-info");
-        Company company = companyService.findById(cia);
-        request.getSession().setAttribute("cia", cia);
-        request.getSession().setAttribute("ciaNombre", company.getCompany());
 
-        Page<VistaProductosDisponibles> productos;
+        Page<Producto> productos;
         if(isNull(busqueda) || busqueda.isEmpty()){
-            productos = productoService.findAllByCia(cia,page);
+            productos = productoService.findAllProductsByCia(cia,page);
         }else {
-            productos = productoService.findAllByCiaBusqueda(cia,busqueda,page);
+            productos = productoService.findAllProductsByCiaAndBusqueda(cia,busqueda,page);
         }
 
         mav.addObject("productos", productos);

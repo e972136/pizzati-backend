@@ -92,11 +92,14 @@ public class MenuPrincipalThymelafController {
             return new ModelAndView("redirect:/");
         }
         Integer idUsuario = (Integer) request.getSession().getAttribute("idUsuario");
-        log.infoBlue(idUsuario+"");
+//        log.infoBlue(idUsuario+"");
         switch (opc){
             case 1:{
                // usuarioService.tienePermiso(idUsuario,cia,1);
                 return new ModelAndView("redirect:/cliente/cia");
+            }
+            case 2:{
+                return new ModelAndView("redirect:/producto/info");
             }
             case 11, 12:{
                 return new ModelAndView("redirect:/");
