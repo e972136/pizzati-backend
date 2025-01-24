@@ -433,7 +433,7 @@ public class ClientesServiceImpl implements ClientesService {
     }
 
     @Override
-    public boolean updateClientesWeb(Long id, ClientesWebDao clientesResponseWeb) {
+    public boolean updateClientesWeb(Long id, ClientesWebDao clientesResponseWeb, Integer idUsuario) {
         Clientes x=clientesRepository.findById(id).get();
 
         x.setNombre(clientesResponseWeb.getNombre());
@@ -443,6 +443,7 @@ public class ClientesServiceImpl implements ClientesService {
         x.setDepartamento(clientesResponseWeb.getDepartamento());
         x.setCiudad(clientesResponseWeb.getCiudad());
         x.setLimite(clientesResponseWeb.getLimite());
+        x.setUsuariomodifica(idUsuario);
 
         try {
             x = clientesRepository.save(x);

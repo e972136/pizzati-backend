@@ -1,0 +1,116 @@
+package com.pizzati.clientes.controller.thymeleaf;
+
+import com.pizzati.clientes.entity.Company;
+import com.pizzati.clientes.services.CompanyService;
+import com.pizzati.clientes.services.UsuarioService;
+import com.pizzati.clientes.utilities.LoggerColor;
+import com.pizzati.clientes.utilities.TipoMensaje;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+import java.util.List;
+
+import static com.pizzati.clientes.utilities.MetodosGeneralesWeb.mensajeErrorDetalle;
+
+
+@RestController
+public class MenuPrincipalThymelafController {
+
+    private final UsuarioService usuarioService;
+
+
+    private final LoggerColor log = new LoggerColor(LoggerFactory.getLogger(getClass()));
+    private final CompanyService companyService;
+
+    public MenuPrincipalThymelafController(UsuarioService usuarioService, CompanyService companyService) {
+        this.usuarioService = usuarioService;
+        this.companyService = companyService;
+    }
+
+    @GetMapping()
+    public ModelAndView inicio(
+    )
+    {
+        ModelAndView mav = new ModelAndView("./menu/menu-principal");
+        List<Company> all = companyService.findAll();
+        mav.addObject("companies", all);
+        mav.addObject("credencial", new Credencial());
+        return mav;
+    }
+
+    @PostMapping("/ingreso")
+    public ModelAndView ingresarSistema(
+            @RequestParam int cia,
+            @ModelAttribute Credencial credencial,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttrs
+    ){
+        int valida = usuarioService.validacion_usuario(credencial.usuario, credencial.clave, cia);
+
+        if(valida==0){
+            ModelAndView mav = new ModelAndView("redirect:/");
+            mensajeErrorDetalle(redirectAttrs, "Problemas de autenticacion", TipoMensaje.WARNING);
+            return mav;
+        }
+        valida=usuarioService.getIdUserByCia(credencial.usuario,cia);
+        log.infoRed(valida+"");
+        Company byId = companyService.findById(cia);
+        request.getSession().setAttribute("cia", byId.getId());
+        request.getSession().setAttribute("ciaNombre", byId.getCompany());
+        request.getSession().setAttribute("idUsuario", valida);
+        ModelAndView mav = new ModelAndView("redirect:/menu");
+        return mav;
+    }
+
+    @GetMapping("/menu")
+    public ModelAndView menuPrincipal(
+            HttpServletRequest request
+    ){
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/");
+        }
+
+        ModelAndView mav = new ModelAndView("./menu/menu-pantalla");
+        return mav;
+    }
+
+    @GetMapping("/opcion/{opc}")
+    public ModelAndView menuOpcion(
+            @PathVariable int opc,
+            HttpServletRequest request
+    ){
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/");
+        }
+        Integer idUsuario = (Integer) request.getSession().getAttribute("idUsuario");
+        log.infoBlue(idUsuario+"");
+        switch (opc){
+            case 1:{
+               // usuarioService.tienePermiso(idUsuario,cia,1);
+                return new ModelAndView("redirect:/cliente/cia");
+            }
+            case 11, 12:{
+                return new ModelAndView("redirect:/");
+            }
+        }
+        ModelAndView mav = new ModelAndView("redirect:/menu");
+        return mav;
+    }
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    private static class Credencial {
+        String usuario;
+        String clave;
+    }
+}

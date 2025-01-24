@@ -1,9 +1,10 @@
 package com.pizzati.clientes.controller.thymeleaf;
 
-import com.pizzati.clientes.entity.Ciudad;
-import com.pizzati.clientes.entity.Company;
-import com.pizzati.clientes.entity.Departamento;
-import com.pizzati.clientes.entity.Gira;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pizzati.clientes.entity.*;
 import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
 import com.pizzati.clientes.services.*;
@@ -70,9 +71,8 @@ public class ClientesThymeleafController {
         return mav;
     }
 
-    @GetMapping("/cia/{cia}")
+    @GetMapping("/cia")
     public ModelAndView listarClientes(
-            @PathVariable int cia,
             @RequestParam(required = false) String busqueda,
             @RequestParam(required = false) String gira,
             @PageableDefault(size = 20,sort = "nombre",direction = Sort.Direction.ASC) Pageable page,
@@ -80,10 +80,15 @@ public class ClientesThymeleafController {
     ){
         log.infoGreen("listarClientes");
 
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/");
+        }
+
         ModelAndView mav = new ModelAndView("./cliente/clientes-list");
-        Company company = companyService.findById(cia);
-        request.getSession().setAttribute("cia", cia);
-        request.getSession().setAttribute("ciaNombre", company.getCompany());
+//        Company company = companyService.findById(cia);
+//        request.getSession().setAttribute("cia", cia);
+//        request.getSession().setAttribute("ciaNombre", company.getCompany());
 
         Page<ClientesListado> allByCia;
 
@@ -113,10 +118,12 @@ public class ClientesThymeleafController {
             @PathVariable Long id
     ){
         log.infoRed("/editar/"+id);
-        ModelAndView mav = new ModelAndView("./cliente/clientesEditar");
+        ModelAndView mav = new ModelAndView("./cliente/clientes-editar");
 
-        ClientesWebDao clientesResponse = clientesservice.findById(id)
-                .map(e->ClientesWebDao.of(e.getId(),e.getNombre(),e.getRtn(),e.getDireccion(),e.getGira(),e.getDepartamento(),e.getCiudad(),e.getLimite(),e.getCia()))
+        ClientesWebDao clientesResponse = clientesservice.findClienteById(id)
+
+//                .map(e->ClientesWebDao.of(e.getId(),e.getNombre(),e.getRtn(),e.getDireccion(),e.getGira(),e.getDepartamento(),e.getCiudad(),e.getLimite(),e.getCia()))
+                .map(e->toClienteWeb(e))
                 .orElse(null);
         List<Departamento> departamentos = departamentoService.findAll();
         List<Ciudad> ciudades = ciudadeService.findAllByIdDepartamento(clientesResponse.getDepartamento());
@@ -155,6 +162,24 @@ public class ClientesThymeleafController {
 
         return mav;
     }
+
+    private ClientesWebDao toClienteWeb(Clientes e) {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,false);
+        ClientesWebDao clientesWebDao = null;
+
+        try{
+            clientesWebDao = mapper.readValue(mapper.writeValueAsString(e),ClientesWebDao.class );
+        } catch (JsonMappingException ex) {
+            log.info(ex.toString());
+//            throw new RuntimeException(ex);
+        } catch (JsonProcessingException ex) {
+            log.info(ex.toString());
+//            throw new RuntimeException(ex);
+        }
+        return clientesWebDao;
+    }
+
 
     @GetMapping("/venta-credito")
     public ModelAndView ventaCredito(
@@ -196,10 +221,16 @@ public class ClientesThymeleafController {
     public ModelAndView editarClienteAccion(
             @PathVariable Long id,
             @ModelAttribute("cliente") ClientesWebDao cliente,
-            RedirectAttributes redirectAttrs
+            RedirectAttributes redirectAttrs,
+            HttpServletRequest request
     ){
+
+        Integer idUsuario = (Integer) request.getSession().getAttribute("idUsuario");
+        if (idUsuario == null) {
+            return new ModelAndView("redirect:/");
+        }
         log.infoRed("/guardar/"+cliente.getId());
-        clientesservice.updateClientesWeb(id,cliente);
+        clientesservice.updateClientesWeb(id,cliente,idUsuario);
         mensajeErrorDetalle(redirectAttrs, "Guardado "+cliente.getNombre(), TipoMensaje.WARNING);
         return new ModelAndView("redirect:/cliente/editar/"+id);
 

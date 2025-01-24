@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:sd="http://www.w3.org/1999/xhtml"
+>
+<head>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+    <!--css particular -->
+    <link th:href="@{/style.css}" rel="stylesheet"/>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css"/>
+
+    <title>Actualizar Cliente</title>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <a class="navbar-brand" href="#" th:text="${session.ciaNombre}">Navbar</a>
+        <!-- Links -->
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <!--                <a class="nav-link" th:href="@{'/cliente/cia/'+${session.cia}}">Inicio</a>-->
+                <a class="nav-link" th:href="@{/menu}">Menu Inicio</a>
+            </li>
+
+        </ul>
+
+    </nav>
+</div>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-6 col-md-6 col-sm-6 container justify-content-center card">
+            <h1 class="text-center">Edición de Cliente</h1>
+            <div class="card-body">
+                <div th:classappend="'alert-' + (${clase != null} ? ${clase} : info)" th:if="${mensaje != null}"
+                     class="alert" style="width:75%;">
+                    <strong th:text="${mensaje}">Success!</strong>
+                    <a href="#" class="close" data-dismiss="alert" aria-label="close">×</a>
+                </div>
+                <form th:action="@{/cliente/guardar/{id}(id=${cliente.id})}" th:object="${cliente}" method="POST"
+                      id="myForm">
+
+
+                    <div class="form-row">
+                        <div class="form-group col-6">
+                            <label for="rtn">RTN</label>
+                            <input
+                                    id="rtn"
+                                    type="text"
+                                    class="form-control color-fondo  form-control-lg"
+                                    name="RTN"
+                                    th:field="*{rtn}"
+                                    placeholder="rtn"
+                                    onchange="cambioColor(this)"
+                                    required
+                            />
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label for="identidad">Identidad</label>
+                        <input
+                                id="identidad"
+                                type="text"
+                                class="form-control color-fondo form-control-lg"
+                                name="identidad"
+                                th:field="*{identidad}"
+                                placeholder="identidad"
+                                onchange="cambioColor(this)"
+                                required
+                        />
+                        </div>
+                    </div>       
+
+
+
+                    <div class="form-group">
+                        <label for="nombre">Nombre</label>
+                        <input
+                                id="nombre"
+                                type="text"
+                                class="form-control color-fondo form-control-lg"
+                                name="nombre"
+                                th:field="*{nombre}"
+                                placeholder="Nombre"
+                                onchange="cambioColor(this)"
+                                required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="numerotelefono">Numero de telefono</label>
+                        <input
+                                id="numerotelefono"
+                                type="text"
+                                class="form-control color-fondo form-control-lg"
+                                name="numerotelefono"
+                                th:field="*{numerotelefono}"
+                                placeholder="numero de telefono"
+                                onchange="cambioColor(this)"
+                                required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="propietario">Propietario</label>
+                        <input
+                                id="propietario"
+                                type="text"
+                                class="form-control color-fondo form-control-lg"
+                                name="propietario"
+                                th:field="*{propietario}"
+                                placeholder="Propietario"
+                                onchange="cambioColor(this)"
+                                required
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="encargado">Encargado</label>
+                        <input
+                                id="encargado"
+                                type="text"
+                                class="form-control color-fondo form-control-lg"
+                                name="encargado"
+                                th:field="*{encargado}"
+                                placeholder="Encargado"
+                                onchange="cambioColor(this)"
+                                required
+                        />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="direccion">Direccion</label>
+                        <textarea 
+                                id="direccion"
+                                type="text"
+                                rows="2"
+                                class="form-control color-fondo form-control-lg"
+                                name="direccion"
+                                th:field="*{direccion}"
+                                placeholder="direccion"
+                                onchange="cambioColor(this)"
+                                required
+                        />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-6">
+
+                            <label for="diaslimite">Dias Limite</label>
+                            <input
+                                    id="diaslimite"
+                                    type="number"
+                                    class="form-control color-fondo  form-control-lg"
+                                    name="diaslimite"
+                                    th:field="*{diaslimite}"
+                                    placeholder="diaslimite"
+                                    onchange="cambioColor(this)"
+                                    required
+                            />
+                          
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label for="limite">Limite</label>
+                            <input
+                                    id="limite"
+                                    type="number"
+                                    class="form-control color-fondo  form-control-lg"
+                                    name="limite"
+                                    th:field="*{limite}"
+                                    placeholder="limite"
+                                    onchange="cambioColor(this)"
+                                    required
+                            />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gira">Gira</label>
+                        <select th:field="*{gira}" class="form-control color-fondo  form-control-lg" name=""
+                                id="gira" th:required="true" onchange="cambioColor(this)">
+                            <!--                            <option value="">Seleccione un departamento</option>-->
+                            giras
+                            <option th:each="option : ${giras}" th:value="${option.id}"
+                                    th:text="${option.gira}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                     
+
+                        <div class="form-group col-6">
+                            <label for="departamento">Departamento</label>
+                            <select th:field="*{departamento}" class="form-control color-fondo form-control-lg" name=""
+                                    id="departamento" th:required="true" onchange="traerCiudades(this)">
+                                <!--                            <option value="">Seleccione un departamento</option>-->
+                                departamentos
+                                <option th:each="option : ${departamentos}" th:value="${option.id}"
+                                        th:text="${option.departamento}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label for="ciudad">Ciudad</label>
+                            <select th:field="*{ciudad}" class="form-control color-fondo form-control-lg" name=""
+                                    id="ciudad" th:required="true" onchange="cambioColor(this)">
+                                <option value="">Seleccione ciudad</option>
+                                ciudades
+                                <option th:each="option : ${ciudades}" th:value="${option.id}"
+                                        th:text="${option.ciudad}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <div class="form-group" hidden>
+                        <label for="cia">CIA</label>
+                        <input
+                                id="cia"
+                                type="text"
+                                class="form-control"
+                                name="cia"
+                                th:field="*{cia}"
+                                placeholder="rtn"
+                        />
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg mr-1">Guardar
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                             class="bi bi-floppy" viewBox="0 0 16 16">
+                            <path d="M11 2H9v3h2z"/>
+                            <path d="M1.5 0h11.586a1.5 1.5 0 0 1 1.06.44l1.415 1.414A1.5 1.5 0 0 1 16 2.914V14.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 14.5v-13A1.5 1.5 0 0 1 1.5 0M1 1.5v13a.5.5 0 0 0 .5.5H2v-4.5A1.5 1.5 0 0 1 3.5 9h9a1.5 1.5 0 0 1 1.5 1.5V15h.5a.5.5 0 0 0 .5-.5V2.914a.5.5 0 0 0-.146-.353l-1.415-1.415A.5.5 0 0 0 13.086 1H13v4.5A1.5 1.5 0 0 1 11.5 7h-7A1.5 1.5 0 0 1 3 5.5V1H1.5a.5.5 0 0 0-.5.5m3 4a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5V1H4zM3 15h10v-4.5a.5.5 0 0 0-.5-.5h-9a.5.5 0 0 0-.5.5z"/>
+                        </svg>
+                    </button>
+
+                    <!--                    <button type="button" class="btn btn-success">Guardar y Regresar</button>-->
+
+                    <a class="btn btn-danger btn-lg mr-1"
+                       th:href="@{/cliente/cia}">
+                        <!--                       th:href="@{'/cliente/cia/'+${cliente.cia}}">-->
+                        <!--                       th:href="@{'/cliente/cia/'+${cliente.cia}+'?busqueda='+${cliente.nombre}}">-->
+                        Regresar
+                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                             class="bi bi-arrow-return-left" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd"
+                                  d="M14.5 1.5a.5.5 0 0 1 .5.5v4.8a2.5 2.5 0 0 1-2.5 2.5H2.707l3.347 3.346a.5.5 0 0 1-.708.708l-4.2-4.2a.5.5 0 0 1 0-.708l4-4a.5.5 0 1 1 .708.708L2.707 8.3H12.5A1.5 1.5 0 0 0 14 6.8V2a.5.5 0 0 1 .5-.5"/>
+                        </svg>
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <table class="table table-dark table-striped table-sm" id="pedidoTabla">
+            <h2 th:text="${'Saldo Total: '+ saldoTotal + ', Dias promedio en deuda: ' + diasPromedio}">List of
+                users</h2>
+            <caption th:text="${'Saldo Total: '+ saldoTotal}">List of users</caption>
+            <thead>
+            <tr>
+                <th>Vendedor</th>
+                <th>Numero Factura</th>
+                <th>Fecha Factura</th>
+                <th>Fecha Pago</th>
+                <th>total</th>
+                <th>saldo</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="pedido: ${facturasClientes}">
+                <td th:text="${pedido.nombreVendedor}"></td>
+                <td th:text="${pedido.numeroFactura}"></td>
+                <td th:text="${pedido.fechaFactura}"></td>
+                <td th:text="${pedido.fechaFacturaPago}"></td>
+                <td th:text="${pedido.total}"></td>
+                <td th:text="${pedido.saldo}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    function traerCiudades(este){
+      var user = /*[[${ciudadesTodas}]]*/ null;
+      este.style.backgroundColor = "#fcba03";
+      select = document.getElementById("ciudad");
+      for (let i = select.options.length; i >= 0; i--) {
+        select.remove(i);
+      }
+
+      option = document.createElement("option");
+      option.value = "";
+      option.text = "Seleccione ciudad";
+      select.appendChild(option);
+
+    for (i=0; i < user.length; i++) {
+        if(este.value == user[i].idDepartamento){
+          option = document.createElement("option");
+          option.value = user[i].id;
+          option.text = user[i].ciudad;
+          select.appendChild(option);
+        }
+    }
+  }
+</script>
+<script type="text/javascript">
+
+
+    function cambioColor(este) {
+       /* alert("Hello! I am an alert box!!");*/
+         este.style.backgroundColor = "#fcba03";
+    }
+
+    document.getElementById("myForm").addEventListener("keypress", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+            }
+    });
+
+
+</script>
+
+</body>
+</html>

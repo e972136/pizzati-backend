@@ -53,4 +53,7 @@ public class Clientes {
 
     String descuento;
     int estado;
+
+    @Column(nullable = true)
+    Integer usuariomodifica;
 }

@@ -51,7 +51,7 @@ public interface ClientesService {
 
     ClientesResponse saveClienteRtn(PedidoSucursalThymeleafController.DetalleCliente detalleCliente, Integer cia);
 
-    boolean updateClientesWeb(Long id, ClientesWebDao clientesResponseWeb);
+    boolean updateClientesWeb(Long id, ClientesWebDao clientesResponseWeb, Integer idUsuario);
 
     List<Clientes> findAllByIdIn(Set<Long> clientesPedido);
 

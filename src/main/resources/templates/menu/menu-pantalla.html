@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sd="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+  
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.min.js}"></script>
+  
+    <title th:text="${session.ciaNombre}">Menu Principal</title>
+</head>
+<body>
+    <div class="container-fluid">
+        <h1>
+            MENU PRINCIPAL
+        </h1>
+
+        <table class="table">
+            <tbody>
+                <tr>
+                    <td>
+                        <a th:href="@{/opcion/1}" class="btn">                              
+                            <img th:src="@{image/client.png}" alt="cat">
+                            CLIENTES
+                        </a>
+                    </td>
+                    <td>
+                        <a th:href="@{/opcion/2}" class="btn">                
+                            <img th:src="@{image/inventory72.png}" alt="cat">
+                            INVENTARIOS                            
+                        </a>
+                    </td>
+                    <td>
+                        <a th:href="@{/opcion/3}" class="btn">
+                            <img th:src="@{image/vendedor.png}" alt="cat">                
+                            VENDEDORES                            
+                        </a>
+                    </td>
+                    <td>
+                        <a th:href="@{/opcion/4}" class="btn">                            
+                            <img th:src="@{image/ventas72.png}" alt="cat">                                
+                            VENTAS
+                        </a>
+                    </td>
+                    <td>
+                        <a th:href="@{/opcion/5}" class="btn">                            
+                            <img th:src="@{image/bancos.png}" alt="cat">                
+                            BANCOS
+                        </a>
+                    </td>                 
+                </tr>
+                <tr>
+                    <td>
+                        <a th:href="@{/opcion/6}" class="btn">                                            
+                            <img th:src="@{image/config72.png}" alt="cat">    
+                            CONFIGURACIONES            
+                        </a>
+                    </td>
+                    <td>
+                        <a th:href="@{/opcion/7}" class="btn">                            
+                            <img th:src="@{image/reportes.png}" alt="cat">                
+                            REPORTES
+                        </a>
+                    </td>
+                    <td>
+                        <a th:href="@{/opcion/8}" class="btn">                            
+                            <img th:src="@{image/chequeoim72.png}" alt="cat">                
+                            CHEQUEO
+                        </a>
+                    </td>
+                    <td>
+                        <a th:href="@{/opcion/9}" class="btn">                            
+                            <img th:src="@{image/proveedor.png}" alt="cat">                
+                            PROVEEDORES
+                        </a>
+                    </td>
+                    <td>
+                        <a th:href="@{/opcion/10}" class="btn">                            
+                            <img th:src="@{image/planilla.png}" alt="cat">                
+                            PLANILLA
+                        </a>
+                    </td>
+                
+                </tr>
+                <tr>
+                    <td>
+                        <a th:href="@{/opcion/11}" class="btn">                            
+                            <img th:src="@{image/compania.png}" alt="cat">                
+                            CAMBIAR COMPANIA
+                        </a>
+                    </td>
+                    <td>
+
+                    </td>
+                    <td>
+
+                    </td>
+                    <td>
+
+                    </td>
+                    <td>
+                        <a th:href="@{/opcion/12}" class="btn">                            
+                            <img th:src="@{image/salir.png}" alt="cat">                
+                            SALIR
+                        </a>
+                    </td>               
+                </tr>
+            </tbody>
+        </table>
+
+
+        <div class="form-group">
+
+       
+      
+       
+      
+        </div>
+        <div class="form-group">
+        
+        
+       
+   
+      
+        </div>
+        <div class="form-group">
+         
+          
+        </div>
+    </div>
+</body>
+</html>
