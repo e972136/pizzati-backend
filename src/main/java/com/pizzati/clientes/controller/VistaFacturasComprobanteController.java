@@ -1,5 +1,7 @@
 package com.pizzati.clientes.controller;
 
+import com.pizzati.clientes.entity.ComprobacionRequest;
+import com.pizzati.clientes.entity.ComprobacionResponse;
 import com.pizzati.clientes.entity.ComprobanteEntregaYDetalle;
 import com.pizzati.clientes.entity.EmpresaEnvio;
 import com.pizzati.clientes.entity.vistas.VistaFacturasComprobante;
@@ -31,6 +33,11 @@ public class VistaFacturasComprobanteController {
     @PostMapping("vistafacturascomprobante/guardar")
     Integer guardarComprobante(@RequestBody ComprobanteEntregaYDetalle comprobanteEntregaYDetalle){
         return comprobanteEntregaService.guardarComprobanteDetalle(comprobanteEntregaYDetalle.getComprobanteEntrega(),comprobanteEntregaYDetalle.getComprobanteEntregaDetalle());
+    }
+    @PostMapping("vistafacturascomprobante/comprobar")
+    ComprobacionResponse comprobar(@RequestBody ComprobacionRequest comprobacionRequest){
+        System.out.println("hola");
+        return comprobanteEntregaService.comprobar(comprobacionRequest);
     }
     @GetMapping("vistafacturascomprobante/obtenerempresaenvio")
     List<EmpresaEnvio> obtenerempresaenvio(@RequestParam int cia){

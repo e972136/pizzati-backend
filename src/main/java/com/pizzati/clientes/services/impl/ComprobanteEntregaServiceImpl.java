@@ -1,10 +1,12 @@
 package com.pizzati.clientes.services.impl;
 
-import com.pizzati.clientes.entity.ComprobanteEntrega;
-import com.pizzati.clientes.entity.ComprobanteEntregaDetalle;
+import com.pizzati.clientes.entity.*;
+import com.pizzati.clientes.entity.vistas.VistaFacturasComprobante;
 import com.pizzati.clientes.repository.ComprobanteEntregaDetalleRepository;
 import com.pizzati.clientes.repository.ComprobanteEntregaRepository;
+import com.pizzati.clientes.repository.FacturaRepository;
 import com.pizzati.clientes.services.ComprobanteEntregaService;
+import com.pizzati.clientes.services.VistaFacturasComprobanteService;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -13,10 +15,14 @@ import java.util.List;
 public class ComprobanteEntregaServiceImpl implements ComprobanteEntregaService {
     private final ComprobanteEntregaRepository comprobanteEntregaRepository;
     private final ComprobanteEntregaDetalleRepository comprobanteEntregaDetalleRepository;
+    private final FacturaRepository facturaRepository;
+    private final VistaFacturasComprobanteService vistaFacturasComprobanteService;
 
-    public ComprobanteEntregaServiceImpl(ComprobanteEntregaRepository comprobanteEntregaRepository, ComprobanteEntregaDetalleRepository comprobanteEntregaDetalleRepository) {
+    public ComprobanteEntregaServiceImpl(ComprobanteEntregaRepository comprobanteEntregaRepository, ComprobanteEntregaDetalleRepository comprobanteEntregaDetalleRepository, FacturaRepository facturaRepository, VistaFacturasComprobanteService vistaFacturasComprobanteService) {
         this.comprobanteEntregaRepository = comprobanteEntregaRepository;
         this.comprobanteEntregaDetalleRepository = comprobanteEntregaDetalleRepository;
+        this.facturaRepository = facturaRepository;
+        this.vistaFacturasComprobanteService = vistaFacturasComprobanteService;
     }
 
     @Override
@@ -57,5 +63,43 @@ public class ComprobanteEntregaServiceImpl implements ComprobanteEntregaService 
             }
         }
         return valor;
+    }
+    @Override
+    public ComprobacionResponse comprobar(ComprobacionRequest comprobacionRequest) {
+        ComprobacionResponse comprobacionResponse=new ComprobacionResponse();
+        ComprobanteEntrega ce=findByFacturaid(comprobacionRequest.getId());
+        if(ce==null)
+        {
+            comprobacionResponse.setId(0);
+            comprobacionResponse.setRespuesta("No se posee comprobación realizada");
+            return comprobacionResponse;
+        }else if(ce.getEstado()==2){
+            comprobacionResponse.setId(0);
+            comprobacionResponse.setRespuesta("Este registro ya fue comprobado.");
+            return comprobacionResponse;
+
+        }else{
+            List<VistaFacturasComprobante> vistaFacturasComprobantes =vistaFacturasComprobanteService.findAllByIdfacturaAndCia(ce.getFacturaid(),ce.getCia());
+            for (VistaFacturasComprobante v: vistaFacturasComprobantes
+            ) {
+                if(v.getQtycomprobante().doubleValue()!=v.getQtyfactura().doubleValue()){
+                    comprobacionResponse.setId(0);
+                    comprobacionResponse.setRespuesta("Debe registrar todos los productos.");
+                    return comprobacionResponse;
+                }
+                else{
+                    ce.setEstado(2);
+                    ce.setFechaprocesado(LocalDateTime.now());
+                    Factura factura = facturaRepository.findByIdAndCia(ce.getFacturaid(),ce.getCia()).orElse(null);
+                    factura.setComprobado(1);
+                    comprobanteEntregaRepository.save(ce);
+                    facturaRepository.save(factura);
+                    comprobacionResponse.setId(ce.getId());
+                    comprobacionResponse.setRespuesta("éxito.");
+                    return comprobacionResponse;
+                }
+            }
+        }
+        return comprobacionResponse;
     }
 }
