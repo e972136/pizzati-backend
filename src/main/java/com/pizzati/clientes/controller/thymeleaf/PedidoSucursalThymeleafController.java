@@ -444,7 +444,7 @@ public class PedidoSucursalThymeleafController
 
         ModelAndView mav = new ModelAndView("redirect:/sucursal/crearPedido");
 
-        if (detalleFinal.getIdVendedor() == -1) {
+        if (isNull(detalleFinal.getIdVendedor()) ||  detalleFinal.getIdVendedor() == -1) {
             mensajeErrorDetalle(redirectAttrs,"Debe elegir un vendedor!",TipoMensaje.WARNING);
             return mav;
         }

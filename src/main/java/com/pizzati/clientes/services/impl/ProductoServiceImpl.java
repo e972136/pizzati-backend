@@ -207,7 +207,13 @@ public class ProductoServiceImpl implements ProductoService {
 
     @Override
     public Producto getProducto(String codigoProducto) {
-        return productoRepository.findById(Integer.valueOf(codigoProducto)).get();
+        Optional<Producto> obtiene = productoRepository.findById(Integer.valueOf(codigoProducto));
+        if(obtiene.isEmpty())
+        {
+            log.infoRed("Problema con codigo "+codigoProducto);
+            return null;
+        }
+        return obtiene.get();
     }
 
     @Override
