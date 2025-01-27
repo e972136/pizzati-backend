@@ -99,6 +99,7 @@ public class MenuPrincipalThymelafController {
                 return new ModelAndView("redirect:/cliente/cia");
             }
             case 2:{
+               // agregar movimientos de producto <> = {}
                 return new ModelAndView("redirect:/producto/info");
             }
             case 11, 12:{
