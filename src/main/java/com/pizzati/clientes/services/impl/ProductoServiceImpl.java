@@ -76,7 +76,7 @@ public class ProductoServiceImpl implements ProductoService {
         if (productoBD == null) {
             return null;
         }
-        log.infoRed(productoBD+"");
+//        log.infoRed(productoBD+"");
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         ProductoResponse productoResponse = null;
         try {
