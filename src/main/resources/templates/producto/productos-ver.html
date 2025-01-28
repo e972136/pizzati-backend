@@ -1,10 +1,7 @@
 <!DOCTYPE html>
-<html
-        lang="es"
-        xmlns="http://www.w3.org/1999/xhtml"
-        xmlns:th="http://www.thymeleaf.org"
-        xmlns:sd="http://www.w3.org/1999/xhtml"
->
+<html lang="es" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
+    xmlns:sd="http://www.w3.org/1999/xhtml">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,217 +11,155 @@
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
     <!--css particular -->
-    <link th:href="@{/style.css}" rel="stylesheet"/>
+    <link th:href="@{/style.css}" rel="stylesheet" />
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css" />
 
     <title>Consultar Producto</title>
 </head>
+
 <body>
 
-<div class="container-fluid">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <a class="navbar-brand" href="#" th:text="${session.ciaNombre}">Navbar</a>
-        <!-- Links -->
-        <ul class="navbar-nav">
-            <li class="nav-item">
-                <!--                <a class="nav-link" th:href="@{'/cliente/cia/'+${session.cia}}">Inicio</a>-->
-                <a class="nav-link" th:href="@{/producto/info}">Regresar</a>
-            </li>
+    <div class="container-fluid">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <a class="navbar-brand" href="#" th:text="${session.ciaNombre}">Navbar</a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
+                aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <!-- Links -->
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <!--                <a class="nav-link" th:href="@{'/cliente/cia/'+${session.cia}}">Inicio</a>-->
+                        <a class="nav-link" th:href="@{/producto/info}">Regresar</a>
+                    </li>
 
-        </ul>
+                </ul>
 
-    </nav>
-</div>
+            </div>
 
-<div class="container-fluid">
-    <div th:classappend="'alert-' + (${clase != null} ? ${clase} : info)" th:if="${mensaje != null}"
-         class="alert" style="width:75%;">
-        <strong th:text="${mensaje}">Success!</strong>
-        <a href="#" class="close" data-dismiss="alert" aria-label="close">×</a>
+        </nav>
     </div>
-    <form th:action="@{/producto/actualizar/{id}(id=producto.idproducto)}" method="post" th:object="${producto}" id="myForm">
-        
-        <div class="form-row">
-            <div class="form-group col-4">
-                <label for="codigo">CODIGO</label>
-                <input
-                        id="codigo"
-                        type="text"
-                        class="form-control color-fondo  form-control-lg"
-                        name="CODIGO"
-                        th:field="*{codigo}"
-                        placeholder="Codigo"
-                        onchange="cambioColor(this)"
-                        required
-                />
-            </div>
-            <div class="form-group col-8">
-                <label for="descripcion">DESCRIPCION</label>
-                <input
-                        id="descripcion"
-                        type="text"
-                        class="form-control color-fondo  form-control-lg"
-                        name="DESCRIPCION"
-                        th:field="*{descripcion}"
-                        placeholder="Descripcion"
-                        onchange="cambioColor(this)"
-                        required
-                />
-            </div>
+
+    <div class="container-lg">
+        <div th:classappend="'alert-' + (${clase != null} ? ${clase} : info)" th:if="${mensaje != null}" class="alert"
+            style="width:75%;">
+            <strong th:text="${mensaje}">Success!</strong>
+            <a href="#" class="close" data-dismiss="alert" aria-label="close">×</a>
         </div>
-        <div class="form-row">
-            <div class="form-group col-3">
-                <label for="nombreCategoria">CATEGORIA</label>
-                <input
-                        id="nombreCategoria"
-                        type="text"
-                        class="form-control color-fondo  form-control-lg"
-                        name="nombreCategoria"
-                        th:field="*{nombreCategoria}"
-                        placeholder="nombreCategoria"
-                        onchange="cambioColor(this)"
-                        required
-                />
-            </div>
-            <div class="form-group col-3">
-                <label for="nombreSubcategoria">SUB-CATEGORIA</label>
-                <input
-                        id="nombreSubcategoria"
-                        type="text"
-                        class="form-control color-fondo  form-control-lg"
-                        name="nombreSubcategoria"
-                        th:field="*{nombreSubcategoria}"
-                        placeholder="nombreSubcategoria"
-                        onchange="cambioColor(this)"
-                        required
-                />
-            </div>
-            <div class="form-group col-3">
-                <label for="nombreMarca">MARCA</label>
-                <input
-                        id="nombreMarca"
-                        type="text"
-                        class="form-control color-fondo  form-control-lg"
-                        name="nombreMarca"
-                        th:field="*{nombreMarca}"
-                        placeholder="nombreMarca"
-                        onchange="cambioColor(this)"
-                        required
-                />
-            </div>
-            <div class="form-group col-3">
-                <label for="idproveedor">PROVEEDOR</label>
-                <input
-                        id="idproveedor"
-                        type="text"
-                        class="form-control color-fondo  form-control-lg"
-                        name="idproveedor"
-                        th:field="*{idproveedor}"
-                        placeholder="idproveedor"
-                        onchange="cambioColor(this)"
-                        required
-                />
-            </div>
-        </div>
-        <div class="form-row">
-            <div class="form-group col-6">
-                <label for="ubicacion">UBICACION</label>
-                <input
-                id="ubicacion"
-                type="text"
-                class="form-control color-fondo form-control-lg"
-                name="ubicacion"
-                th:value="${ubicacion}"
-                placeholder="ubicacion"
-                onchange="cambioColor(this)"
-                required
-        />
-            </div>
+        <form th:action="@{/producto/actualizar/{id}(id=producto.idproducto)}" method="post" th:object="${producto}"
+            id="myForm">
 
-            <div class="form-group col-3">
-                <label for="unidad">UNIDAD</label>
-                <input
-                id="unidad"
-                type="text"
-                class="form-control color-fondo form-control-lg"
-                name="unidad"
-                th:field="*{unidad}"
-                placeholder="unidad"
-                onchange="cambioColor(this)"
-                required/>
+            <div class="form-row">
+                <div class="form-group col-sm-12 col-md-4 col-lg-4">
+                    <label for="codigo">CODIGO</label>
+                    <input id="codigo" type="text" class="form-control color-fondo  form-control-lg" name="CODIGO"
+                        th:field="*{codigo}" placeholder="Codigo" onchange="cambioColor(this)" required />
+                </div>
+                <div class="form-group col-sm-12 col-md-8 col-lg-8">
+                    <label for="descripcion">DESCRIPCION</label>
+                    <input id="descripcion" type="text" class="form-control color-fondo  form-control-lg"
+                        name="DESCRIPCION" th:field="*{descripcion}" placeholder="Descripcion"
+                        onchange="cambioColor(this)" required />
+                </div>
             </div>
-
-            <div class="form-group col-3">
-                <label for="existencia">EXISTENCIA</label>
-                <input
-                id="existencia"
-                type="text"
-                class="form-control color-fondo form-control-lg"
-                name="existencia"
-                th:field="*{existencia}"
-                placeholder="existencia"
-                onchange="cambioColor(this)"
-                required/>
+            <div class="form-row">
+                <div class="form-group col-sm-12 col-md-3 col-lg-3">
+                    <label for="nombreCategoria">CATEGORIA</label>
+                    <input id="nombreCategoria" type="text" class="form-control color-fondo  form-control-lg"
+                        name="nombreCategoria" th:field="*{nombreCategoria}" placeholder="nombreCategoria"
+                        onchange="cambioColor(this)" required />
+                </div>
+                <div class="form-group col-sm-12 col-md-3 col-lg-3">
+                    <label for="nombreSubcategoria">SUB-CATEGORIA</label>
+                    <input id="nombreSubcategoria" type="text" class="form-control color-fondo  form-control-lg"
+                        name="nombreSubcategoria" th:field="*{nombreSubcategoria}" placeholder="nombreSubcategoria"
+                        onchange="cambioColor(this)" required />
+                </div>
+                <div class="form-group col-sm-12 col-md-3 col-lg-3">
+                    <label for="nombreMarca">MARCA</label>
+                    <input id="nombreMarca" type="text" class="form-control color-fondo  form-control-lg"
+                        name="nombreMarca" th:field="*{nombreMarca}" placeholder="nombreMarca"
+                        onchange="cambioColor(this)" required />
+                </div>
+                <div class="form-group col-sm-12 col-md-3 col-lg-3">
+                    <label for="idproveedor">PROVEEDOR</label>
+                    <input id="idproveedor" type="text" class="form-control color-fondo  form-control-lg"
+                        name="idproveedor" th:field="*{idproveedor}" placeholder="idproveedor"
+                        onchange="cambioColor(this)" required />
+                </div>
             </div>
-        </div>
-        <div class="form-row">
-            <label for="observacion">OBSERVACION</label>
-            <textarea 
-                    id="observacion"
-                    type="text"
-                    rows="2"
-                    class="form-control color-fondo form-control-lg"
-                    name="observacion"
-                    th:field="*{observacion}"
-                    placeholder="observacion"
-                    onchange="cambioColor(this)"
-                    required
-            />            
-        </div>           
-    </form>
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <td>fecha</td>
-                <td>Tipo Documento</td>
-                <td>Documento</td>                
-                <td>Anterior</td>
-                <td>Cantidad</td>
-                <td>Actual</td>
-                <td>Usuario</td>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="ob:${kardex}">
-                <td th:text="${ob.fecha}"></td>
-                <td th:text="${ob.tipoDocumento}"></td>
-                <td th:text="${ob.idDocumento}"></td>                
-                <td th:text="${ob.saldoActual}"></td>
-                <td th:text="${ob.cantidad}"></td>
-                <td th:text="${ob.saldoFinal}"></td>
-                <td th:text="${ob.idUsuario}"></td>
-            </tr>
-        </tbody>
-    </table>
-</div>
+            <div class="form-row">
+                <div class="form-group col-sm-12 col-md-6 col-lg-6">
+                    <label for="ubicacion">UBICACION</label>
+                    <input id="ubicacion" type="text" class="form-control color-fondo form-control-lg" name="ubicacion"
+                        th:value="${ubicacion}" placeholder="ubicacion" onchange="cambioColor(this)" required />
+                </div>
 
-<script type="text/javascript">
+                <div class="form-group col-sm-12 col-md-3 col-lg-3">
+                    <label for="unidad">UNIDAD</label>
+                    <input id="unidad" type="text" class="form-control color-fondo form-control-lg" name="unidad"
+                        th:field="*{unidad}" placeholder="unidad" onchange="cambioColor(this)" required />
+                </div>
+
+                <div class="form-group col-sm-12 col-md-3 col-lg-3">
+                    <label for="existencia">EXISTENCIA</label>
+                    <input id="existencia" type="text" class="form-control color-fondo form-control-lg"
+                        name="existencia" th:field="*{existencia}" placeholder="existencia" onchange="cambioColor(this)"
+                        required />
+                </div>
+            </div>
+            <div class="form-row">
+                <label for="observacion">OBSERVACION</label>
+                <textarea id="observacion" type="text" rows="2" class="form-control color-fondo form-control-lg"
+                    name="observacion" th:field="*{observacion}" placeholder="observacion" onchange="cambioColor(this)"
+                    required></textarea>
+            </div>
+        </form>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <td>fecha</td>
+                    <td>Tipo Documento</td>
+                    <td>Documento</td>
+                    <td>Anterior</td>
+                    <td>Cantidad</td>
+                    <td>Actual</td>
+                    <td>Usuario</td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="ob:${kardex}">
+                    <td th:text="${ob.fecha}"></td>
+                    <td th:text="${ob.tipoDocumento}"></td>
+                    <td th:text="${ob.idDocumento}"></td>
+                    <td th:text="${ob.saldoActual}"></td>
+                    <td th:text="${ob.cantidad}"></td>
+                    <td th:text="${ob.saldoFinal}"></td>
+                    <td th:text="${ob.idUsuario}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script type="text/javascript">
 
 
-    function cambioColor(este) {
-       /* alert("Hello! I am an alert box!!");*/
-         este.style.backgroundColor = "#fcba03";
-    }
+        function cambioColor(este) {
+            /* alert("Hello! I am an alert box!!");*/
+            este.style.backgroundColor = "#fcba03";
+        }
 
-    document.getElementById("myForm").addEventListener("keypress", function (event) {
+        document.getElementById("myForm").addEventListener("keypress", function (event) {
             if (event.key === "Enter") {
                 event.preventDefault();
             }
-    });
+        });
 
 
-</script>
+    </script>
 
 </body>
+
 </html>

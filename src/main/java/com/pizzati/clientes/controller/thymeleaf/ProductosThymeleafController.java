@@ -13,7 +13,6 @@ import com.pizzati.clientes.services.CompanyService;
 import com.pizzati.clientes.services.ProductoService;
 import com.pizzati.clientes.services.UsuarioService;
 import com.pizzati.clientes.services.VendedorService;
-import com.pizzati.clientes.utilities.TipoDocumento;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -31,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.pizzati.clientes.utilities.TipoDocumento.TIPO_DOCUMENTO;
 import static java.util.Objects.isNull;
 
 @Controller
@@ -146,13 +146,12 @@ public class ProductosThymeleafController {
         ProductoResponse producto = productoService.findById(id);
         Map<Integer, String> usuariosMap = usuarioService.getUsuarios().stream().collect(Collectors.toMap(Usuario::getCodUser, Usuario::getUser));
         Ubicacion ubicacion = ubicacionRepository.findById(producto.getUbicacion()).get();
-        System.out.println(ubicacion.getUbicacion());
         List<KardexWeb> kardex =  kardexRepository
                 .findAllByproductoIdOrderByFechaDesc(id).stream()
                 .map(k->new KardexWeb(
                         k.getFecha().toString().substring(0,10),
                         k.getIdDocumento()+"",
-                        TipoDocumento.TIPO_DOCUMENTO[k.getTipoDocumento()],
+                        TIPO_DOCUMENTO.getOrDefault(k.getTipoDocumento(),"N/A"),
                         k.getSaldoActual()+"",
                         k.getCantidad()+"",
                         k.getSaldoFinal()+"",

@@ -1,20 +1,20 @@
 package com.pizzati.clientes.utilities;
 
+import java.util.Map;
+
+import static java.util.Map.entry;
+
 public class TipoDocumento {
-    public static final String TIPO_DOCUMENTO[] = {
-            "",
-            "ORDEN-COMPRA",//1
-            "FACTURA",//2
-            "ANULACION-FACTURA",//3
-            "NOTA-CREDITO",//4
-            "ANULA-NOTA-CREDITO",//5
-            "AJUSTE-SALIDA",//6
-            "AJUSTE-ENTRADA",//7
-            "",//8
-            "",//9
-            "",//10
-            "",//11
-            "",//12
-            ""//13
-    };
+
+    public static final Map<Integer,String> TIPO_DOCUMENTO = Map.ofEntries(
+            entry(1, "ORDEN-COMPRA"),
+            entry(2, "FACTURA"),
+            entry(3, "ANULACION-FACTURA"),
+            entry(4, "NOTA-CREDITO"),
+            entry(5, "ANULA-NOTA-CREDITO"),
+            entry(6, "AJUSTE-SALIDA"),
+            entry(7, "AJUSTE-ENTRADA")
+    );
+
+
 }
