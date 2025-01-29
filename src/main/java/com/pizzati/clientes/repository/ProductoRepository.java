@@ -33,17 +33,18 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     @Modifying
     Integer ingresarProducto(int cantidad, int idProducto);
 
+    @Query(value = "SELECT *,p.existencia>0 as tiene FROM producto p WHERE cia=:cia",nativeQuery = true)
     Page<Producto> findAllByCia(int cia, Pageable page);
 
-    @Query(value = "SELECT * FROM producto WHERE cia=:cia and (descripcion LIKE %:s% or codigo LIKE  %:s%)", nativeQuery = true)
+    @Query(value = "SELECT *,p.existencia>0 as tiene  FROM producto p WHERE cia=:cia and (descripcion LIKE %:s% or codigo LIKE  %:s%)", nativeQuery = true)
     Page<Producto> searchByCiaAndBusqueda(Integer cia, String s, Pageable page);
 
-    @Query(value = "SELECT * FROM producto WHERE cia=:cia and ((descripcion LIKE %:s% and descripcion LIKE %:s1%) or (codigo LIKE  %:s%))", nativeQuery = true)
+    @Query(value = "SELECT *,p.existencia>0 as tiene FROM producto p WHERE cia=:cia and ((descripcion LIKE %:s% and descripcion LIKE %:s1%) or (codigo LIKE  %:s%))", nativeQuery = true)
     Page<Producto> searchByCiaAndBusqueda1AndBusqueda2(Integer cia, String s, String s1, Pageable page);
 
-    @Query(value = "SELECT * FROM producto m WHERE m.cia=:cia and (m.descripcion LIKE %:s% and m.descripcion LIKE %:s1% and m.descripcion LIKE %:s2%)", nativeQuery = true)
+    @Query(value = "SELECT *,m.existencia>0 as tiene FROM producto m WHERE m.cia=:cia and (m.descripcion LIKE %:s% and m.descripcion LIKE %:s1% and m.descripcion LIKE %:s2%)", nativeQuery = true)
     Page<Producto> searchByCiaAndBusqueda1AndBusqueda2AndBusqueda3(Integer cia, String s, String s1, String s2, Pageable page);
 
-    @Query(value = "SELECT * FROM producto m WHERE m.cia=:cia and (m.descripcion LIKE %:s% and m.descripcion LIKE %:s1% and m.descripcion LIKE %:s2% and m.descripcion LIKE %:s3%)", nativeQuery = true)
+    @Query(value = "SELECT *,m.existencia>0 as tiene FROM producto m WHERE m.cia=:cia and (m.descripcion LIKE %:s% and m.descripcion LIKE %:s1% and m.descripcion LIKE %:s2% and m.descripcion LIKE %:s3%)", nativeQuery = true)
     Page<Producto> searchByCiaAndBusqueda1AndBusqueda2AndBusqueda3AndBusqueda4(Integer cia, String s, String s1, String s2, String s3, Pageable page);
 }

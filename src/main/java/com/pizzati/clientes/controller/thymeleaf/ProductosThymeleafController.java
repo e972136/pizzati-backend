@@ -110,8 +110,8 @@ public class ProductosThymeleafController {
             @RequestParam(required = false) String busqueda,
             @PageableDefault(size = 25)
             @SortDefault.SortDefaults({
-                    @SortDefault(sort = "descripcion", direction = Sort.Direction.ASC),
-                    @SortDefault(sort = "existencia", direction = Sort.Direction.DESC)
+                    @SortDefault(sort = "tiene", direction = Sort.Direction.DESC),
+                    @SortDefault(sort = "descripcion", direction = Sort.Direction.ASC)
             }) Pageable page,
             HttpServletRequest request
     ){
