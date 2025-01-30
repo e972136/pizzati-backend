@@ -102,12 +102,47 @@ public class MenuPrincipalThymelafController {
                // agregar movimientos de producto <> = {}
                 return new ModelAndView("redirect:/producto/info");
             }
+            case 3:{
+                return new ModelAndView("redirect:/vendedor/cia");
+            }
+            case 8:{
+                return new ModelAndView("redirect:/chequeo");
+            }
             case 11, 12:{
                 return new ModelAndView("redirect:/");
             }
         }
         ModelAndView mav = new ModelAndView("redirect:/menu");
         return mav;
+    }
+
+    @GetMapping("/chequeo")
+    public ModelAndView menuChequeo(
+            HttpServletRequest request
+    ){
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/");
+        }
+        return new ModelAndView("./menu/menu-chequeo");
+    }
+
+    @GetMapping("/chequeo/opcion/{opc}")
+    public ModelAndView ejecutaMenuChequeo(
+            @PathVariable int opc,
+            HttpServletRequest request
+    ){
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/");
+        }
+        Integer idUsuario = (Integer) request.getSession().getAttribute("idUsuario");
+        switch (opc){
+            case 3:{
+                return new ModelAndView("redirect:/pedido/pedidos");
+            }
+        }
+        return new ModelAndView("redirect:/chequeo");
     }
 
     @Data

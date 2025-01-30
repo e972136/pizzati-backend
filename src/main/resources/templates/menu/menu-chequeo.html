@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html
+  xmlns="http://www.w3.org/1999/xhtml"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sd="http://www.w3.org/1999/xhtml"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"
+    />
+
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.min.js}"></script>
+
+    <title th:text="${session.ciaNombre}">Menu Principal</title>
+  </head>
+  <body>
+    <div class="container-fluid">
+      <h1>MENU CHEQUEO</h1>
+
+      <table class="table">
+        <tbody>
+          <tr>
+            <td>
+              <a th:href="@{/chequeo/opcion/1}" class="btn">
+                <img th:src="@{image/chequeo.png}" alt="cat" />
+                CHEQUEO BODEGA
+              </a>
+            </td>
+            <td>
+              <a th:href="@{/chequeo/opcion/2}" class="btn">
+                <img th:src="@{image/chequeo_salida.png}" alt="cat" />
+                COMPROBANTE SALIDA
+              </a>
+            </td>
+            <td>
+              <a th:href="@{/chequeo/opcion/3}" class="btn">
+                <img th:src="@{image/chequeo_pedidos.png}" alt="cat" />
+                PEDIDOS
+              </a>
+            </td>           
+          </tr>
+          <tr>
+            <td>
+            
+            </td>
+            <td>
+           
+            </td>
+            <td>
+            
+            </td>
+            <td>           
+          </tr>
+          <tr>
+            <td>
+           
+            </td>
+            <td>
+
+            </td>
+            <td>
+              <a th:href="@{/menu}" class="btn">
+                <img th:src="@{image/back72.png}" alt="cat" />
+                REGRESAR
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </body>
+</html>

@@ -44,11 +44,18 @@ public class VendedoresThymeleafController {
     }
     @GetMapping("/cia")
     public ModelAndView getAllVendedores(
-            @RequestParam int cia,
+//            @RequestParam int cia,
             @RequestParam(required = false) String fechaDesde,
             HttpServletRequest request
     ) {
-        log.info("getAllVendedores");
+//        log.info("getAllVendedores");
+
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/");
+        }
+
+
         ModelAndView mav = new ModelAndView("./vendedor/vendedor-list");
         List<Company> all = companyService.findAll();
         mav.addObject("companies", all);

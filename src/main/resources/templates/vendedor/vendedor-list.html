@@ -45,8 +45,8 @@
                     <div class="collapse navbar-collapse" id="navbarSupportedContent">
                         <ul class="navbar-nav mr-auto">
                             <li class="nav-item">
-                                <a th:href="@{/vendedor}" class="btn btn-primary mr-1 btn-lg">
-                                    Inicio
+                                <a th:href="@{/menu}" class="btn btn-primary mr-1 btn-lg">
+                                    Menu
                                     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
                                          class="bi bi-house-door-fill" viewBox="0 0 16 16">
                                         <path
@@ -54,9 +54,9 @@
                                     </svg>
                                 </a>
                             </li>
-                            <li th:each="option:${companies}" class="nav-item">
-                                <a th:href="@{/vendedor/cia/(cia=${option.id})}" class="btn btn-success mr-1 btn-lg" th:text="${option.company}"></a>
-                            </li>
+<!--                            <li th:each="option:${companies}" class="nav-item">-->
+<!--                                <a th:href="@{/vendedor/cia/(cia=${option.id})}" class="btn btn-success mr-1 btn-lg" th:text="${option.company}"></a>-->
+<!--                            </li>-->
 <!--                            <li class="nav-item">-->
 <!--                                <a th:href="@{/pedido/crearPedido}" class="btn btn-success mr-1 btn-lg">-->
 <!--                                    Pedido nuevo-->
