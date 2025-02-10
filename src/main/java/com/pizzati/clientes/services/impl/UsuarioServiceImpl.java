@@ -83,11 +83,12 @@ public class UsuarioServiceImpl implements UsuarioService, Validacion {
     }
 
     @Override
-    public Boolean tienePermiso(int idUsuario, int cia, int perm) {
+    public boolean tienePermiso(int idUsuario, int cia, int perm) {
 
         Integer i = roleUsuarioRepository.tienePermiso(idUsuario, cia, perm);
-        log.infoRed("idusuario:"+idUsuario+" cia:"+cia +" perm:"+perm+" acceso:"+(!i.equals(0)));
-
+        if(i.equals(0)){
+            log.infoRed("Intento de acceso de idusuario:"+idUsuario+" cia:"+cia +" perm:"+perm+" acceso:"+(!i.equals(0)));
+        }
         return !i.equals(0);
     }
 

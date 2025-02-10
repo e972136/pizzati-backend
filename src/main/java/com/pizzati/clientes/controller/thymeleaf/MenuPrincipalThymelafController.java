@@ -23,6 +23,8 @@ import static com.pizzati.clientes.utilities.MetodosGeneralesWeb.mensajeErrorDet
 @RestController
 public class MenuPrincipalThymelafController {
 
+    private final String NO_TIENE_PERMISO_PARA_ESTA_SECCION = "No tiene permiso para esta seccion";
+
     private final UsuarioService usuarioService;
 
 
@@ -59,8 +61,16 @@ public class MenuPrincipalThymelafController {
             mensajeErrorDetalle(redirectAttrs, "Problemas de autenticacion", TipoMensaje.WARNING);
             return mav;
         }
+
         valida=usuarioService.getIdUserByCia(credencial.usuario,cia);
-        log.infoRed(valida+"");
+
+
+        if(!usuarioService.tienePermiso(valida,cia,1)){
+            ModelAndView mav = new ModelAndView("redirect:/");
+            mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.WARNING);
+            return mav;
+        }
+
         Company byId = companyService.findById(cia);
         request.getSession().setAttribute("cia", byId.getId());
         request.getSession().setAttribute("ciaNombre", byId.getCompany());
@@ -85,7 +95,8 @@ public class MenuPrincipalThymelafController {
     @GetMapping("/opcion/{opc}")
     public ModelAndView menuOpcion(
             @PathVariable int opc,
-            HttpServletRequest request
+            HttpServletRequest request,
+            RedirectAttributes redirectAttrs
     ){
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {
@@ -95,18 +106,87 @@ public class MenuPrincipalThymelafController {
 //        log.infoBlue(idUsuario+"");
         switch (opc){
             case 1:{
-               // usuarioService.tienePermiso(idUsuario,cia,1);
+                if(!usuarioService.tienePermiso(idUsuario,cia,2)){
+                    mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.DANGER);
+                    return new ModelAndView("redirect:/menu");
+                }
                 return new ModelAndView("redirect:/cliente/cia");
             }
             case 2:{
                // agregar movimientos de producto <> = {}
+                if(!usuarioService.tienePermiso(idUsuario,cia,3)){
+                    mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.DANGER);
+                    return new ModelAndView("redirect:/menu");
+                }
                 return new ModelAndView("redirect:/producto/info");
             }
             case 3:{
+                if(!usuarioService.tienePermiso(idUsuario,cia,4)){
+                    mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.DANGER);
+                    return new ModelAndView("redirect:/menu");
+                }
                 return new ModelAndView("redirect:/vendedor/cia");
             }
+            case 4:{
+                if(!usuarioService.tienePermiso(idUsuario,cia,5)){
+                    mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.DANGER);
+                    return new ModelAndView("redirect:/menu");
+                }
+                mensajeErrorDetalle(redirectAttrs, "Opcion Ventas", TipoMensaje.WARNING);
+                break;
+//                return new ModelAndView("redirect:/vendedor/cia");
+            }
+            case 5:{
+                if(!usuarioService.tienePermiso(idUsuario,cia,6)){
+                    mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.DANGER);
+                    return new ModelAndView("redirect:/menu");
+                }
+                mensajeErrorDetalle(redirectAttrs, "Opcion Bancos", TipoMensaje.WARNING);
+                break;
+//                return new ModelAndView("redirect:/vendedor/cia");
+            }
+            case 6:{
+                if(!usuarioService.tienePermiso(idUsuario,cia,7)){
+                    mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.DANGER);
+                    return new ModelAndView("redirect:/menu");
+                }
+                mensajeErrorDetalle(redirectAttrs, "Opcion Configuraciones", TipoMensaje.WARNING);
+                break;
+//                return new ModelAndView("redirect:/vendedor/cia");
+            }
+            case 7:{
+                if(!usuarioService.tienePermiso(idUsuario,cia,8)){
+                    mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.DANGER);
+                    return new ModelAndView("redirect:/menu");
+                }
+                mensajeErrorDetalle(redirectAttrs, "Opcion reportes", TipoMensaje.WARNING);
+                break;
+//                return new ModelAndView("redirect:/vendedor/cia");
+            }
             case 8:{
+                if(!usuarioService.tienePermiso(idUsuario,cia,9)){
+                    mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.DANGER);
+                    return new ModelAndView("redirect:/menu");
+                }
                 return new ModelAndView("redirect:/chequeo");
+            }
+            case 9:{
+                if(!usuarioService.tienePermiso(idUsuario,cia,146)){
+                    mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.DANGER);
+                    return new ModelAndView("redirect:/menu");
+                }
+                mensajeErrorDetalle(redirectAttrs, "Opcion proveedores", TipoMensaje.WARNING);
+                break;
+//                return new ModelAndView("redirect:/vendedor/cia");
+            }
+            case 10:{
+                if(!usuarioService.tienePermiso(idUsuario,cia,146)){
+                    mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.DANGER);
+                    return new ModelAndView("redirect:/menu");
+                }
+                mensajeErrorDetalle(redirectAttrs, "Opcion Planilla", TipoMensaje.WARNING);
+                break;
+//                return new ModelAndView("redirect:/vendedor/cia");
             }
             case 11, 12:{
                 return new ModelAndView("redirect:/");

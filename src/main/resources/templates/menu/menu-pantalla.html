@@ -16,7 +16,13 @@
         <h1>
             MENU PRINCIPAL
         </h1>
-
+        <!--                Mensaje-->
+        <div th:classappend="'alert-' + (${clase != null} ? ${clase} : info)" th:if="${mensaje != null}"
+             class="alert" style="width:50%;">
+            <strong th:text="${mensaje}">Success!</strong>
+            <a th:href="${url}" target="_blank" th:if="${url != null}">Click para imprimir</a>
+            <a href="#" class="close" data-dismiss="alert" aria-label="close">×</a>
+        </div>
         <table class="table">
             <tbody>
                 <tr>
