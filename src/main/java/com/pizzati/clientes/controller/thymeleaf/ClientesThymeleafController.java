@@ -11,6 +11,7 @@ import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.LoggerColor;
 import com.pizzati.clientes.utilities.TipoMensaje;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
@@ -23,7 +24,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
-import java.text.DateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -112,6 +112,48 @@ public class ClientesThymeleafController {
         mav.addObject("cia",cia);
         return mav;
     }
+
+
+
+    @GetMapping("/pago/{id}")
+    public ModelAndView pagoRecibo(
+            @PathVariable Long id,
+            HttpServletRequest request
+    ){
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/");
+        }
+
+        Optional<Clientes> clienteById = clientesservice.findClienteById(id);
+        if(clienteById.isEmpty()){
+            return new ModelAndView("redirect:/");
+        }
+        Clientes clientes = clienteById.get();
+
+
+        ClienteReciboPago reciboPago = new ClienteReciboPago(clientes,"100");
+
+        List<FacturasPorCliente> facturasClientes = facturaService.findAllByIdClienteOrderByFechafacturaDesc(id)
+                .stream()
+                .filter(f->f.getSaldo().compareTo(BigDecimal.ZERO)>0)
+                .map(FacturasPorCliente::new)
+                .toList();
+
+
+
+        ModelAndView mav = new ModelAndView("./cliente/clientes-pago");
+        List<Opciones> vendedores = vendedorService.findAllByCia(cia)
+                .stream()
+                .map(e->new Opciones(e.getId()+"",e.getNombreVendedor()))
+                .toList();
+
+        mav.addObject("vendedores",vendedores);
+        mav.addObject("reciboPago",reciboPago);
+        mav.addObject("facturasClientes",facturasClientes);
+        return mav;
+    }
+
 
     @GetMapping("/editar/{id}")
     public ModelAndView editarClienteFormulario(
@@ -283,6 +325,33 @@ public class ClientesThymeleafController {
             total = cambioFormatoAEstandar(e.getTotal().toString());
             saldo = cambioFormatoAEstandar(e.getSaldo().toString());
         }
+    }
+
+    public record Opciones(
+            String id,
+            String opcion
+    ){
+
+    }
+
+
+    @Data
+    @NoArgsConstructor
+    public class ClienteReciboPago{
+            String clienteId;
+            String nombre;
+            String fechaRecibo;
+            String numeroRecibo;
+            String vendedorId;
+            String descripcion;
+
+            public ClienteReciboPago(Clientes c,String numeroRecibo)
+            {
+                this.clienteId = c.getId()+"";
+                this.nombre = c.getNombre();
+                this.fechaRecibo = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
+                this.numeroRecibo = numeroRecibo;
+            }
     }
 
     public record ClientesListadoSaldo(

@@ -210,7 +210,8 @@ public class MenuPrincipalThymelafController {
     @GetMapping("/chequeo/opcion/{opc}")
     public ModelAndView ejecutaMenuChequeo(
             @PathVariable int opc,
-            HttpServletRequest request
+            HttpServletRequest request,
+            RedirectAttributes redirectAttrs
     ){
         Integer cia = (Integer) request.getSession().getAttribute("cia");
         if (cia == null) {
@@ -219,6 +220,10 @@ public class MenuPrincipalThymelafController {
         Integer idUsuario = (Integer) request.getSession().getAttribute("idUsuario");
         switch (opc){
             case 3:{
+                if(!usuarioService.tienePermiso(idUsuario,cia,138)){
+                    mensajeErrorDetalle(redirectAttrs, NO_TIENE_PERMISO_PARA_ESTA_SECCION, TipoMensaje.DANGER);
+                    return new ModelAndView("redirect:/chequeo");
+                }
                 return new ModelAndView("redirect:/pedido/pedidos");
             }
         }

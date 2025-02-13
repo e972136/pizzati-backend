@@ -30,7 +30,12 @@
         <ul class="navbar-nav mr-auto">
             <li class="nav-item">
                 <!--                <a class="nav-link" th:href="@{'/cliente/cia/'+${session.cia}}">Inicio</a>-->
-                <a class="nav-link" th:href="@{/menu}">Menu Inicio</a>
+                <a class="nav-link" th:href="@{/menu}">Regresar listado</a>
+            </li>
+
+            <li class="nav-item">
+                <!--                <a class="nav-link" th:href="@{'/cliente/cia/'+${session.cia}}">Inicio</a>-->
+                <a class="nav-link" th:href="@{'/cliente/pago/'+${cliente.id}}" th:object="${cliente}">Pago recibo</a>
             </li>
 
         </ul>
