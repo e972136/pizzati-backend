@@ -7,9 +7,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pizzati.clientes.entity.*;
 import com.pizzati.clientes.entity.dao.*;
 import com.pizzati.clientes.entity.vistas.VistaClientesSaldo;
+import com.pizzati.clientes.repository.CuentaRepositery;
 import com.pizzati.clientes.services.*;
 import com.pizzati.clientes.utilities.LoggerColor;
 import com.pizzati.clientes.utilities.TipoMensaje;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.slf4j.LoggerFactory;
@@ -23,6 +25,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -32,6 +35,7 @@ import java.util.stream.Collectors;
 
 import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
 import static com.pizzati.clientes.utilities.MetodosGenerales.valoresFactura;
+import static com.pizzati.clientes.utilities.MetodosGeneralesWeb.mensajeErrorDetalle;
 import static java.util.Objects.isNull;
 
 @Controller
@@ -42,6 +46,11 @@ public class ClientesThymeleafController {
     private final ClientesService clientesservice;
     private final VendedorService vendedorService;
 
+    private final TablasService tablasService;
+
+    private final BancoService bancoService;
+
+    private final CuentaRepositery cuentaRepositery;
     private final GiraService giraService;
 
     private final DepartamentoService departamentoService;
@@ -50,10 +59,13 @@ public class ClientesThymeleafController {
 
     private final FacturaService facturaService;
 
-    public ClientesThymeleafController(CompanyService companyService, ClientesService clientesservice, VendedorService vendedorService, GiraService giraService, DepartamentoService departamentoService, CiudadeService ciudadeService, FacturaService facturaService) {
+    public ClientesThymeleafController(CompanyService companyService, ClientesService clientesservice, VendedorService vendedorService, TablasService tablasService, BancoService bancoService, CuentaRepositery cuentaRepositery, GiraService giraService, DepartamentoService departamentoService, CiudadeService ciudadeService, FacturaService facturaService) {
         this.companyService = companyService;
         this.clientesservice = clientesservice;
         this.vendedorService = vendedorService;
+        this.tablasService = tablasService;
+        this.bancoService = bancoService;
+        this.cuentaRepositery = cuentaRepositery;
         this.giraService = giraService;
         this.departamentoService = departamentoService;
         this.ciudadeService = ciudadeService;
@@ -113,7 +125,104 @@ public class ClientesThymeleafController {
         return mav;
     }
 
+    @GetMapping("/borrar/factura")
+    public ModelAndView eliminarDeCarrito(
+            @RequestParam Long clienteid,
+            @RequestParam int id,
+            HttpServletRequest request
+    ) {
+        ArrayList<FacturaPago> carrito = obtenerListadoFacturas(request);
+        if (!carrito.isEmpty() && carrito.get(id) != null) {
+            carrito.remove(id);
+            guardarListadoFacturas(carrito, request);
+        }
+        return new ModelAndView("redirect:/cliente/pago/"+clienteid);
+    }
 
+    @GetMapping("/borrar/pago")
+    public ModelAndView eliminarPagoDeCarrito(
+            @RequestParam Long clienteid,
+            @RequestParam int id,
+            HttpServletRequest request
+    ) {
+        ArrayList<DescripcionPagoItem> carrito = obtenerListadoPago(request);
+        if (!carrito.isEmpty() && carrito.get(id) != null) {
+            carrito.remove(id);
+            guardarListadoPago(carrito, request);
+        }
+        return new ModelAndView("redirect:/cliente/pago/"+clienteid);
+    }
+
+    @PostMapping("/guardar/pago/{id}")
+    public ModelAndView guardarPagoEnListado(
+            @PathVariable Long id,
+            @ModelAttribute DescripcionPagoSolicitud DescripcionPagoSolicitud,
+            HttpServletRequest request
+    ){
+
+        Map<String, String> metodosDePago = tablasService.findByGrupo("metodos_de_pago")
+                .stream()
+                .map(e -> new Opciones(e.idgrupo(), e.descripcion()))
+                .collect(Collectors.toMap(Opciones::id, Opciones::opcion));
+
+        Banco banco = bancoService.findById(DescripcionPagoSolicitud.banco);
+        Cuenta cuenta = cuentaRepositery.findById(DescripcionPagoSolicitud.cuenta).get();
+
+        ArrayList<DescripcionPagoItem> descripcionPagoItems = obtenerListadoPago(request);
+        descripcionPagoItems.add(new DescripcionPagoItem(
+                DescripcionPagoSolicitud.tipoPago,
+                metodosDePago.getOrDefault(DescripcionPagoSolicitud.tipoPago+"","-/-"),
+                DescripcionPagoSolicitud.referencia,
+                DescripcionPagoSolicitud.banco,
+                banco.getNombre(),
+                DescripcionPagoSolicitud.cuenta,
+                cuenta.getCuenta(),
+                DescripcionPagoSolicitud.valor,
+                cambioFormatoAEstandar(DescripcionPagoSolicitud.valor.toString()),
+                DescripcionPagoSolicitud.observacion,
+                DescripcionPagoSolicitud.fechaPago
+        ));
+
+
+        guardarListadoPago(descripcionPagoItems,request);
+        return new ModelAndView("redirect:/cliente/pago/"+id);
+    }
+
+    @PostMapping("/guardar/factura/{id}")
+    public ModelAndView guardarFacturaEnListado(
+            @PathVariable Long id,
+        @ModelAttribute ClienteReciboPago reciboPago,
+            HttpServletRequest request
+    ){
+        ModelAndView mav = new ModelAndView("redirect:/cliente/pago/"+id);
+
+        if(isNull(reciboPago.facturaId)){
+            return mav;
+        }
+
+        Factura facturaBd = facturaService.findFacturaId(reciboPago.facturaId);
+
+/*
+        buscar factura :D
+                validar si esta apagada
+                validar que no se paga de mas
+ */
+
+        BigDecimal saldo = facturaBd.getSaldo().subtract(reciboPago.montoPago);
+
+
+        ArrayList<FacturaPago> facturaPagos = obtenerListadoFacturas(request);
+        facturaPagos.add(new FacturaPago(
+                reciboPago.facturaId,
+                facturaBd.getNumeroFactura(),
+                reciboPago.getMontoPago(),
+                cambioFormatoAEstandar(reciboPago.getMontoPago().toString()),
+                cambioFormatoAEstandar(saldo.toString())
+                ));
+        guardarListadoFacturas(facturaPagos,request);
+
+        return mav;
+    }
 
     @GetMapping("/pago/{id}")
     public ModelAndView pagoRecibo(
@@ -126,20 +235,36 @@ public class ClientesThymeleafController {
         }
 
         Optional<Clientes> clienteById = clientesservice.findClienteById(id);
+
         if(clienteById.isEmpty()){
             return new ModelAndView("redirect:/");
         }
         Clientes clientes = clienteById.get();
 
 
-        ClienteReciboPago reciboPago = new ClienteReciboPago(clientes,"100");
+        ClienteReciboPago reciboPago1 = ClienteReciboPago.of(clientes,"100");
+
+        ArrayList<FacturaPago> facturaPagos = obtenerListadoFacturas(request);
+//        ArrayList<DescripcionPagoItem> pagos = obtenerListadoPago(request);
 
         List<FacturasPorCliente> facturasClientes = facturaService.findAllByIdClienteOrderByFechafacturaDesc(id)
                 .stream()
                 .filter(f->f.getSaldo().compareTo(BigDecimal.ZERO)>0)
+                .filter(c->{
+                    for(FacturaPago f:facturaPagos){
+                        if(f.idFactura == c.getId()){
+                            return false;
+                        }
+                    }
+                    return true;
+                })
                 .map(FacturasPorCliente::new)
                 .toList();
 
+
+        BigDecimal acumulado = facturaPagos.stream()
+                .map(e -> e.montoPago)
+                .reduce(BigDecimal.ZERO, (subtotal, element) -> subtotal.add(element));
 
 
         ModelAndView mav = new ModelAndView("./cliente/clientes-pago");
@@ -148,9 +273,28 @@ public class ClientesThymeleafController {
                 .map(e->new Opciones(e.getId()+"",e.getNombreVendedor()))
                 .toList();
 
+        List<Opciones> metodosDePago = tablasService.findByGrupo("metodos_de_pago")
+                .stream()
+                .map(e->new Opciones(e.idgrupo(),e.descripcion()))
+                .toList();
+
+        List<Opciones> bancos = bancoService.findAllByCia(cia)
+                .stream()
+                .map(e->new Opciones(e.getId()+"",e.getNombre()))
+                .toList();
+
+        List<Cuenta> todasCuentas = cuentaRepositery.findAll();
+
         mav.addObject("vendedores",vendedores);
-        mav.addObject("reciboPago",reciboPago);
+        mav.addObject("reciboPago",reciboPago1);
         mav.addObject("facturasClientes",facturasClientes);
+        mav.addObject("acumulado",cambioFormatoAEstandar(acumulado.toString()));
+        mav.addObject("DescripcionPago",DescripcionPagoSolicitud.of(clientes.getId()+""));
+        mav.addObject("metodosDePago",metodosDePago);
+        mav.addObject("bancos",bancos);
+        mav.addObject("todasCuentas",todasCuentas);
+        mav.addObject("cuentas",new ArrayList<Opciones>());
+
         return mav;
     }
 
@@ -278,8 +422,6 @@ public class ClientesThymeleafController {
 
     }
 
-
-
     private ArrayList<ProductoSolicitudTh> obtenerCarrito(HttpServletRequest request) {
         ArrayList<ProductoSolicitudTh> carrito = (ArrayList<ProductoSolicitudTh>) request.getSession().getAttribute("carrito");
         if (carrito == null) {
@@ -293,14 +435,78 @@ public class ClientesThymeleafController {
         request.getSession().setAttribute("carrito", carrito);
     }
 
-    private void mensajeErrorDetalle(RedirectAttributes redirectAttrs, String mensaje, TipoMensaje tipoMensaje) {
-        redirectAttrs
-                .addFlashAttribute("mensaje", mensaje)
-                .addFlashAttribute("clase", tipoMensaje.getData());
+    private void guardarListadoFacturas(ArrayList<FacturaPago>pagos, HttpServletRequest request){
+        request.getSession().setAttribute("facturas", pagos);
+    }
+
+    private ArrayList<FacturaPago> obtenerListadoFacturas(HttpServletRequest request){
+        ArrayList<FacturaPago> carrito = (ArrayList<FacturaPago>) request.getSession().getAttribute("facturas");
+        if (carrito == null) {
+            carrito = new ArrayList<>();
+        }
+        return carrito;
+    }
+
+    private record FacturaPago(
+            long idFactura,
+            String numeroFactura,
+            BigDecimal montoPago,
+            String montoPagoStr,
+            String saldo
+
+    )implements Serializable{}
+
+
+
+    private void guardarListadoPago(ArrayList<DescripcionPagoItem>pagos, HttpServletRequest request){
+        request.getSession().setAttribute("pagos", pagos);
+    }
+
+    private ArrayList<DescripcionPagoItem> obtenerListadoPago(HttpServletRequest request){
+        ArrayList<DescripcionPagoItem> carrito = (ArrayList<DescripcionPagoItem>) request.getSession().getAttribute("pagos");
+        if (carrito == null) {
+            carrito = new ArrayList<>();
+        }
+        return carrito;
     }
 
     @Data
-    private static class FacturasPorCliente {
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class DescripcionPagoSolicitud implements Serializable{
+        String clienteId;
+        Integer tipoPago;
+        String referencia;
+        Integer banco;
+        Integer cuenta;
+        BigDecimal valor;
+        String observacion;
+        String fechaPago;
+
+        public static DescripcionPagoSolicitud of(String clienteId) {
+            DescripcionPagoSolicitud x = new DescripcionPagoSolicitud();
+            x.clienteId = clienteId;
+            return x;
+        }
+    }
+
+    private record DescripcionPagoItem(
+        int tipoPago,
+        String tipoPagoStr,
+        String referencia,
+        int banco,
+        String bancoStr,
+        int cuenta,
+        String cuentaStr,
+        BigDecimal valor,
+        String valorStr,
+        String observacion,
+        String fechaPago
+    )implements Serializable{    }
+
+    @Data
+    private static class FacturasPorCliente implements Serializable{
+        Long id;
         String nombreVendedor;
         String fechaFactura;
         String fechaFacturaPago;
@@ -310,6 +516,7 @@ public class ClientesThymeleafController {
         String saldo;
 
         public FacturasPorCliente(FacturaResponse e) {
+            id = e.getId();
             nombreVendedor = e.getIdVendedor().getNombreVendedor()+"";
             numeroFactura = e.getNumeroFactura();
             fechaFactura = e.getFechafactura().toString().substring(0,10);
@@ -330,27 +537,32 @@ public class ClientesThymeleafController {
     public record Opciones(
             String id,
             String opcion
-    ){
+    )implements Serializable{
 
     }
 
 
     @Data
     @NoArgsConstructor
-    public class ClienteReciboPago{
+    @AllArgsConstructor
+    public static class ClienteReciboPago implements Serializable{
             String clienteId;
             String nombre;
             String fechaRecibo;
             String numeroRecibo;
             String vendedorId;
             String descripcion;
+            Long facturaId;
+            BigDecimal montoPago;
 
-            public ClienteReciboPago(Clientes c,String numeroRecibo)
+            public static ClienteReciboPago of(Clientes c,String numeroRecibo)
             {
-                this.clienteId = c.getId()+"";
-                this.nombre = c.getNombre();
-                this.fechaRecibo = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
-                this.numeroRecibo = numeroRecibo;
+                ClienteReciboPago x = new ClienteReciboPago();
+                x.clienteId = c.getId()+"";
+                x.nombre = c.getNombre();
+                x.fechaRecibo = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE);
+                x.numeroRecibo = numeroRecibo;
+                return x;
             }
     }
 
@@ -365,7 +577,7 @@ public class ClientesThymeleafController {
             String vendedor,
             String saldoActual,
             int cantidadFacturasDeben
-    ){
+    )implements Serializable {
         public static ClientesListadoSaldo fromEntity(
                 ClientesListado clientesListado,VistaClientesSaldo vistaClientesSaldo
         ){

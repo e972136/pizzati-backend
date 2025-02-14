@@ -1,134 +1,303 @@
 <!DOCTYPE html>
 
-<html
-  lang="es"
-  xmlns="http://www.w3.org/1999/xhtml"
-  xmlns:th="http://www.thymeleaf.org"
-  xmlns:sd="http://www.w3.org/1999/xhtml"
->
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="es" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
+  xmlns:sd="http://www.w3.org/1999/xhtml">
 
-    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
-    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
-    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!--css particular -->
-    <link th:href="@{/style.css}" rel="stylesheet"/>
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" />
+  <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+  <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css"/>
+  <!--css particular -->
+  <link th:href="@{/style.css}" rel="stylesheet" />
 
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css" />
 
-    <title>Ingreso de Recibo</title>
-  </head>
-  <body>
-    <div class="container-fluid">
-        <div class="container justify-content-center card col-8">
-            <div class="card-header">
-                <h1 class="text-center">Ingreso de Recibo</h1>
-            </div>          
-            <div class="card-body">
-                <form th:action="@{/cliente/guardar/{id}(id=${reciboPago.clienteId})}" th:object="${reciboPago}" method="POST"
-                      id="myForm">
-                      <div class="form-group">
-                        <label for="clienteId">Id Cliente</label>
-                        <input 
-                            id="clienteId"
-                            type="text"
-                            class="form-control form-control-lg color-fondo"
-                            name="clienteId"
-                            th:field="*{clienteId}"
-                            th:value="*{clienteId}"
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label for="nombre">Nombre</label>
-                        <input 
-                            id="nombre"
-                            type="text"
-                            class="form-control form-control-lg color-fondo"
-                            name="nombre"
-                            th:field="*{nombre}"
-                            th:value="*{nombre}"
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label for="fechaRecibo">Fecha Recibo</label>
-                        <input 
-                            id="fechaRecibo"
-                            type="date"
-                            class="form-control form-control-lg color-fondo"
-                            name="fechaRecibo"
-                            th:field="*{fechaRecibo}"
-                            th:value="*{fechaRecibo}"
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label for="vendedorId">Vendedor</label>
+  <title>Ingreso de Recibo</title>
+</head>
 
-                        <select 
-                            id="vendedorId"
-                            th:field="*{vendedorId}"
-                            class="form-control form-control-lg color-fondo"
-                            name="vendedorId"
-                            th:required="true"                            
-                            >
-                            <option 
-                                th:each="option : ${vendedores}"
-                                th:value="${option.id}"
-                                th:text="${option.opcion}">
-                            </option>
-                        </select>
+<body>
+  <div class="container-fluid">
 
-                      </div>                      
-                      <div class="form-group">
-                        <label for="numeroRecibo">Numero Recibo</label>
-                        <input 
-                            id="numeroRecibo"
-                            type="text"
-                            class="form-control form-control-lg color-fondo"
-                            name="numeroRecibo"
-                            th:field="*{numeroRecibo}"
-                            th:value="*{numeroRecibo}"
-                        />
-                      </div>
-                      <div class="form-group">
-                        <label for="descripcion">Descripcion</label>
-                        <textarea 
-                            id="descripcion"
-                            type="text"
-                            rows="2"
-                            class="form-control form-control-lg color-fondo"
-                            name="descripcion"
-                            th:field="*{descripcion}"
-                            th:value="*{descripcion}"                            
-                        ></textarea>
-                      </div>
-                      <div class="form-group">
+    <table>
+      <tbody>
+        <tr>
+            <td style="vertical-align: top">
+              <div class="container justify-content-center card col-12" >
+                <div class="card-header">
+                  <h3 class="text-center">Ingreso de Facturas</h3>
+                </div>
+                <div class="card-body">
+                  <form th:action="@{/cliente/guardar/factura/{id}(id=${reciboPago.clienteId})}" th:object="${reciboPago}"
+                    method="POST" id="myForm">
+                    <!--          <div class="row">-->
+                    <!--            <div class="form-group col-lg-2 col-md-2 col-sm-12">-->
+                    <!--              <label for="clienteId">Id Cliente</label>-->
+                    <!--              <input id="clienteId" type="text" class="form-control form-control-lg color-fondo" name="clienteId"-->
+                    <!--                th:field="*{clienteId}" th:value="*{clienteId}" />-->
+                    <!--            </div>-->
+                    <!--            <div class="form-group col-lg-10 col-md-10 col-sm-12">-->
+                    <!--              <label for="nombre">Nombre</label>-->
+                    <!--              <input id="nombre" type="text" class="form-control form-control-lg color-fondo" name="nombre"-->
+                    <!--                th:field="*{nombre}" th:value="*{nombre}" />-->
+                    <!--            </div>-->
+                    <!--          </div>-->
+          
+                    <!--          <div class="row">-->
+                    <!--            <div class="form-group col-lg-3 col-md-3 col-sm-12">-->
+                    <!--              <label for="numeroRecibo">Numero Recibo</label>-->
+                    <!--              <input id="numeroRecibo" type="text" class="form-control form-control-lg color-fondo" name="numeroRecibo"-->
+                    <!--                th:field="*{numeroRecibo}" th:value="*{numeroRecibo}" />-->
+                    <!--            </div>-->
+                    <!--            <div class="form-group col-lg-3 col-md-3 col-sm-12">-->
+                    <!--              <label for="fechaRecibo">Fecha Recibo</label>-->
+                    <!--              <input id="fechaRecibo" type="date" class="form-control form-control-lg color-fondo" name="fechaRecibo"-->
+                    <!--                th:field="*{fechaRecibo}" th:value="*{fechaRecibo}" />-->
+                    <!--            </div>-->
+                    <!--            <div class="form-group col-lg-6 col-md-6 col-sm-12">-->
+                    <!--              <label for="vendedorId">Vendedor</label>-->
+          
+                    <!--              <select id="vendedorId" th:field="*{vendedorId}" class="form-control form-control-lg color-fondo"-->
+                    <!--                name="vendedorId" th:required="true">-->
+                    <!--                <option th:each="option : ${vendedores}" th:value="${option.id}" th:text="${option.opcion}"></option>-->
+                    <!--              </select>-->
+                    <!--            </div>-->
+                    <!--          </div>-->
+          
+                    <!--          <div class="form-group">-->
+                    <!--            <label for="descripcion">Descripcion</label>-->
+                    <!--            <textarea id="descripcion" type="text" rows="2" class="form-control form-control-lg color-fondo"-->
+                    <!--              name="descripcion" th:field="*{descripcion}" th:value="*{descripcion}"></textarea>-->
+                    <!--          </div>-->
+          
+                    <div class="row">
+                      <div class="form-group col-lg-6 col-md-6 col-sm-12">
                         <label for="factura">Factura</label>
-
-                        <select 
-                            id="factura"
-                            
-                            class="form-control form-control-lg color-fondo"
-                            name="factura"
-                            
-                            >
-                            <option 
-                                th:each="option : ${facturasClientes}"
-                                th:value="${option.numeroFactura}"
-                                th:text="${'Factura:'+ option.numeroFactura+' Saldo:'+option.saldo}">
-                            </option>
+          
+                        <select id="factura" class="form-control form-control-lg color-fondo" name="factura"
+                          th:field="*{facturaId}" onchange="actualizaMontoPago(this)" required>
+                          <option value="">Seleccione una factura</option>
+                          <option th:each="option : ${facturasClientes}" th:value="${option.id}"
+                            th:text="${'Factura:'+ option.numeroFactura+' Saldo:'+option.saldo}"></option>
                         </select>
+                      </div>
+          
+                      <div class="form-group col-lg-3 col-md-3 col-sm-12">
+                        <label for="montoPago">Monto Pago</label>
+                        <input id="montoPago" type="number" class="form-control form-control-lg color-fondo" name="clienteId"
+                          th:field="*{montoPago}" th:value="*{montoPago}" min="1.00" step="0.01" required />
+                      </div>
+          
+                      <div class="col-lg-3 col-md-3 col-sm-12">
+                        <button type="submit" class="btn btn-primary form-control btn-lg patito-alto" id="btnVenta">
+                          Agregar
+                          <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                            class="bi bi-plus-circle" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                            <path
+                              d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <h1 th:text="'Acumulado: L'+${acumulado}"></h1>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </td>
+            <td style="vertical-align: top">
+              <div class="container justify-content-center card col-12">
+                <div class="card-header">
+                  <h3 class="text-center">Ingreso de Pagos</h3>
+                </div>
+                <div class="card-body">
+                  <form th:action="@{/cliente/guardar/pago/{id}(id=${DescripcionPago.clienteId})}" th:object="${DescripcionPago}"
+                    method="POST" id="myFormPago">
+                    <div class="row">
+                      <div class="form-group col-lg-6 col-md-6 col-sm-12">
+                        <label for="tipoPago,">Tipo Pago</label>
+                        <select id="tipoPago" th:field="*{tipoPago}" class="form-control  color-fondo"
+                          name="tipoPago" th:required="true">
+                          <option value="">Seleccione un metodo de pago</option>
+                          <option th:each="option : ${metodosDePago}" th:value="${option.id}" th:text="${option.opcion}"></option>
+                        </select>
+                      </div>
+                      <div class="form-group col-lg-6 col-md-6 col-sm-12">
+                        <label for="referencia">Referencia</label>
+                        <input id="referencia" type="text" class="form-control  color-fondo" name="referencia"
+                          th:field="*{referencia}" th:value="*{referencia}" required />
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="form-group col-lg-6 col-md-6 col-sm-12">
+                        <label for="banco">Banco</label>
+                        <select id="banco" th:field="*{banco}" class="form-control  color-fondo" name="banco"
+                          th:required="true" onchange="traerCuentas(this)">
+                          <option value="">Seleccione un banco</option>
+                          <option th:each="option : ${bancos}" th:value="${option.id}" th:text="${option.opcion}"></option>
+                        </select>
+                      </div>
+                      <div class="form-group col-lg-6 col-md-6 col-sm-12">
+                        <label for="cuenta">Cuenta</label>
+                        <select id="cuenta" th:field="*{cuenta}" class="form-control  color-fondo" name="cuenta"
+                          th:required="true">
+                          <option value="">Seleccione cuenta</option>
+                          <option th:each="option : ${cuentas}" th:value="${option.id}" th:text="${option.opcion}"></option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="form-group col-lg-6 col-md-6 col-sm-12">
+                        <label for="valor">Valor</label>
+                        <input id="valor" type="number" class="form-control  color-fondo" name="valor"
+                          th:field="*{valor}" th:value="*{valor}" min="1.00" step="0.01" required />
+                      </div>
+          
+                      <div class="form-group col-lg-6 col-md-6 col-sm-12">
+                        <label for="fechaPago">Fecha Pago</label>
+                        <input id="fechaPago" type="date" class="form-control  color-fondo" name="fechaPago"
+                          th:field="*{fechaPago}" th:value="*{fechaPago}" required/>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="form-group col-lg-6 col-md-6 col-sm-12">
+                        <label for="observacion">Observacion</label>
+                        <textarea id="observacion" type="text" rows="2" class="form-control  color-fondo"
+                          name="observacion" th:field="*{observacion}" th:value="*{observacion}" required></textarea>
+                      </div>
+          
+                      <div class="form-group col-lg-6 col-md-6 col-sm-12">
+                        <button type="submit" class="btn btn-primary form-control btn-lg patito-alto" id="btnVenta">
+                          Agregar
+                          <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor"
+                            class="bi bi-plus-circle" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                            <path
+                              d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>           
+            </td>
+        </tr>
+        <tr>
+          <td style="vertical-align: top">
+            <div class="container-fluid col-12">
+              <table class="table table-dark table-striped">
+                <thead>
+                  <tr>
+                    <th>Id</th>
+                    <th>Factura</th>
+                    <th>Monto</th>
+                    <th>Saldo</th>
+                    <th>Quitar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="producto,iterador: ${session.facturas}">
+                    <td th:text="${producto.idFactura}"></td>
+                    <td th:text="${producto.numeroFactura}"></td>
+                    <td th:text="${producto.montoPagoStr}"></td>
+                    <td th:text="${producto.saldo}"></td>
+                    <td >
+                      <a th:href="@{/cliente/borrar/factura(id=${iterador.index}, clienteid=${reciboPago.clienteId})}"
+                        class="btn btn-danger patito-alto">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor"
+                          class="bi bi-trash3-fill" viewBox="0 0 16 16">
+                          <path
+                            d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06Zm6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528ZM8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5" />
+                        </svg>
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </td>
+          <td style="vertical-align: top">
+            <div class="container-fluid col-12">
+              <table class="table table-dark table-striped">
+                <thead>
+                  <tr>
+                    <th>TipoPago</th>
+                    <th>Referencia</th>
+                    <th>Banco</th>
+                    <th>Cuenta</th>
+                    <th>Valor</th>
+                    <th>Obs</th>
+                    <th>Fecha</th>
+                    <th>Quitar</th>
+                  </tr>
+                </thead>
+                <TBody>
+                  <tr th:each="patito,iterador: ${session.pagos}">
+                    <td th:text="${patito.tipoPagoStr}"></td>
+                    <td th:text="${patito.referencia}"></td>
+                    <td th:text="${patito.bancoStr}"></td>
+                    <td th:text="${patito.cuentaStr}"></td>
+                    <td th:text="${patito.valorStr}"></td>
+                    <td th:text="${patito.observacion}"></td>
+                    <td th:text="${patito.fechaPago}"></td>
+                    <td class="form-control-lg">
+                      <a th:href="@{/cliente/borrar/pago(id=${iterador.index}, clienteid=${reciboPago.clienteId})}"
+                        class="btn btn-danger patito-alto">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor"
+                          class="bi bi-trash3-fill" viewBox="0 0 16 16">
+                          <path
+                            d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06Zm6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528ZM8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5" />
+                        </svg>
+                      </a>
+                    </td>
+                  </tr>
+                </TBody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
-                      </div>   
-                </form>
-            </div>      
-        </div>
-    </div>
-  </body>
+  <script th:inline="javascript">
+    function traerCuentas(este) {
+      var user = /*[[${todasCuentas}]]*/ null;
+      este.style.backgroundColor = "#fcba03";
+      select = document.getElementById("cuenta");
+      for (let i = select.options.length; i >= 0; i--) {
+        select.remove(i);
+      }
+
+      option = document.createElement("option");
+      option.value = "";
+      option.text = "Seleccione cuenta";
+      select.appendChild(option);
+
+      for (i = 0; i < user.length; i++) {
+        if (este.value == user[i].bancoId) {
+          option = document.createElement("option");
+          option.value = user[i].id;
+          option.text = user[i].cuenta;
+          select.appendChild(option);
+        }
+      }
+    }
+  </script>
+  <script>
+    function actualizaMontoPago(este) {
+      var x = este.options[este.selectedIndex];
+      var dato = x.text.split("Saldo:");
+      var montoPago = document.getElementById("montoPago");
+      montoPago.value = dato[1].replace(",", "");
+    }
+  </script>
+</body>
+
 </html>
-
-
-String vendedorId;
