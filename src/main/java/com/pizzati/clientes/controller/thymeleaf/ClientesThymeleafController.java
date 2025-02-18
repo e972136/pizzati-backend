@@ -46,6 +46,7 @@ public class ClientesThymeleafController {
     private final ClientesService clientesservice;
     private final VendedorService vendedorService;
 
+    private final ReciboPagoService reciboPagoService;
     private final TablasService tablasService;
 
     private final BancoService bancoService;
@@ -59,10 +60,11 @@ public class ClientesThymeleafController {
 
     private final FacturaService facturaService;
 
-    public ClientesThymeleafController(CompanyService companyService, ClientesService clientesservice, VendedorService vendedorService, TablasService tablasService, BancoService bancoService, CuentaRepositery cuentaRepositery, GiraService giraService, DepartamentoService departamentoService, CiudadeService ciudadeService, FacturaService facturaService) {
+    public ClientesThymeleafController(CompanyService companyService, ClientesService clientesservice, VendedorService vendedorService, ReciboPagoService reciboPagoService, TablasService tablasService, BancoService bancoService, CuentaRepositery cuentaRepositery, GiraService giraService, DepartamentoService departamentoService, CiudadeService ciudadeService, FacturaService facturaService) {
         this.companyService = companyService;
         this.clientesservice = clientesservice;
         this.vendedorService = vendedorService;
+        this.reciboPagoService = reciboPagoService;
         this.tablasService = tablasService;
         this.bancoService = bancoService;
         this.cuentaRepositery = cuentaRepositery;
@@ -192,6 +194,7 @@ public class ClientesThymeleafController {
     public ModelAndView guardarFacturaEnListado(
             @PathVariable Long id,
         @ModelAttribute ClienteReciboPago reciboPago,
+            RedirectAttributes redirectAttrs,
             HttpServletRequest request
     ){
         ModelAndView mav = new ModelAndView("redirect:/cliente/pago/"+id);
@@ -209,6 +212,12 @@ public class ClientesThymeleafController {
  */
 
         BigDecimal saldo = facturaBd.getSaldo().subtract(reciboPago.montoPago);
+
+        if(saldo.doubleValue()<0){
+            log.infoRed("No puede pagar mas que el saldo");
+            mensajeErrorDetalle(redirectAttrs, "No puede pagar mas que el saldo ", TipoMensaje.DANGER);
+            return mav;
+        }
 
 
         ArrayList<FacturaPago> facturaPagos = obtenerListadoFacturas(request);
@@ -241,11 +250,12 @@ public class ClientesThymeleafController {
         }
         Clientes clientes = clienteById.get();
 
+        int siguienteRecibo = reciboPagoService.getSiguienteRecibo(cia);
 
-        ClienteReciboPago reciboPago1 = ClienteReciboPago.of(clientes,"100");
+        ClienteReciboPago reciboPago = ClienteReciboPago.of(clientes,siguienteRecibo+"");
 
         ArrayList<FacturaPago> facturaPagos = obtenerListadoFacturas(request);
-//        ArrayList<DescripcionPagoItem> pagos = obtenerListadoPago(request);
+        ArrayList<DescripcionPagoItem> pagos = obtenerListadoPago(request);
 
         List<FacturasPorCliente> facturasClientes = facturaService.findAllByIdClienteOrderByFechafacturaDesc(id)
                 .stream()
@@ -262,10 +272,13 @@ public class ClientesThymeleafController {
                 .toList();
 
 
-        BigDecimal acumulado = facturaPagos.stream()
+        BigDecimal acumuladoFacturas = facturaPagos.stream()
                 .map(e -> e.montoPago)
                 .reduce(BigDecimal.ZERO, (subtotal, element) -> subtotal.add(element));
 
+
+        BigDecimal acumuladoPagos = pagos.stream().map(e -> e.valor)
+                .reduce(BigDecimal.ZERO, (subtotal, element) -> subtotal.add(element));
 
         ModelAndView mav = new ModelAndView("./cliente/clientes-pago");
         List<Opciones> vendedores = vendedorService.findAllByCia(cia)
@@ -286,9 +299,11 @@ public class ClientesThymeleafController {
         List<Cuenta> todasCuentas = cuentaRepositery.findAll();
 
         mav.addObject("vendedores",vendedores);
-        mav.addObject("reciboPago",reciboPago1);
+        mav.addObject("reciboPago",reciboPago);
         mav.addObject("facturasClientes",facturasClientes);
-        mav.addObject("acumulado",cambioFormatoAEstandar(acumulado.toString()));
+        mav.addObject("acumuladoFacturas",cambioFormatoAEstandar(acumuladoFacturas.toString()));
+        mav.addObject("acumuladoPagos",cambioFormatoAEstandar(acumuladoPagos.toString()));
+        mav.addObject("acumuladoDiferencia",cambioFormatoAEstandar(acumuladoFacturas.subtract(acumuladoPagos).toString()));
         mav.addObject("DescripcionPago",DescripcionPagoSolicitud.of(clientes.getId()+""));
         mav.addObject("metodosDePago",metodosDePago);
         mav.addObject("bancos",bancos);
@@ -301,16 +316,16 @@ public class ClientesThymeleafController {
 
     @GetMapping("/editar/{id}")
     public ModelAndView editarClienteFormulario(
-            @PathVariable Long id
+            @PathVariable Long id,
+            HttpServletRequest request
     ){
         log.infoRed("/editar/"+id);
         ModelAndView mav = new ModelAndView("./cliente/clientes-editar");
 
         ClientesWebDao clientesResponse = clientesservice.findClienteById(id)
-
-//                .map(e->ClientesWebDao.of(e.getId(),e.getNombre(),e.getRtn(),e.getDireccion(),e.getGira(),e.getDepartamento(),e.getCiudad(),e.getLimite(),e.getCia()))
                 .map(e->toClienteWeb(e))
                 .orElse(null);
+
         List<Departamento> departamentos = departamentoService.findAll();
         List<Ciudad> ciudades = ciudadeService.findAllByIdDepartamento(clientesResponse.getDepartamento());
         List<Ciudad> ciudadesTodas = ciudadeService.findAll();
@@ -334,7 +349,12 @@ public class ClientesThymeleafController {
         BigDecimal saldoTotal = facturasClientes.stream().map(e -> new BigDecimal(e.getSaldo().replace(",","")))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        //BigDecimal reduce = ventas.stream().map(VendedorVentasDto::getVenta).reduce(BigDecimal.ZERO, (subtotal, element) -> subtotal.add(element));
+        /*
+        Limpiar listado de pagos y factura
+         */
+        guardarListadoPago(new ArrayList<DescripcionPagoItem>(),request);
+        guardarListadoFacturas(new ArrayList<FacturaPago>(),request);
+
 
         mav.addObject("giras", giras);
         mav.addObject("departamentos", departamentos);
@@ -486,6 +506,7 @@ public class ClientesThymeleafController {
         public static DescripcionPagoSolicitud of(String clienteId) {
             DescripcionPagoSolicitud x = new DescripcionPagoSolicitud();
             x.clienteId = clienteId;
+            x.observacion = "no contiene";
             return x;
         }
     }
