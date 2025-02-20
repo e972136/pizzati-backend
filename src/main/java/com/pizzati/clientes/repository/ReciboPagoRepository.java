@@ -4,6 +4,8 @@ import com.pizzati.clientes.entity.ReciboPago;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Optional;
+
 public interface ReciboPagoRepository extends JpaRepository<ReciboPago,Integer> {
 
     @Query(
@@ -11,4 +13,8 @@ public interface ReciboPagoRepository extends JpaRepository<ReciboPago,Integer> 
             nativeQuery = true
     )
     Integer obtenerSiguienteRecibo(int cia);
+
+    Optional<ReciboPago> findBynumeroReciboAndCia(String numeroRecibo,int cia);
+
+
 }

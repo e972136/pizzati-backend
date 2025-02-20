@@ -226,11 +226,37 @@ public class ClientesThymeleafController {
                 facturaBd.getNumeroFactura(),
                 reciboPago.getMontoPago(),
                 cambioFormatoAEstandar(reciboPago.getMontoPago().toString()),
-                cambioFormatoAEstandar(saldo.toString())
+                cambioFormatoAEstandar(saldo.toString()),
+                saldo,
+                facturaBd.getSaldo()
                 ));
         guardarListadoFacturas(facturaPagos,request);
 
         return mav;
+    }
+
+    @PostMapping("/pago/{clienteid}")
+    public ModelAndView pagoCierre(
+            @PathVariable Long clienteid,
+            @ModelAttribute ClienteReciboPago reciboPago,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttrs
+    ){
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        if (cia == null) {
+            return new ModelAndView("redirect:/");
+        }
+
+        ArrayList<DescripcionPagoItem> pagos = obtenerListadoPago(request);
+        ArrayList<FacturaPago> facturas = obtenerListadoFacturas(request);
+        Opciones respuesta = reciboPagoService.aplicarPago(reciboPago,pagos,facturas,cia);
+        if(respuesta.id.equals("exito")){
+            mensajeErrorDetalle(redirectAttrs, respuesta.opcion, TipoMensaje.SUCCESS);
+        }else {
+            mensajeErrorDetalle(redirectAttrs, respuesta.opcion, TipoMensaje.DANGER);
+        }
+
+        return new ModelAndView("redirect:/cliente/pago/"+clienteid);
     }
 
     @GetMapping("/pago/{id}")
@@ -467,12 +493,14 @@ public class ClientesThymeleafController {
         return carrito;
     }
 
-    private record FacturaPago(
+    public record FacturaPago(
             long idFactura,
             String numeroFactura,
             BigDecimal montoPago,
             String montoPagoStr,
-            String saldo
+            String saldoStr,
+            BigDecimal saldo,
+            BigDecimal saldoAnterior
 
     )implements Serializable{}
 
@@ -511,7 +539,7 @@ public class ClientesThymeleafController {
         }
     }
 
-    private record DescripcionPagoItem(
+    public record DescripcionPagoItem(
         int tipoPago,
         String tipoPagoStr,
         String referencia,

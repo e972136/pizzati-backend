@@ -40,7 +40,7 @@ public class ReciboPago {
     @Column(name="abono_interes")
     BigDecimal abonoInteres;
 
-    @Column(name="gTotal")
-    BigDecimal gtotal;
+    @Column(name="gtotal")
+    BigDecimal gTotal;
 
 }

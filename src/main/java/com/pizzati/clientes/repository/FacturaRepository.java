@@ -3,7 +3,9 @@ package com.pizzati.clientes.repository;
 import com.pizzati.clientes.entity.Clientes;
 import com.pizzati.clientes.entity.Factura;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,4 +21,7 @@ public interface FacturaRepository extends JpaRepository<Factura,Long> {
     List<Factura> findAllByClienteOrderByFechafacturaDesc(Clientes idCliente);
 
     List<Factura> findAllByCiaOrderByIdDesc(int cia);
+
+    @Query(value = "SELECT sum(saldo) FROM factura where idcliente = :idCliente",nativeQuery = true)
+    BigDecimal saldoPorCliente(int idCliente);
 }

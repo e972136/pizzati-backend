@@ -228,7 +228,7 @@
                     <td th:text="${producto.idFactura}"></td>
                     <td th:text="${producto.numeroFactura}"></td>
                     <td th:text="${producto.montoPagoStr}"></td>
-                    <td th:text="${producto.saldo}"></td>
+                    <td th:text="${producto.saldoStr}"></td>
                     <td>
                       <a th:href="@{/cliente/borrar/factura(id=${iterador.index}, clienteid=${reciboPago.clienteId})}"
                         class="btn btn-danger patito-alto">
@@ -290,7 +290,11 @@
 
   <div class="modal fade" id="staticBackdropCredito" data-backdrop="static" data-keyboard="false" tabindex="-1"
     aria-labelledby="staticBackdropLabel" aria-hidden="true">
-    <form action="" th:object="${reciboPago}" id="modalcredito">
+    <form th:action="@{'/cliente/pago/'+${reciboPago.clienteId}}" 
+    th:object="${reciboPago}" 
+    id="modalcredito"
+    method="post"
+    >
       <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
