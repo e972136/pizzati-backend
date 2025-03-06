@@ -2,9 +2,7 @@ package com.pizzati.clientes.services.impl;
 
 import com.pizzati.clientes.controller.thymeleaf.ClientesThymeleafController;
 import com.pizzati.clientes.entity.*;
-import com.pizzati.clientes.repository.ClientesRepository;
-import com.pizzati.clientes.repository.FacturaRepository;
-import com.pizzati.clientes.repository.ReciboPagoRepository;
+import com.pizzati.clientes.repository.*;
 import com.pizzati.clientes.services.ReciboPagoService;
 import org.springframework.stereotype.Service;
 
@@ -19,12 +17,19 @@ import java.util.stream.Collectors;
 public class ReciboPagoServiceImpl implements ReciboPagoService {
 
     private final ReciboPagoRepository reciboPagoRepository;
+
+    private final ReciboPagoDatosRepository reciboPagoDatosRepository;
+    private final ReciboPagoDetalleRepository reciboPagoDetalleRepository;
+
     private final FacturaRepository facturaRepository;
+
 
     private final ClientesRepository  clientesRepository;
 
-    public ReciboPagoServiceImpl(ReciboPagoRepository reciboPagoRepository, FacturaRepository facturaRepository, ClientesRepository clientesRepository) {
+    public ReciboPagoServiceImpl(ReciboPagoRepository reciboPagoRepository, ReciboPagoDatosRepository reciboPagoDatosRepository, ReciboPagoDetalleRepository reciboPagoDetalleRepository, FacturaRepository facturaRepository, ClientesRepository clientesRepository) {
         this.reciboPagoRepository = reciboPagoRepository;
+        this.reciboPagoDatosRepository = reciboPagoDatosRepository;
+        this.reciboPagoDetalleRepository = reciboPagoDetalleRepository;
         this.facturaRepository = facturaRepository;
         this.clientesRepository = clientesRepository;
     }
@@ -115,7 +120,8 @@ public class ReciboPagoServiceImpl implements ReciboPagoService {
                 BigDecimal.ZERO,
                 acumuladoFacturas
         );
-        System.out.println(reciboPagoAGuardar);
+//        System.out.println(reciboPagoAGuardar);
+        reciboPagoAGuardar = reciboPagoRepository.save(reciboPagoAGuardar);
 
 
         /**
@@ -142,7 +148,8 @@ public class ReciboPagoServiceImpl implements ReciboPagoService {
             ingresoPago.add(temp);
         }
 
-        System.out.println(ingresoPago);
+//        System.out.println(ingresoPago);
+        reciboPagoDatosRepository.saveAll(ingresoPago);
 
 
         /**
@@ -171,13 +178,14 @@ public class ReciboPagoServiceImpl implements ReciboPagoService {
             ingresoFacturas.add(temp);
         }
 
-        System.out.println(ingresoFacturas);
+        reciboPagoDetalleRepository.saveAll(ingresoFacturas);
+//        System.out.println(ingresoFacturas);
 
         /**
          * actualizar montos de facturas
          */
         Map<Long, Factura> collect = facturaRepository.findAllById(allIdFactura).stream().collect(Collectors.toMap(e -> e.getId(), Function.identity()));
-        System.out.println(collect);
+//        System.out.println(collect);
 
         for(ClientesThymeleafController.FacturaPago f: facturas){
 
@@ -191,9 +199,10 @@ public class ReciboPagoServiceImpl implements ReciboPagoService {
             }else{
                 factura.setEstado(2);
             }
+            facturaRepository.save(factura);
         }
 
-        System.out.println(collect);
+//        System.out.println(collect);
 
 
         /**
@@ -204,11 +213,10 @@ public class ReciboPagoServiceImpl implements ReciboPagoService {
 
         Clientes cliente = clientesRepository.findById(Long.valueOf(reciboPago.getClienteId())).get();
         cliente.setSaldo(bigDecimal);
-        clientesRepository.save(cliente);
+        cliente = clientesRepository.save(cliente);
+        System.out.println(cliente.getSaldo());
 
-//        INSERT INTO `recibopago`(`numero_recibo`, `tipo`, `fecha`, `descripcion`, `idcliente`, `idvendedor`, `cia`, `total`, `fechaingreso`, `estado`, `abono_interes`, `gtotal`)
-//        VALUES ('" + recibo.nrecibo.getText() + "','" + tip + "','" + Date_Format.format(recibo.fecha.getDate()) + "','" + recibo.descripcion.getText() + "','" + recibo.codcliente.getText() + "','" + ven.getId() + "','" + ControlSoftware.cia + "','" + recibo.gtotal.getText() + "','" + LocalDateTime.now() + "','1'," + interes1 + "," + (monto1 + interes1) + ")", "SELECT @@IDENTITY AS 'id'");
 
-        return new ClientesThymeleafController.Opciones("exito","exito");
+        return new ClientesThymeleafController.Opciones("exito","Pago logrado con exito");
     }
 }

@@ -252,6 +252,8 @@ public class ClientesThymeleafController {
         Opciones respuesta = reciboPagoService.aplicarPago(reciboPago,pagos,facturas,cia);
         if(respuesta.id.equals("exito")){
             mensajeErrorDetalle(redirectAttrs, respuesta.opcion, TipoMensaje.SUCCESS);
+            guardarListadoPago(new ArrayList<>(),request);
+            guardarListadoFacturas(new ArrayList<>(),request);
         }else {
             mensajeErrorDetalle(redirectAttrs, respuesta.opcion, TipoMensaje.DANGER);
         }
@@ -533,8 +535,9 @@ public class ClientesThymeleafController {
 
         public static DescripcionPagoSolicitud of(String clienteId) {
             DescripcionPagoSolicitud x = new DescripcionPagoSolicitud();
+            x.referencia = "vacio";
             x.clienteId = clienteId;
-            x.observacion = "no contiene";
+            x.observacion = "vacio";
             return x;
         }
     }
