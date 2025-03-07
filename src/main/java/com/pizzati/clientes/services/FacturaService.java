@@ -13,7 +13,7 @@ import java.util.List;
 
 public interface FacturaService {
     List<Factura> findAll(int cia);
-    Factura findById(int facturaId,int cia);
+    Factura findById(long facturaId);
     Factura findBynumerofactura(String numeroFactura, int cia);
 
     List<FacturaResponse> findAllByIdClienteOrderByFechafacturaDesc(Long idCliente);

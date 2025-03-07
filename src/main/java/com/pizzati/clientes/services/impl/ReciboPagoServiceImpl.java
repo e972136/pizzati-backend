@@ -219,4 +219,9 @@ public class ReciboPagoServiceImpl implements ReciboPagoService {
 
         return new ClientesThymeleafController.Opciones("exito","Pago logrado con exito");
     }
+
+    @Override
+    public List<ReciboPago> findAllById(List<Integer> listIdRecibos) {
+        return reciboPagoRepository.findAllById(listIdRecibos);
+    }
 }

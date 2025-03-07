@@ -55,8 +55,8 @@ public class FacturaServiceImpl implements FacturaService {
     }
 
     @Override
-    public Factura findById(int facturaId, int cia) {
-        return facturaRepository.findByIdAndCia(facturaId, cia).get();
+    public Factura findById(long facturaId) {
+        return facturaRepository.findById(facturaId).get();
     }
 
     @Override

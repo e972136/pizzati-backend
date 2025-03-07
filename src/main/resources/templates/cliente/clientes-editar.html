@@ -297,7 +297,10 @@
             <tbody>
             <tr th:each="pedido: ${facturasClientes}">
                 <td th:text="${pedido.nombreVendedor}"></td>
-                <td th:text="${pedido.numeroFactura}"></td>
+                <!-- <td th:text="${pedido.numeroFactura}"> -->
+                <td>                    
+                    <a th:href="@{/cliente/pagos/factura/{id}(id=${pedido.id})}" th:text="${pedido.numeroFactura}">patito</a>                    
+                </td>
                 <td th:text="${pedido.fechaFactura}"></td>
                 <td th:text="${pedido.fechaFacturaPago}"></td>
                 <td th:text="${pedido.total}"></td>
