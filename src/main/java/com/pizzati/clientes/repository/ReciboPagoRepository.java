@@ -4,6 +4,7 @@ import com.pizzati.clientes.entity.ReciboPago;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface ReciboPagoRepository extends JpaRepository<ReciboPago,Integer> {
@@ -17,4 +18,5 @@ public interface ReciboPagoRepository extends JpaRepository<ReciboPago,Integer> 
     Optional<ReciboPago> findBynumeroReciboAndCia(String numeroRecibo,int cia);
 
 
+    List<ReciboPago> findAllByIdCliente(int idcliente);
 }

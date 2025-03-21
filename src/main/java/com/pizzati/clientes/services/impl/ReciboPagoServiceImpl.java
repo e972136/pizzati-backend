@@ -3,7 +3,10 @@ package com.pizzati.clientes.services.impl;
 import com.pizzati.clientes.controller.thymeleaf.ClientesThymeleafController;
 import com.pizzati.clientes.entity.*;
 import com.pizzati.clientes.repository.*;
+import com.pizzati.clientes.services.FacturaService;
+import com.pizzati.clientes.services.ReciboPagoDetalleService;
 import com.pizzati.clientes.services.ReciboPagoService;
+import com.pizzati.clientes.services.VendedorService;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -13,24 +16,38 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.pizzati.clientes.utilities.MetodosGenerales.cambioFormatoAEstandar;
+import static java.util.Objects.isNull;
+
 @Service
 public class ReciboPagoServiceImpl implements ReciboPagoService {
 
+    private final VendedorService vendedorService;
     private final ReciboPagoRepository reciboPagoRepository;
-
     private final ReciboPagoDatosRepository reciboPagoDatosRepository;
     private final ReciboPagoDetalleRepository reciboPagoDetalleRepository;
-
+    private final ReciboPagoDetalleService reciboPagoDetalleService;
     private final FacturaRepository facturaRepository;
 
+    private final FacturaService facturaService;
 
     private final ClientesRepository  clientesRepository;
 
-    public ReciboPagoServiceImpl(ReciboPagoRepository reciboPagoRepository, ReciboPagoDatosRepository reciboPagoDatosRepository, ReciboPagoDetalleRepository reciboPagoDetalleRepository, FacturaRepository facturaRepository, ClientesRepository clientesRepository) {
+    public ReciboPagoServiceImpl(VendedorService vendedorService,
+                                 ReciboPagoRepository reciboPagoRepository,
+                                 ReciboPagoDatosRepository reciboPagoDatosRepository,
+                                 ReciboPagoDetalleRepository reciboPagoDetalleRepository,
+                                 ReciboPagoDetalleService reciboPagoDetalleService,
+                                 FacturaRepository facturaRepository,
+                                 FacturaService facturaService,
+                                 ClientesRepository clientesRepository) {
+        this.vendedorService = vendedorService;
         this.reciboPagoRepository = reciboPagoRepository;
         this.reciboPagoDatosRepository = reciboPagoDatosRepository;
         this.reciboPagoDetalleRepository = reciboPagoDetalleRepository;
+        this.reciboPagoDetalleService = reciboPagoDetalleService;
         this.facturaRepository = facturaRepository;
+        this.facturaService = facturaService;
         this.clientesRepository = clientesRepository;
     }
 
@@ -223,5 +240,86 @@ public class ReciboPagoServiceImpl implements ReciboPagoService {
     @Override
     public List<ReciboPago> findAllById(List<Integer> listIdRecibos) {
         return reciboPagoRepository.findAllById(listIdRecibos);
+    }
+
+    @Override
+    public List<ReciboPago> findAllByIdCliente(int idcliente) {
+        return reciboPagoRepository.findAllByIdCliente(idcliente);
+    }
+
+    public List<ClientesThymeleafController.RecibosPagados> getRecibosPagados(int idcliente, Integer cia) {
+        /**
+         * Obtener vendedores
+         */
+        Map<Integer, String> vendedores = vendedorService.findAllByCia(cia).stream().collect(Collectors.toMap(Vendedor::getId, Vendedor::getNombreVendedor));
+
+
+        /**
+         * Obtener todos los recibos de pago por cliente
+         */
+        List<ReciboPago> historialRecibosDB = findAllByIdCliente(idcliente);
+
+        Collections.reverse(historialRecibosDB);
+
+        /**
+         * Obtener los id de los recibos
+         */
+        List<Integer> listRecibos = historialRecibosDB.stream().map(e -> e.getId()).toList();
+
+
+        /**
+         * obtener todos los reciboDetalle de cada recibo
+         */
+        List<ReciboPagoDetalle> allByIdRecibo = reciboPagoDetalleService.findAllByIdRecibo(listRecibos);
+        Map<Integer, List<ReciboPagoDetalle>> collect = allByIdRecibo
+                .stream()
+                .collect(Collectors.groupingBy(ReciboPagoDetalle::getIdRecibo));
+
+        /**
+         * Obtener todos los numero de factura
+         */
+        List<Long> facturasId = allByIdRecibo.stream().map(e->Long.valueOf(e.getIdFactura())).toList();
+
+        Map<Long, Factura> facturas = facturaService.findAllByIdIn(facturasId)
+                .stream()
+                .collect(Collectors.toMap(Factura::getId, Function.identity()));
+
+        List<ClientesThymeleafController.RecibosPagados> historialRecibos = new ArrayList<>();
+
+        /**
+         * agrupar y transformar
+         */
+        //System.out.println("collect:"+collect);
+        historialRecibosDB.forEach(e -> {
+            /**
+             * Asignar los numero de factura
+             */
+            List<ReciboPagoDetalle> obtenerFacturas = collect.get(e.getId());
+
+            //System.out.println("e:"+ obtenerFacturas);
+
+            List<ClientesThymeleafController.facturasPagadasRecibo> reciboPagoDetalles = new ArrayList<>();
+
+            if(!isNull(obtenerFacturas)){
+                reciboPagoDetalles = obtenerFacturas.stream()
+                        .map(i->new ClientesThymeleafController.facturasPagadasRecibo(
+                                facturas.getOrDefault(Long.valueOf(i.getIdFactura()),new Factura()).getNumeroFactura(),
+                                cambioFormatoAEstandar(i.getSaldoAnterior()+""),
+                                cambioFormatoAEstandar(i.getAbono()+""),
+                                cambioFormatoAEstandar(i.getNuevoSaldo()+"")
+                        )).toList();
+            }
+
+            historialRecibos.add(
+                    new ClientesThymeleafController.RecibosPagados(
+                            e.getNumeroRecibo() + "",
+                            e.getDescripcion() + "",
+                            vendedores.getOrDefault(e.getIdVendedor(),"---"),
+                            cambioFormatoAEstandar(e.getTotal() + ""),
+                            e.getFechaIngreso() + "",
+                            reciboPagoDetalles
+                    ));
+        });
+        return historialRecibos;
     }
 }

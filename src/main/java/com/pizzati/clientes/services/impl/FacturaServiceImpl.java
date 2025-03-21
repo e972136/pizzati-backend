@@ -239,6 +239,11 @@ public class FacturaServiceImpl implements FacturaService {
         return "Patito";
     }
 
+    @Override
+    public List<Factura> findAllByIdIn(List<Long> facturasId) {
+        return facturaRepository.findAllById(facturasId);
+    }
+
     @Data
     @AllArgsConstructor
     public class FacturaDetalleReport {

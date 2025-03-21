@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface ReciboPagoDetalleService {
     List<ReciboPagoDetalle> findAllByIdFactura(int idFactura);
+
+    List<ReciboPagoDetalle> findAllByIdRecibo(List<Integer> listRecibos);
 }

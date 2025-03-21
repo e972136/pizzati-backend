@@ -28,4 +28,6 @@ public interface FacturaService {
     List<VistaFacturasPendientes> findAllByIdcliente(int idcliente);
 
     String exportReport(String reportFormat, long idFactura,  int cia) throws FileNotFoundException, JRException;
+
+    List<Factura> findAllByIdIn(List<Long> facturasId);
 }

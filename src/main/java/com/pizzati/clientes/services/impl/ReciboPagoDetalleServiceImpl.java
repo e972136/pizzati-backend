@@ -20,4 +20,9 @@ public class ReciboPagoDetalleServiceImpl implements ReciboPagoDetalleService {
     public List<ReciboPagoDetalle> findAllByIdFactura(int idFactura) {
         return reciboPagoDetalleRepository.findAllByIdFactura(idFactura);
     }
+
+    @Override
+    public List<ReciboPagoDetalle> findAllByIdRecibo(List<Integer> listRecibos) {
+        return reciboPagoDetalleRepository.findAllByIdReciboIn(listRecibos);
+    }
 }

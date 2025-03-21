@@ -13,4 +13,8 @@ public interface ReciboPagoService {
     ClientesThymeleafController.Opciones aplicarPago(ClientesThymeleafController.ClienteReciboPago reciboPago, ArrayList<ClientesThymeleafController.DescripcionPagoItem> pagos, ArrayList<ClientesThymeleafController.FacturaPago> facturas, int cia);
 
     List<ReciboPago> findAllById(List<Integer> listIdRecibos);
+
+    List<ReciboPago> findAllByIdCliente(int idcliente);
+
+    List<ClientesThymeleafController.RecibosPagados> getRecibosPagados(int idcliente, Integer cia);
 }

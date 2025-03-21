@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"
+xmlns="http://www.w3.org/1999/xhtml" 
+xmlns:th="http://www.thymeleaf.org" 
+xmlns:sd="http://www.w3.org/1999/xhtml"
+>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <script th:src="@{/webjars/jquery/jquery.min.js}"></script>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+    <!--css particular -->
+    <link th:href="@{/style.css}" rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css" />
+
+    <title>Pagos por cliente</title>
+</head>
+<body>
+    <div class="container-fluid">        
+        <h5 th:text="${session.ciaNombre} + ' / a la fecha: ' + ${fechaActual} " class="text-light bg-dark"></h5>
+        <h3 th:text="${cliente.nombre}"></h3>
+
+        
+        
+        <table class="table table-striped">
+            <thead class="thead-light">
+                <tr>
+                    <td>Recibo</td>
+                    <td>Descripcion</td>
+                    <td>Vendedor</td>
+                    <td>Total</td>
+                    <td>FechaIngreso</td>
+                    <td>Detalle Facturas</td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="pedido: ${historialRecibos}">
+                    <td th:text="${pedido.numeroRecibo}"></td>
+                    <td th:text="${pedido.descripcion}"></td>
+                    <td th:text="${pedido.idVendedor}"></td>
+                    <td th:text="${pedido.total}"></td>
+                    <td th:text="${pedido.fechaIngreso}"></td>
+                    <td>
+                        <table class="table table-bordered">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Factura</th>
+                                    <th>Saldo A</th>
+                                    <th>Abono</th>
+                                    <th>Saldo N</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="detalle: ${pedido.facturasPagadas}">
+                                    <td class="col-1" th:text="${detalle.factura}"></td>                                    
+                                    <td class="col-1" th:text="${detalle.saldoAnterior}"></td>
+                                    <td class="col-1" th:text="${detalle.abono}"></td>
+                                    <td class="col-1" th:text="${detalle.nuevoSaldo}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

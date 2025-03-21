@@ -367,7 +367,7 @@ public class ClientesThymeleafController {
         List<FacturasPorCliente> facturasClientes = facturaService.findAllByIdClienteOrderByFechafacturaDesc(id)
                 .stream()
                 .map(e -> new FacturasPorCliente(e))
-                .limit(10).toList();
+                .limit(20).toList();
 
         OptionalDouble average = facturasClientes.stream().filter(e -> e.diasPago >= 0).mapToInt(e -> e.getDiasPago()).average();
         Double diasPromedio = 0.0;
@@ -483,12 +483,12 @@ public class ClientesThymeleafController {
          * obtener pago detallado
          */
         List<ReciboPagoDetalle> allReciboPagoDetalle = reciboPagoDetalleService.findAllByIdFactura(Integer.valueOf(idfactura + ""));
-        allReciboPagoDetalle.forEach(System.out::println);
+        //allReciboPagoDetalle.forEach(System.out::println);
         /**
          * obtener numeros de recibo
          */
         List<Integer> listIdRecibos = allReciboPagoDetalle.stream().map(ReciboPagoDetalle::getIdRecibo).toList();
-        listIdRecibos.forEach(System.out::println);
+        //listIdRecibos.forEach(System.out::println);
 
         Map<Integer, ReciboPago> recibos = reciboPagoService.findAllById(listIdRecibos).stream().collect(Collectors.toMap(e -> e.getId(), Function.identity()));
 
@@ -510,7 +510,7 @@ public class ClientesThymeleafController {
             );
         });
 
-        infoRecibos.forEach(System.out::println);
+        //infoRecibos.forEach(System.out::println);
 
         ModelAndView mav = new ModelAndView("./cliente/clientes-pagos-factura");
 
@@ -518,13 +518,54 @@ public class ClientesThymeleafController {
         mav.addObject("infoRecibos", infoRecibos);
 
 
-//        ModelAndView mav = new ModelAndView("redirect:/cliente/editar/" + byId.getCliente().getId());
-
-
-//
-        //return
         return mav;
     }
+
+    @GetMapping("/pago/historial/{idcliente}")
+    public ModelAndView verHistorialPagos(
+            @PathVariable int idcliente,
+            HttpServletRequest request
+    ) {
+        Integer idUsuario = (Integer) request.getSession().getAttribute("idUsuario");
+        if (idUsuario == null) {
+            return new ModelAndView("redirect:/");
+        }
+
+        Integer cia = (Integer) request.getSession().getAttribute("cia");
+        ClientesResponse cliente = clientesservice.findById(Long.valueOf(idcliente)).get();
+
+        ModelAndView mav = new ModelAndView("./cliente/clientes-historial-pagos");
+
+        List<RecibosPagados> historialRecibos = reciboPagoService.getRecibosPagados(idcliente, cia);
+
+        mav.addObject("historialRecibos", historialRecibos);
+        mav.addObject("cliente", cliente);
+        mav.addObject("fechaActual", LocalDate.now());
+
+        return mav;
+    }
+
+
+
+    public record RecibosPagados(
+            String numeroRecibo,
+            String descripcion,
+            String idVendedor,
+            String total,
+            String fechaIngreso,
+            List<facturasPagadasRecibo> facturasPagadas
+    ) {
+
+    }
+
+    public record facturasPagadasRecibo(
+            String factura,
+            String saldoAnterior,
+            String abono,
+            String nuevoSaldo
+    ) {
+    }
+
 
     public record InfoFactura(
             String id,
@@ -537,25 +578,25 @@ public class ClientesThymeleafController {
             String total,
             String saldo
     ) {
-        public static InfoFactura fromFactura(Factura f){
+        public static InfoFactura fromFactura(Factura f) {
 
-            String fechaFactura="";
-            if(f.getFechafactura() != null){
-                fechaFactura = f.getFechafactura().toString().substring(0,10);
+            String fechaFactura = "";
+            if (f.getFechafactura() != null) {
+                fechaFactura = f.getFechafactura().toString().substring(0, 10);
             }
             String fechaPago = "1900-01-01";
-            if(f.getFechapago() != null){
-                fechaPago = f.getFechapago().toString().substring(0,10);
+            if (f.getFechapago() != null) {
+                fechaPago = f.getFechapago().toString().substring(0, 10);
             }
 
             Long clientId = f.getCliente().getId();
 
 
             return new InfoFactura(
-                    f.getId()+"",
-                    f.getCia()+"",
-                    clientId+"",
-                    f.getTipo()+"",
+                    f.getId() + "",
+                    f.getCia() + "",
+                    clientId + "",
+                    f.getTipo() + "",
                     f.getNumeroFactura(),
                     fechaFactura,
                     fechaPago,
@@ -678,13 +719,14 @@ public class ClientesThymeleafController {
             nombreVendedor = e.getIdVendedor().getNombreVendedor() + "";
             numeroFactura = e.getNumeroFactura();
             fechaFactura = e.getFechafactura().toString().substring(0, 10);
+            int milisecondsByDay = 86400000;
             if (!isNull(e.getFechapago())) {
-                int milisecondsByDay = 86400000;
                 diasPago = (int) ((e.getFechapago().getTime() - e.getFechafactura().getTime()) / milisecondsByDay);
                 fechaFacturaPago = e.getFechapago().toString().substring(0, 10) + "(" + diasPago + " dias)";
             } else {
-                diasPago = -1;
-                fechaFacturaPago = null;
+                Date todayDate = new Date();
+                diasPago = (int) (( todayDate.getTime() - e.getFechafactura().getTime()) / milisecondsByDay); ;
+                fechaFacturaPago = "(" + diasPago + " dias sin pago)";
             }
 
             total = cambioFormatoAEstandar(e.getTotal().toString());

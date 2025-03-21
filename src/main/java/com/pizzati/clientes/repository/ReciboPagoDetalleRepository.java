@@ -7,4 +7,7 @@ import java.util.List;
 
 public interface ReciboPagoDetalleRepository extends JpaRepository<ReciboPagoDetalle,Integer> {
     List<ReciboPagoDetalle> findAllByIdFactura(int idFactura);
+
+    List<ReciboPagoDetalle> findAllByIdReciboIn(List<Integer> IdRecibo);
+
 }
