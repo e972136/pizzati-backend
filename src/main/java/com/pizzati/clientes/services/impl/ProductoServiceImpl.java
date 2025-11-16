@@ -71,6 +71,7 @@ public class ProductoServiceImpl implements ProductoService {
 
 
     @Override
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public ProductoResponse findById(int id) {
         Producto productoBD = productoRepository.findById(id).orElse(null);
         if (productoBD == null) {
